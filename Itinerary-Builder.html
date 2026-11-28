@@ -6656,6 +6656,12 @@
     };
     rememberSavedPricing();
 
+    const childMarkupPerPerson = (q, adultMarkup, childPercent, useOverride) => {
+      if (q.quoteType !== "B2C") return adultMarkup * childPercent;
+      if (useOverride && q.childMarkup != null && q.childMarkup !== "") return Number(q.childMarkup);
+      return adultMarkup;
+    };
+
     const getTotals = (adultOverride = null, childOverride = null, infantOverride = null, proMarginAmountOverride = null) => {
       const locked = lockedCustomerPricing();
       if (locked && adultOverride === null && childOverride === null && infantOverride === null && proMarginAmountOverride === null) return locked.totals;
@@ -6723,16 +6729,16 @@
       const proMarginAmount = proMarginAmountOverride !== null && proMarginAmountOverride !== undefined
         ? Number(proMarginAmountOverride || 0)
         : Number(q.proMargin || 0);
-      const standardMarkupAmount = Number(q.markup || 0);
-      const standardChildMarkupAmount = (q.childMarkup !== null && q.childMarkup !== undefined && q.childMarkup !== "") ? Number(q.childMarkup) : standardMarkupAmount;
-      const adultMarkupAmount = proModeActive ? adults * proMarginAmount : adults * standardMarkupAmount;
-      const childMarkupAmount = proModeActive ? children * proMarginAmount : children * standardChildMarkupAmount;
+      const adultMarkupPerPerson = proModeActive ? proMarginAmount : Number(q.markup || 0);
+      const adultMarkupAmount = adults * adultMarkupPerPerson;
+      const childMarkupAmount = children * childMarkupPerPerson(q, adultMarkupPerPerson, childPercent, !proModeActive);
       const markupAmount = adultMarkupAmount + childMarkupAmount;
-      const focShare = focSharePerPerson(adultBaseRate + (adults ? adultMarkupAmount / adults : (proModeActive ? proMarginAmount : standardMarkupAmount)), adults, children, infants);
+      const childChargeShare = q.quoteType === "B2C" ? 1 : childPercent;
+      const focShare = focSharePerPerson(adultBaseRate + adultMarkupPerPerson, adults, children * childChargeShare, infants);
       // One itinerary-level extra per paying pax, independent of days and FOC.
       const extraCostPerPax = Math.max(0, Number(q.extraCostPerPax || 0));
       adultSubtotal += adults * (focShare + extraCostPerPax);
-      childSubtotal += children * (focShare + extraCostPerPax);
+      childSubtotal += children * childChargeShare * (focShare + extraCostPerPax);
       infantSubtotal += infants * (focShare + extraCostPerPax);
       markupBase = adultSubtotal + childSubtotal + fixedSubtotal;
       const taxable = markupBase + markupAmount;
@@ -6888,14 +6894,15 @@
       });
 
       const calcPackage = (baseRate, marginAmount) => {
-        const focShare = focSharePerPerson(baseRate + Number(marginAmount || 0), adults, children, infants);
+        const childChargeShare = q.quoteType === "B2C" ? 1 : childPercent;
+        const focShare = focSharePerPerson(baseRate + Number(marginAmount || 0), adults, children * childChargeShare, infants);
         const extraCostPerPax = Math.max(0, Number(q.extraCostPerPax || 0));
         const adultSubtotal = adults * (baseRate + focShare + extraCostPerPax);
-        const childSubtotal = children * (baseRate * childPercent + focShare + extraCostPerPax);
+        const childSubtotal = children * (baseRate * childPercent + childChargeShare * (focShare + extraCostPerPax));
         const infantSubtotal = infants * (infantRate + focShare + extraCostPerPax);
         const markupBase = adultSubtotal + childSubtotal;
         const adultMarkupAmount = adults * Number(marginAmount || 0);
-        const childMarkupAmount = children * Number(marginAmount || 0);
+        const childMarkupAmount = children * childMarkupPerPerson(q, Number(marginAmount || 0), childPercent, false);
         const markupAmount = adultMarkupAmount + childMarkupAmount;
         const taxable = markupBase + markupAmount;
         const taxComponents = getTaxComponents(q, taxable, infantSubtotal);
@@ -7317,7 +7324,7 @@
         els.altNoHotelMarkupInput.value = q.altNoHotelMarkup !== null && q.altNoHotelMarkup !== undefined ? q.altNoHotelMarkup : alternateDefaultMarkup;
       if (document.activeElement !== els.altNoHotelVisaMarkupInput)
         els.altNoHotelVisaMarkupInput.value = q.altNoHotelVisaMarkup !== null && q.altNoHotelVisaMarkup !== undefined ? q.altNoHotelVisaMarkup : alternateDefaultMarkup;
-      // Sync child markup override input (blank means "same as adult")
+      els.childMarkupInput.style.display = q.quoteType === "B2C" ? "" : "none";
       if (document.activeElement !== els.childMarkupInput)
         els.childMarkupInput.value = q.childMarkup !== null && q.childMarkup !== undefined ? q.childMarkup : "";
 
