@@ -2662,6 +2662,14 @@
       min-height: 36px;
       transition: border-color 150ms;
     }
+    .day-hotel-controls { display: flex; align-items: center; gap: 6px; }
+    .day-hotel-controls .hotel-picker-trigger { flex: 1; min-width: 0; }
+    .day-hotel-controls .mini-btn { flex: 0 0 36px; height: 36px; }
+    .day-hotel-controls .mini-btn:disabled { opacity: .45; cursor: default; }
+    #dayHotelDialog { width: min(420px, calc(100% - 32px)); padding: 0; border: 0; }
+    #dayHotelDialog::backdrop { background: rgba(15, 23, 42, .55); }
+    #dayHotelForm { display: grid; gap: 12px; }
+
     .hotel-picker-trigger:hover { border-color: var(--brand); }
     .hotel-picker-trigger .picker-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hotel-picker-trigger .picker-label.placeholder { color: var(--muted); }
@@ -4486,6 +4494,19 @@
     </div>
   </div>
 
+  <dialog class="dialog-panel" id="dayHotelDialog" aria-labelledby="dayHotelDialogTitle">
+    <div class="dialog-head"><h2 id="dayHotelDialogTitle">Add Manual Hotel</h2></div>
+    <form class="dialog-body" id="dayHotelForm">
+      <label>Hotel Name<input name="hotelName" type="text" required autofocus></label>
+      <label>Room Category<input name="roomCategory" type="text" required></label>
+      <label>Price per Person per Night<input name="nightlyRate" type="number" min="0" step="0.01" required></label>
+      <div class="dialog-actions">
+        <button class="btn" id="cancelDayHotelBtn" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Apply Hotel</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="dialog" id="hotelPickerDialog" aria-hidden="true">
     <div class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="hotelPickerTitle" style="width:min(640px,100%)">
       <div class="dialog-head">
@@ -4673,6 +4694,13 @@
       const otherKey = key === "low" ? "high" : "low";
       if (cat[otherKey] !== undefined && cat[otherKey] !== null && cat[otherKey] !== "") return Number(cat[otherKey]);
       return Number(cat.rate || 0);
+    };
+
+    const hotelForDay = day => day?.manualHotel || (day?.hotelId ? recordById(state.hotels, day.hotelId) : null);
+
+    const roomCategoryForDay = (day, hotel) => {
+      const categories = Array.isArray(hotel.roomCategories) && hotel.roomCategories.length ? hotel.roomCategories : [{ name: "Standard", rate: hotel.room || 0 }];
+      return categories.find(category => category.name === day.hotelRoomCategory) || categories[0];
     };
 
     // Human-readable summary of a room type's season rates for library/picker display.
@@ -5902,6 +5930,7 @@
     const dayHasSelections = day => Boolean(
       (day.city || "").trim() ||
       day.hotelId ||
+      day.manualHotel ||
       Number(day.nights || 0) > 0 ||
       day.tourId ||
       (day.description || "").trim() ||
@@ -6681,7 +6710,7 @@
 
       q.days.forEach(day => {
         const tour = recordById(state.tours, day.tourId);
-        const hotel = recordById(state.hotels, day.hotelId);
+        const hotel = hotelForDay(day);
 
         if (tour) {
           adultBaseRate += getTourPriceForPax(tour, adults) + additionalMealRateForDay(day, tour) + activityRateForDay(day, tour);
@@ -6691,9 +6720,7 @@
 
         if (hotel && Number(day.nights || 0) > 0) {
           const nights = Number(day.nights || 0);
-          // Use selected room category rate, or first category, or legacy room field
-          const cats = Array.isArray(hotel.roomCategories) && hotel.roomCategories.length ? hotel.roomCategories : [{ name: "Standard", rate: hotel.room || 0 }];
-          const selectedCat = cats.find(c => c.name === day.hotelRoomCategory) || cats[0];
+          const selectedCat = roomCategoryForDay(day, hotel);
           const season = day.hotelSeason || "low";
           const nightlyRate = getCategoryRateForSeason(selectedCat, season);
           // Sum a per-person rate for each night at the selected season tier
@@ -6797,7 +6824,7 @@
     };
 
     const selectedHotelStarLevels = () => [...new Set((state.quote.days || [])
-      .map(day => recordById(state.hotels, day.hotelId)?.category || "")
+      .map(day => hotelForDay(day)?.category || "")
       .map(category => Number(String(category).match(/\b([345])\s*star\b/i)?.[1] || 0))
       .filter(star => [3, 4, 5].includes(star)))].sort((a, b) => a - b);
 
@@ -7179,8 +7206,9 @@
           </div>
           <div class="day-body">
             <div class="day-field day-field--hotel"><span class="hotel-field-caption">Hotel</span>
+              <div class="day-hotel-controls">
               ${(() => {
-                const selectedHotel = recordById(state.hotels, day.hotelId);
+                const selectedHotel = hotelForDay(day);
                 const catName = day.hotelRoomCategory || (selectedHotel?.roomCategories?.[0]?.name) || "";
                 const seasonName = selectedHotel && day.hotelSeason ? (SEASON_LABEL[day.hotelSeason] || "") : "";
                 const labelText = selectedHotel ? `${selectedHotel.name}${catName ? " · " + catName : ""}${seasonName ? " · " + seasonName : ""}` : null;
@@ -7189,8 +7217,15 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                 </button>`;
               })()}
+                <button type="button" class="mini-btn" data-day-hotel="manual" data-day-id="${day.id}" title="${day.manualHotel ? "Edit manual hotel" : "Add manual hotel"}" aria-label="${day.manualHotel ? "Edit manual hotel" : "Add manual hotel"}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V5h10v16M1 21h14M6 9h1m3 0h1m-5 4h1m3 0h1m-5 4h1m3 0h1M15 11h8m-4-4v8"/></svg>
+                </button>
+                <button type="button" class="mini-btn" data-day-hotel="clone" data-day-id="${day.id}" title="Clone hotel from previous day" aria-label="Clone hotel from previous day"${hotelForDay(state.quote.days[dayIdx - 1]) ? "" : " disabled"}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                </button>
+              </div>
               ${renderDayActivities(day)}
-              ${day.hotelId ? `<button type="button" class="early-checkin-btn${day.earlyCheckin ? " active" : ""}" data-day-id="${day.id}" data-action="toggleEarlyCheckin">
+              ${(day.hotelId || day.manualHotel) ? `<button type="button" class="early-checkin-btn${day.earlyCheckin ? " active" : ""}" data-day-id="${day.id}" data-action="toggleEarlyCheckin">
                 <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2.5 2.5"/></svg>
                 ${day.earlyCheckin ? "Early Check-in ✓" : "Early Check-in"}
               </button>` : ""}
@@ -7602,7 +7637,7 @@
 
     const autoHotelCategoryInclusion = () => {
       const labels = (state.quote.days || [])
-        .map(day => recordById(state.hotels, day.hotelId))
+        .map(day => hotelForDay(day))
         .map(hotelCategoryLabel)
         .filter(Boolean);
       const unique = [...new Set(labels)].sort((a, b) => (parseInt(a, 10) || 99) - (parseInt(b, 10) || 99) || a.localeCompare(b));
@@ -7744,7 +7779,7 @@
     };
 
     const buildRoomArrangementText = () => {
-      const stays = state.quote.days.filter(day => day.hotelId && Number(day.nights || 0) > 0);
+      const stays = state.quote.days.filter(day => (day.hotelId || day.manualHotel) && Number(day.nights || 0) > 0);
       if (stays.some(day => selectedRoomArrangement(day))) {
         const arrangements = stays.map(day => selectedRoomArrangement(day)?.label || "Automatic room arrangement");
         return new Set(arrangements).size === 1 ? arrangements[0] : "See room arrangement under each hotel stay";
@@ -7839,11 +7874,9 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
               : day.tourId === MANUAL_TOUR_ID ? Number(day.manualTourCost || 0) : 0;
             tourBase += groupCost(Math.max(0, perAdult));
           }
-          const hotel = recordById(state.hotels, day.hotelId);
+          const hotel = hotelForDay(day);
           if (!hotel || !date || Number.isNaN(date.getTime())) return;
-          const categories = Array.isArray(hotel.roomCategories) && hotel.roomCategories.length
-            ? hotel.roomCategories : [{ name: "Standard", rate: hotel.room || 0 }];
-          const category = categories.find(item => item.name === day.hotelRoomCategory) || categories[0];
+          const category = roomCategoryForDay(day, hotel);
           const nightlyRate = Math.max(0, getCategoryRateForSeason(category, day.hotelSeason || "low"));
           const arrangement = selectedRoomArrangement(day, adults);
           const billedPax = arrangement ? arrangement.billedPax : hotelBilledPax;
@@ -7974,7 +8007,7 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
       const mealFullName = code => ({ "B": "Breakfast", "BR": "Brunch", "L": "Lunch", "D": "Dinner" }[code] ?? code);
 
       els.pdfDays.innerHTML = state.quote.days.length ? state.quote.days.map(day => {
-        const hotel = recordById(state.hotels, day.hotelId);
+        const hotel = hotelForDay(day);
         const tour = recordById(state.tours, day.tourId);
         const tourName = tour ? tourDisplayName(tour) : (day.tourId === MANUAL_TOUR_ID ? day.manualTourName : "");
         const mealPlan = day.tourId === MANUAL_TOUR_ID ? day.manualMealPlan : (day.mealPlan || tour?.mealPlan || "");
@@ -8989,6 +9022,7 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
       if (!hotelPickerDayId) return;
       const day = state.quote.days.find(d => d.id === hotelPickerDayId);
       if (!day) return;
+      delete day.manualHotel;
       day.hotelId = "";
       day.hotelRoomCategory = "";
       day.hotelSeason = "";
@@ -9003,7 +9037,9 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
     });
 
     // Finalizes assigning a hotel + room type + season to a day (rate calc, re-render, persist)
-    const applyHotelSelection = (day, hotelId, catName, season) => {
+    const applyHotelSelection = (day, hotelId, catName, season, manualHotel = null) => {
+      if (manualHotel) day.manualHotel = manualHotel;
+      else delete day.manualHotel;
       day.hotelId = hotelId;
       day.hotelRoomCategory = catName;
       day.hotelSeason = season;
@@ -9032,6 +9068,7 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
         const hotelId = head.dataset.hotelId;
         const day = state.quote.days.find(d => d.id === hotelPickerDayId);
         if (day) {
+          delete day.manualHotel;
           if (day.hotelId === hotelId) {
             // Collapse: deselect hotel
             day.hotelId = "";
@@ -9064,10 +9101,63 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
       }
     });
 
-    // Open hotel picker when hotel trigger button clicked
+    const dayHotelDialog = document.getElementById("dayHotelDialog");
+    const dayHotelForm = document.getElementById("dayHotelForm");
+    const hotelNameInput = dayHotelForm.elements.hotelName;
+    const hotelRoomInput = dayHotelForm.elements.roomCategory;
+    const hotelRateInput = dayHotelForm.elements.nightlyRate;
+    let dayHotelEdit = null;
+
+    document.getElementById("cancelDayHotelBtn").addEventListener("click", () => dayHotelDialog.close());
+    dayHotelForm.addEventListener("input", event => event.target.setCustomValidity(""));
+    dayHotelForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!dayHotelEdit) return;
+      const day = state.quote.days.find(item => item.id === dayHotelEdit.dayId);
+      if (!day) {
+        dayHotelDialog.close();
+        return;
+      }
+      const name = hotelNameInput.value.trim();
+      const roomName = hotelRoomInput.value.trim();
+      const rate = hotelRateInput.valueAsNumber;
+      hotelNameInput.setCustomValidity(name ? "" : "Enter a hotel name.");
+      hotelRoomInput.setCustomValidity(roomName ? "" : "Enter a room category.");
+      if (!dayHotelForm.reportValidity() || !Number.isFinite(rate) || rate < 0) return;
+
+      const category = name === dayHotelEdit.hotel?.name ? dayHotelEdit.hotel.category || "" : "";
+      const manualHotel = { name, category, roomCategories: [{ name: roomName, rate }] };
+      dayHotelDialog.close();
+      applyHotelSelection(day, "", roomName, "", manualHotel);
+      els.daysContainer.querySelector('[data-day-hotel="manual"][data-day-id="' + CSS.escape(day.id) + '"]')?.focus();
+    });
+
     els.daysContainer.addEventListener("click", event => {
       const hotelTrigger = event.target.closest(".hotel-picker-trigger");
-      if (hotelTrigger) openHotelPicker(hotelTrigger.dataset.dayId);
+      if (hotelTrigger) {
+        openHotelPicker(hotelTrigger.dataset.dayId);
+        return;
+      }
+      const hotelButton = event.target.closest("[data-day-hotel]");
+      if (!hotelButton) return;
+      const index = state.quote.days.findIndex(day => day.id === hotelButton.dataset.dayId);
+      if (index < 0) return;
+      const day = state.quote.days[index];
+      const cloning = hotelButton.dataset.dayHotel === "clone";
+      const sourceDay = cloning ? state.quote.days[index - 1] : day;
+      const hotel = cloning ? hotelForDay(sourceDay) : day.manualHotel;
+      if (cloning && !hotel) return;
+      const room = hotel ? roomCategoryForDay(sourceDay, hotel) : null;
+      dayHotelEdit = { dayId: day.id, hotel };
+      document.getElementById("dayHotelDialogTitle").textContent = cloning ? "Clone Hotel from Previous Day" : hotel ? "Edit Manual Hotel" : "Add Manual Hotel";
+      hotelNameInput.value = hotel?.name || "";
+      hotelRoomInput.value = room?.name || "";
+      hotelRateInput.value = room ? getCategoryRateForSeason(room, sourceDay.hotelSeason) : "";
+      hotelNameInput.readOnly = cloning;
+      hotelRoomInput.readOnly = cloning;
+      [hotelNameInput, hotelRoomInput, hotelRateInput].forEach(input => input.setCustomValidity(""));
+      dayHotelDialog.showModal();
+      (cloning ? hotelRateInput : hotelNameInput).focus();
     });
 
     els.altNoHotelMarkupInput.addEventListener("input", () => {
@@ -9353,6 +9443,22 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
       });
     });
 
+    // Package day-only hotels as regular hotel references for deployed PDF templates.
+    const packageSharedManualHotels = quote => {
+      const hotels = new Map();
+      for (const day of [quote.days, quote.normalDays, quote.proDays].filter(Array.isArray).flat()) {
+        if (!day.manualHotel) continue;
+        const key = JSON.stringify(day.manualHotel);
+        if (!hotels.has(key)) {
+          hotels.set(key, { ...day.manualHotel, id: "share-hotel-" + crypto.randomUUID() });
+        }
+        const hotel = hotels.get(key);
+        day.hotelId = hotel.id;
+        delete day.manualHotel;
+      }
+      return [...hotels.values()];
+    };
+
     const issueNewCustomerShare = async () => {
       if (!firebaseReady || !firebaseLoaded || !window.itineraryFirebase) throw new Error("Cloud connection is unavailable. No link was created.");
       const savedQuote = state.quotes.find(quote => quote.id === state.quote.id);
@@ -9368,13 +9474,14 @@ const hotelBilledPax = hotelBilledPaxFor(q, adults);
         schema: 1, totals: getTotals(), customer: getCustomerPdfPricing(),
         proRates: getProPaxRates(), alternates: getAlternatePricing(), surcharges: matchingSurchargePeriods()
       })));
+      const sharedManualHotels = packageSharedManualHotels(quote);
       quote.shareRevision = pdfRevisionForQuote(quote);
       const refs = quoteReferenceIds([quote]);
       const record = firestoreSafeValue({ schema: 1, quote,
         libraries: {
           customers: state.customers.filter(item => refs.customerIds.has(item.id)),
           tours: state.tours.filter(item => refs.tourIds.has(item.id)),
-          hotels: state.hotels.filter(item => refs.hotelIds.has(item.id)),
+          hotels: [...state.hotels.filter(item => refs.hotelIds.has(item.id)), ...sharedManualHotels],
           visas: state.visas.filter(item => refs.visaIds.has(item.id)),
           inclusions: state.inclusions, exclusions: state.exclusions
         }, settings: state.settings
