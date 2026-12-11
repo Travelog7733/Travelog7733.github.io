@@ -396,11 +396,18 @@ line-height:1;
 box-shadow:0 5px 12px rgba(249,115,22,.22);
 }
 
-.hotel-pending-icon,
-.hotel-requested-icon{
+.tile-booking-icons{
 position:absolute;
 top:39px;
 right:16px;
+display:flex;
+gap:6px;
+z-index:3;
+}
+
+.hotel-pending-icon,
+.hotel-requested-icon,
+.overnight-cruise-icon{
 width:32px;
 height:32px;
 display:flex;
@@ -423,11 +430,23 @@ border-color:rgba(124,58,237,.22);
 box-shadow:0 7px 18px rgba(124,58,237,.16);
 }
 
-.guest-tile.hotel-pending.hotel-requested .hotel-requested-icon{right:54px;}
-.guest-tile.hotel-requested .tile-head > div:first-child{padding-right:40px;}
-.guest-tile.hotel-pending.hotel-requested .tile-head > div:first-child{padding-right:78px;}
+.overnight-cruise-icon{
+background:linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+color:#0369a1;
+border-color:rgba(3,105,161,.22);
+box-shadow:0 7px 18px rgba(3,105,161,.16);
+}
 
-.guest-tile.hotel-pending .tile-head > div:first-child{padding-right:40px;}
+.gd-pill.cruise-requested{background:#e0f2fe;color:#0369a1;}
+
+.overnight-cruise-icon.is-pending{
+background:linear-gradient(135deg, #fff3e0 0%, #ffe0d2 100%);
+color:#dc4c18;
+border-color:rgba(220,76,24,.18);
+box-shadow:0 7px 18px rgba(220,76,24,.16);
+}
+
+.guest-tile .tile-head > div:first-child{padding-right:var(--booking-icon-space, 0px);}
 
 .status-badge{
 display:inline-flex;
@@ -4658,15 +4677,16 @@ html:not(.guest-access-granted) body{overflow:hidden !important;}
 :is(#flightContainer,#me-flightContainer) .input-field{height:36px;min-height:36px;min-width:0;padding:7px 9px;border-radius:8px;font-size:12px;line-height:1.4;}
 :is(#flightContainer,#me-flightContainer) .remove-btn{grid-column:1/-1;justify-self:start;margin:1px 0 0;padding:7px 10px;font-size:10px;line-height:1.4;border-radius:7px;}
 :is(#cruiseContainer,#me-cruiseContainer) .hotel-card{padding:12px;margin-bottom:10px;border-radius:12px;}
-:is(#cruiseContainer,#me-cruiseContainer) .hotel-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr) minmax(0,1.2fr);gap:9px;}
+:is(#cruiseContainer,#me-cruiseContainer) .hotel-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) repeat(2,minmax(0,1.15fr));gap:9px;align-items:end;}
 :is(#cruiseContainer,#me-cruiseContainer) .input-field{height:36px;min-height:36px;min-width:0;padding:7px 9px;border-radius:8px;font-size:12px;line-height:1.4;}
+.cruise-type-field{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:600;}
 :is(#cruiseContainer,#me-cruiseContainer) .remove-btn{margin-top:9px;padding:7px 10px;font-size:10px;line-height:1.4;border-radius:7px;}
 @media(max-width:600px){
 :is(#flightContainer,#me-flightContainer) .flight-card,:is(#cruiseContainer,#me-cruiseContainer) .hotel-card{padding:10px;}
 :is(#flightContainer,#me-flightContainer) .flight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
 :is(#flightContainer,#me-flightContainer) .flight-grid>.input-field:first-child{grid-column:1/-1;}
 :is(#cruiseContainer,#me-cruiseContainer) .hotel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-:is(#cruiseContainer,#me-cruiseContainer) .hotel-grid>select{grid-column:1/-1;}
+
 :is(#flightContainer,#me-flightContainer) .input-field,:is(#cruiseContainer,#me-cruiseContainer) .input-field{font-size:16px;height:40px;min-height:40px;padding:7px;}
 :is(#flightContainer,#me-flightContainer,#cruiseContainer,#me-cruiseContainer) .remove-btn{min-height:34px;}
 }
@@ -5213,8 +5233,9 @@ Track booking and payment status of guests
 <div class="hotel-card"><div class="hotel-grid">
 <input type="text" class="input-field cruise-place" placeholder="Cruise Place">
 <input type="text" class="input-field cruise-name" placeholder="Cruise Name">
-<select class="input-field cruise-status">
-<option>BOOKED</option><option>BOOKED BY CUSTOMER</option><option>PENDING FOR BOOKING</option><option>NO CRUISE</option>
+<label class="cruise-type-field">Cruise type<select class="input-field cruise-type"><option selected>DAY CRUISE</option><option>OVERNIGHT CRUISE</option></select></label>
+<select class="input-field cruise-status" aria-label="Cruise booking status">
+<option>BOOKED</option><option>BOOKED BY CUSTOMER</option><option>PENDING FOR BOOKING</option><option>REQUESTED</option><option>NO CRUISE</option>
 </select>
 </div>
 <button type="button" class="remove-btn" onclick="this.closest('.hotel-card').remove()">Remove Cruise</button>
@@ -6368,48 +6389,32 @@ async function exportHotelVoucher(g,h,button){
 
 function addHotel(){ document.getElementById("hotelContainer").insertAdjacentHTML("beforeend", hotelFormCard()); }
 
-function addCruise(){
-
-document.getElementById(
-"cruiseContainer"
-).insertAdjacentHTML(
-
-"beforeend",
-
-`
-
-<div class="hotel-card">
-
-<div class="hotel-grid">
-
-<input
-class="input-field cruise-place"
-placeholder="Cruise Place">
-
-<input
-class="input-field cruise-name"
-placeholder="Cruise Name">
-
-<select
-class="input-field cruise-status">
-
-<option>BOOKED</option>
-<option>BOOKED BY CUSTOMER</option>
-<option>PENDING FOR BOOKING</option>
-<option>NO CRUISE</option>
-
-</select>
-
+function cruiseFormCard(cruise = {}, prefix = ""){
+  const options = (values, selected) => values.map(value =>
+    `<option${value === selected ? " selected" : ""}>${value}</option>`
+  ).join("");
+  return `
+<div class="hotel-card"><div class="hotel-grid">
+<input class="input-field ${prefix}cruise-place" value="${escapeHTML(cruise.place || "")}" placeholder="Cruise Place">
+<input class="input-field ${prefix}cruise-name" value="${escapeHTML(cruise.name || "")}" placeholder="Cruise Name">
+<label class="cruise-type-field">Cruise type<select class="input-field ${prefix}cruise-type">${options(["DAY CRUISE","OVERNIGHT CRUISE"], cruise.type === "OVERNIGHT CRUISE" ? "OVERNIGHT CRUISE" : "DAY CRUISE")}</select></label>
+<select class="input-field ${prefix}cruise-status" aria-label="Cruise booking status">${options(["BOOKED","BOOKED BY CUSTOMER","PENDING FOR BOOKING","REQUESTED","NO CRUISE"], cruise.status)}</select>
 </div>
-
 <button type="button" class="remove-btn" onclick="this.closest('.hotel-card').remove()">Remove Cruise</button>
+</div>`;
+}
 
-</div>
+function addCruise(prefix = ""){
+  document.getElementById(prefix + "cruiseContainer").insertAdjacentHTML("beforeend", cruiseFormCard({}, prefix));
+}
 
-`
-
-);
-
+function readCruiseBookings(prefix = ""){
+  return [...document.querySelectorAll(`#${prefix}cruiseContainer .hotel-card`)].map(card => ({
+    place: card.querySelector(`.${prefix}cruise-place`).value,
+    name: card.querySelector(`.${prefix}cruise-name`).value,
+    type: card.querySelector(`.${prefix}cruise-type`).value,
+    status: card.querySelector(`.${prefix}cruise-status`).value
+  }));
 }
 
 function addFlight(){
@@ -6580,24 +6585,7 @@ const visaStatus =
 const hotels = readHotelForms("hotelContainer");
 if(!validateHotelBookings(hotels)) return;
 
-const cruises =
-[...document.querySelectorAll(".cruise-status")]
-.map((item,index)=>({
-
-place:
-document.querySelectorAll(
-".cruise-place"
-)[index].value,
-
-name:
-document.querySelectorAll(
-".cruise-name"
-)[index].value,
-
-status:
-item.value
-
-}));
+const cruises = readCruiseBookings();
 
 const flights =
 [...document.querySelectorAll("#flightContainer .flight-card")]
@@ -6932,8 +6920,14 @@ tripStageClass = "pending";
 }
 
 }
+const overnightCruiseStatuses = [...new Set((g.cruises || [])
+  .filter(c => c.type === "OVERNIGHT CRUISE" && ["PENDING FOR BOOKING", "REQUESTED"].includes(c.status))
+  .map(c => c.status))];
+const overnightCruisePending = overnightCruiseStatuses.includes("PENDING FOR BOOKING");
+const overnightCruiseLabel = escapeHTML("Overnight cruise: " + overnightCruiseStatuses.join(", "));
+const bookingIconCount = Number(hasPendingHotel) + Number(hasRequestedHotel) + Number(overnightCruiseStatuses.length > 0);
 const tileHtml = `
-<div data-guest-id="${escapeHTML(g.id)}" class="guest-tile${hasPendingHotel ? " hotel-pending" : ""}${hasRequestedHotel ? " hotel-requested" : ""}" onclick="openModal('${g.id}')">
+<div data-guest-id="${escapeHTML(g.id)}" class="guest-tile" style="--booking-icon-space:${bookingIconCount ? bookingIconCount * 38 + 2 : 0}px" onclick="openModal('${g.id}')">
 
 <div class="tile-ribbon">
 <span class="tile-ribbon-date">${g.travelDate || "-"}</span>
@@ -6945,8 +6939,11 @@ const tileHtml = `
 <span class="tile-destination-text">${escapeHTML(String(g.destination || '').trim() || 'Destination not specified')}</span>
 </div>
 
-${hasPendingHotel ? `<span class="hotel-pending-icon" title="Hotel booking pending" aria-label="Hotel booking pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9"/><path d="M3 16h18"/><path d="M7 9V5h5a2 2 0 0 1 2 2v2"/><path d="M7 20v-2M17 20v-2"/></svg></span>` : ""}
+<div class="tile-booking-icons">
+${overnightCruiseStatuses.length ? `<span class="overnight-cruise-icon${overnightCruisePending ? " is-pending" : ""}" role="img" title="${overnightCruiseLabel}" aria-label="${overnightCruiseLabel}">${gdIcon("anchor",18)}</span>` : ""}
 ${hasRequestedHotel ? `<span class="hotel-requested-icon" title="Hotel booking requested" aria-label="Hotel booking requested"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="14" height="17" rx="2"/><path d="M10 4V2h6v2M10 9h6M10 13h6M3 15l3 3 5-5"/></svg></span>` : ""}
+${hasPendingHotel ? `<span class="hotel-pending-icon" title="Hotel booking pending" aria-label="Hotel booking pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9"/><path d="M3 16h18"/><path d="M7 9V5h5a2 2 0 0 1 2 2v2"/><path d="M7 20v-2M17 20v-2"/></svg></span>` : ""}
+</div>
 
 <div class="tile-head">
 
@@ -8475,77 +8472,8 @@ document.getElementById("earlyCheckinToggle").checked = !!guest.earlyCheckinEnab
 toggleEarlyCheckin("earlyCheckinToggle", "earlyCheckinDay");
 updateBusTicketsVisibility("addGuestBox", "busTicketsBox");
 
-document.getElementById(
-"cruiseContainer"
-).innerHTML="";
-
-(guest.cruises || [])
-.forEach(c=>{
-
-document.getElementById(
-"cruiseContainer"
-).insertAdjacentHTML(
-
-"beforeend",
-
-`
-
-<div class="hotel-card">
-
-<div class="hotel-grid">
-
-<input
-class="input-field cruise-place"
-value="${c.place || ""}">
-
-<input
-class="input-field cruise-name"
-value="${c.name || ""}">
-
-<select
-class="input-field cruise-status">
-
-<option ${
-c.status==="BOOKED"
-?"selected":""
-}>
-BOOKED
-</option>
-
-<option ${
-c.status==="BOOKED BY CUSTOMER"
-?"selected":""
-}>
-BOOKED BY CUSTOMER
-</option>
-
-<option ${
-c.status==="PENDING FOR BOOKING"
-?"selected":""
-}>
-PENDING FOR BOOKING
-</option>
-
-<option ${
-c.status==="NO CRUISE"
-?"selected":""
-}>
-NO CRUISE
-</option>
-
-</select>
-
-</div>
-
-<button type="button" class="remove-btn" onclick="this.closest('.hotel-card').remove()">Remove Cruise</button>
-
-</div>
-
-`
-
-);
-
-});
+document.getElementById("cruiseContainer").innerHTML =
+  (guest.cruises || []).map(cruise => cruiseFormCard(cruise)).join("");
 
 document.getElementById(
 "flightContainer"
@@ -8878,14 +8806,7 @@ paxBreakdowns["me-guests"] = normalizePaxBreakdown(g.paxBreakdown, g.guests);
 
   const hotelsHtml = (g.hotels || []).map(h => hotelFormCard(h, "me-")).join("");
 
-  const cruisesHtml = (g.cruises||[{place:"",name:"",status:"NO CRUISE"}]).map(c=>`
-<div class="hotel-card"><div class="hotel-grid">
-<input class="input-field me-cruise-place" value="${c.place||""}" placeholder="Cruise Place">
-<input class="input-field me-cruise-name" value="${c.name||""}" placeholder="Cruise Name">
-<select class="input-field me-cruise-status">${sel(["BOOKED","BOOKED BY CUSTOMER","PENDING FOR BOOKING","NO CRUISE"],c.status)}</select>
-</div>
-<button type="button" class="remove-btn" onclick="this.closest('.hotel-card').remove()">Remove Cruise</button>
-</div>`).join("");
+  const cruisesHtml = (g.cruises || [{status:"NO CRUISE"}]).map(cruise => cruiseFormCard(cruise, "me-")).join("");
 
   const flightsHtml = (g.flights||[]).map(f=>`
 <div class="flight-card">
@@ -8961,7 +8882,7 @@ ${["PENDING FOR APPLYING","APPLIED BY CUSTOMER","APPLIED","APPROVED","NOT REQUIR
 
 <div class="sub-section"><div class="section-title">Cruise Status</div>
 <div id="me-cruiseContainer">${cruisesHtml}</div>
-<button class="add-small-btn" type="button" onclick="document.getElementById('me-cruiseContainer').insertAdjacentHTML('beforeend','<div class=\\'hotel-card\\'><div class=\\'hotel-grid\\'><input class=\\'input-field me-cruise-place\\' placeholder=\\'Cruise Place\\'><input class=\\'input-field me-cruise-name\\' placeholder=\\'Cruise Name\\'><select class=\\'input-field me-cruise-status\\'><option>BOOKED</option><option>BOOKED BY CUSTOMER</option><option>PENDING FOR BOOKING</option><option>NO CRUISE</option></select></div><button type=\\'button\\' class=\\'remove-btn\\' onclick=\\'this.closest(&quot;.hotel-card&quot;).remove()\\'>Remove Cruise</button></div></div>')">+ Add Cruise</button>
+<button class="add-small-btn" type="button" onclick="addCruise('me-')">+ Add Cruise</button>
 </div>
 
 <div class="sub-section"><div class="section-title">Flight Details</div>
@@ -9185,11 +9106,7 @@ async function meModalSave(id){
   }
   const hotels=readHotelForms("me-hotelContainer");
   if(!validateHotelBookings(hotels)) return;
-  const cruises=[...document.querySelectorAll("#me-cruiseContainer .hotel-card")].map(c=>({
-    place:c.querySelector(".me-cruise-place").value,
-    name:c.querySelector(".me-cruise-name").value,
-    status:c.querySelector(".me-cruise-status").value
-  }));
+  const cruises = readCruiseBookings("me-");
   const flights=[...document.querySelectorAll("#me-flightContainer .flight-card")].map(c=>({
     flightNumber:c.querySelector(".me-flight-number").value,
     flightType:c.querySelector(".me-flight-type")?.value || "OUTWARD",
@@ -9358,7 +9275,7 @@ ${vc.map(c=>`
     <div class="gd-item-title">${c.place||"-"}</div>
     <div class="gd-item-sub">${c.name||"No cruise selected"}</div>
   </div>
-  <span class="gd-pill ${c.status==="PENDING FOR BOOKING"?"pending":"done"}">${c.status||"-"}</span>
+  <span class="gd-pill ${c.status==="PENDING FOR BOOKING"?"pending":c.status==="REQUESTED"?"cruise-requested":"done"}">${c.status||"-"}</span>
 </div>`).join("")}
 </div>`;
 })()}
@@ -9563,7 +9480,7 @@ ${vc.map(c=>`
     <div class="gd-item-title">${c.place||"-"}</div>
     <div class="gd-item-sub">${c.name||"No cruise selected"}</div>
   </div>
-  <span class="gd-pill ${c.status==="PENDING FOR BOOKING"?"pending":"done"}">${c.status||"-"}</span>
+  <span class="gd-pill ${c.status==="PENDING FOR BOOKING"?"pending":c.status==="REQUESTED"?"cruise-requested":"done"}">${c.status||"-"}</span>
 </div>`).join("")}
 </div>`;
 })()}
