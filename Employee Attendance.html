@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cloud Employee Attendance</title>
+<title>Cloud Employee Attendance | Salary & IST</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
@@ -109,7 +109,67 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
   color:#1d4ed8;
   box-shadow:0 3px 10px rgba(15,23,42,.10);
 }
+.employee-report-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .employee-list-table{min-width:720px}
+.payroll-toolbar{flex-wrap:wrap}
+.payroll-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.payroll-controls input{width:165px;min-height:42px}
+.payroll-metrics{grid-template-columns:repeat(5,minmax(0,1fr));margin:15px 0}
+.payroll-metrics .metric strong{font-size:21px;overflow-wrap:anywhere}
+/* Payroll fits inside its card: no sideways scrollbar. */
+.payroll-table-wrap{overflow:visible;max-width:100%}
+.payroll-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+.payroll-table th,.payroll-table td{padding:11px 6px;font-size:11px;line-height:1.45;overflow-wrap:anywhere;word-break:normal;vertical-align:middle}
+.payroll-table th{font-size:9px;letter-spacing:.025em;white-space:normal}
+.payroll-table th:nth-child(1){width:16%}
+ .payroll-table th:nth-child(2){width:9%}
+.payroll-table th:nth-child(3){width:5%}
+.payroll-table th:nth-child(4){width:4%}
+.payroll-table th:nth-child(5){width:6%}
+.payroll-table th:nth-child(6){width:7%}
+.payroll-table th:nth-child(7){width:7%}
+.payroll-table th:nth-child(8){width:8%}
+.payroll-table th:nth-child(9){width:8%}
+.payroll-table th:nth-child(10){width:10%}
+.payroll-table th:nth-child(11){width:11%}
+.payroll-table th:nth-child(12){width:9%}
+.payroll-incentive-actions{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.payroll-incentive-actions .btn{min-width:30px;min-height:32px;padding:4px 6px;font-size:10px}
+.incentive-plus{background:#dcfce7;color:#047857;font-size:19px!important;line-height:1;font-weight:800}
+.incentive-modal{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+.incentive-dialog{background:white;border-radius:18px;max-width:620px;width:100%;max-height:94vh;overflow-y:auto;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.27)}
+.incentive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px}
+.incentive-fields label{margin:0 0 5px}
+.incentive-fields input{min-height:42px}
+.incentive-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:19px;flex-wrap:wrap}
+@media(max-width:560px){.incentive-fields{grid-template-columns:1fr}.incentive-dialog{padding:16px}}
+.payroll-table td:nth-child(1){font-weight:600}
+.payroll-table td:nth-child(n+3):nth-child(-n+7){text-align:center}
+.payroll-table td:last-child .btn{min-height:32px;padding:4px 6px;width:100%;font-size:10px;white-space:normal;line-height:1.2}
+@media(max-width:1100px){
+  .payroll-table th,.payroll-table td{padding:9px 4px;font-size:10px}
+  .payroll-table th{font-size:8px;letter-spacing:0}
+}
+@media(max-width:780px){
+  .payroll-table,.payroll-table tbody,.payroll-table tr,.payroll-table td{display:block;width:100%}
+  .payroll-table thead{display:none}
+  .payroll-table tbody{display:grid;gap:12px;padding:12px}
+  .payroll-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .payroll-table td{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:38px;padding:8px 10px!important;font-size:11.5px!important;border-bottom:1px solid #edf1f5;text-align:right!important}
+  .payroll-table td::before{content:attr(data-label);font-size:10px;font-weight:700;color:#64748b;text-align:left;flex:0 1 54%}
+  .payroll-table td:first-child{grid-column:1/-1;background:#f3f6f9;font-size:12px!important;text-align:left!important;justify-content:flex-start}
+  .payroll-table td:first-child::before{display:none}
+  .payroll-table td:last-child{grid-column:1/-1;border-bottom:0}
+  .payroll-table td:last-child .btn{width:100%;min-height:36px;font-size:11px}
+  .payroll-table td[colspan] {grid-column:1/-1;text-align:left!important}
+}
+@media(max-width:480px){.payroll-table tbody tr{grid-template-columns:1fr}}
+@media(max-width:850px){.payroll-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.admin-tabs{width:100%;overflow-x:auto}.admin-tab{padding:0 12px}.payroll-metrics .metric strong{font-size:17px}}
+.employee-list-table input{min-height:38px;padding:0 8px;min-width:95px;font-size:13px}
+.employee-list-table td,.employee-list-table th{padding:12px 10px}
+.employee-list-table .action-cell{flex-wrap:nowrap}
+.save-btn{background:#e8f8f1;color:#087857}
 .employee-code{
   display:inline-flex;
   padding:5px 8px;
@@ -298,6 +358,12 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
 @media(max-width:860px){.metrics{grid-template-columns:repeat(2,1fr)}.filters,.add-form{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-wrap:wrap}}
 @media(max-width:560px){.page{padding:16px}.login-card{padding:28px 22px;border-radius:20px}h1{font-size:31px}.topbar{padding:17px}.card{padding:18px}.metrics{grid-template-columns:1fr 1fr;gap:9px}.metric{padding:15px}.metric strong{font-size:24px}.actions{display:grid;grid-template-columns:1fr}.actions .btn{width:100%}.filter-actions{display:grid;grid-template-columns:1fr 1fr}.filter-actions .btn:first-child{grid-column:1/-1}}
 
+.login-result{margin-top:14px;padding:15px;border-radius:12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af;line-height:1.5}
+.login-result strong{display:block;font-size:16px;margin-bottom:5px}
+.login-result .free-late{display:block;font-size:13px;font-weight:700;margin-top:7px}
+.login-result.on-time{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.login-result.late{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.login-result.half-day{background:#fff1f2;border-color:#fda4af;color:#9f1239}
 </style>
 </head>
 <body>
@@ -319,6 +385,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
     </div>
     <button id="smartAttendanceBtn" class="btn primary full smart-action-login"
       onclick="smartAttendanceAction()" disabled>Login</button>
+    <div id="attendanceLoginResult" class="login-result hidden" role="status" aria-live="polite"></div>
     <div class="divider"></div>
     <button class="linkbtn" onclick="showAdminLogin()">Admin Login</button>
   </div>
@@ -382,6 +449,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
   <div class="admin-tabs">
     <button id="attendanceTabBtn" class="admin-tab active" onclick="showAdminTab('attendance')">Attendance</button>
     <button id="employeesTabBtn" class="admin-tab" onclick="showAdminTab('employees')">Employees</button>
+    <button id="payrollTabBtn" class="admin-tab" onclick="showAdminTab('payroll')">Payroll</button>
     <button id="settingsTabBtn" class="admin-tab" onclick="showAdminTab('settings')">Settings</button>
   </div>
 
@@ -454,11 +522,16 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
       </div>
     </div>
 
+    <div class="card" style="margin-bottom:16px">
+      <h3>Late &amp; Half Day Leave Summary</h3>
+      <p class="muted small">Effective 01 Dec 2026 only: 15-minute grace; first 2 ordinary late arrivals per month allowed; each completed group of 4 total ordinary late arrivals (including the first 2) = half-day leave; more than 60 minutes late = direct half-day leave. Earlier attendance is excluded from these deductions.</p>
+      <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Late Days</th><th>Direct Half Days</th><th>Half Days from Late</th><th>Total Half Days</th><th>Remaining Late Days</th></tr></thead><tbody id="leaveRows"></tbody></table></div>
+    </div>
     <div class="card">
       <div class="section-head"><h3>Attendance Records</h3><span id="recordsDate" class="muted"></span></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Employee</th><th>Date</th><th>Login</th><th>Lunch Start</th><th>Lunch End</th><th>Logout</th><th>Worked</th><th>Status</th></tr></thead>
+          <thead><tr><th>Employee</th><th>Date</th><th>Login</th><th>Lunch Start</th><th>Lunch End</th><th>Logout</th><th>Worked</th><th>Status</th><th>Punctuality (IST)</th></tr></thead>
           <tbody id="attendanceRows"></tbody>
         </table>
       </div>
@@ -484,20 +557,65 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
     <div class="card">
       <div class="section-head">
         <div>
-          <h3 style="margin-bottom:4px">Employee Details</h3>
-          <div class="muted small">Edit or remove employee access.</div>
+          <h3 style="margin-bottom:4px">Employee Details <span style="font-size:11px;color:#047857;background:#ecfdf5;padding:5px 8px;border-radius:6px">SALARY & IST</span></h3>
+          <div class="muted small">Enter monthly salary and working hours (IST) directly in each row.</div>
         </div>
-        <span id="employeeCount" class="employee-count">0</span>
+        <div class="employee-report-controls">
+          <span id="employeeCount" class="employee-count">0</span>
+          <label for="payrollMonth" style="margin:0;font-size:11px">Payroll Month (IST)</label>
+          <input type="month" id="payrollMonth" aria-label="Select payroll month" style="width:155px;min-height:38px;padding:0 9px">
+
+        </div>
       </div>
       <div class="table-wrap">
         <table class="employee-list-table">
           <thead>
-            <tr><th>Employee Code</th><th>Employee Name</th><th>Created</th><th>Actions</th></tr>
+            <tr><th>Employee Code</th><th>Employee Name</th><th>Created</th><th>Monthly Salary (₹)</th><th>Start Time (IST)</th><th>End Time (IST)</th><th>Actions</th></tr>
           </thead>
           <tbody id="employeeRows"></tbody>
         </table>
       </div>
-      <p class="muted small" style="margin:12px 0 0">Edit and Delete require the management passcode.</p>
+      <p class="muted small" style="margin:12px 0 0">Click Save after entering salary and working hours. Save, Edit and Delete require the management passcode.</p>
+    </div>
+  </div>
+
+  <div id="payrollTabPanel" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-head payroll-toolbar">
+        <div>
+          <h3 style="margin-bottom:4px">Monthly Payroll Report</h3>
+          <div class="muted small">Calculated from attendance records (IST). Policies apply from 01 Dec 2026.</div>
+        </div>
+        <div class="payroll-controls">
+          <label for="payrollReportMonth" style="margin:0">Payroll Month</label>
+          <input id="payrollReportMonth" type="month" min="2026-12" onchange="syncPayrollMonth(this.value);renderPayrollTab()">
+          <button class="btn primary" onclick="renderPayrollTab()">Generate Payroll</button>
+          <button class="btn pdf-btn" onclick="downloadAllPayrollPDF()">Download Summary PDF</button>
+        </div>
+      </div>
+      <div id="payrollReportNotice" class="employee-help muted small" role="status">Select a payroll month to view the salary breakdown.</div>
+      <div class="grid payroll-metrics">
+        <div class="metric"><span>Employees calculated</span><strong id="payrollEmployeesTotal">0</strong></div>
+        <div class="metric"><span>Basic salary total</span><strong id="payrollBasicTotal">₹0</strong></div>
+        <div class="metric"><span>Sunday pay total</span><strong id="payrollSundayTotal">₹0</strong></div>
+        <div class="metric"><span>Incentives total</span><strong id="payrollIncentivesTotal">₹0</strong></div>
+        <div class="metric"><span>Net payable total</span><strong id="payrollNetTotal">₹0</strong></div>
+      </div>
+      <div class="table-wrap payroll-table-wrap"><table class="payroll-table">
+        <thead><tr><th>Employee</th><th>Basic Salary</th><th>Present</th><th>Late</th><th>Half Days</th><th>Unpaid Days</th><th>Matched Sundays</th><th>Sunday Pay</th><th>Deductions</th><th>Incentives (+)</th><th>Net Payable</th><th>Report</th></tr></thead>
+        <tbody id="payrollReportRows"></tbody>
+      </table></div>
+      <p class="muted small" style="margin:13px 0 0">A missing check-in counts as an absence. Payroll for an unfinished month is provisional. Review approved leave, holidays and any unsynced attendance before payment. Sunday pay applies only to Sunday work matched with a weekday absence.</p>
+    </div>
+  </div>
+
+  <div id="incentiveModal" class="incentive-modal hidden" role="dialog" aria-modal="true" aria-labelledby="incentiveModalTitle">
+    <div class="incentive-dialog">
+      <div class="section-head"><div><h3 id="incentiveModalTitle" style="margin-bottom:3px">Employee Incentives</h3><div id="incentiveEmployeeLabel" class="muted small"></div></div>
+        <button type="button" class="btn ghost" onclick="closeIncentiveModal()" aria-label="Close">✕</button></div>
+      <div class="incentive-fields" id="incentiveFields"></div>
+      <div class="employee-help"><strong>Total Incentives: <span id="incentiveModalTotal">₹0.00</span></strong><div class="muted small">Saved separately for each employee and payroll month; added to net payable salary.</div></div>
+      <div class="incentive-modal-actions"><button type="button" class="btn ghost" onclick="closeIncentiveModal()">Cancel</button><button id="saveIncentivesBtn" type="button" class="btn primary" onclick="saveIncentives()">Save Incentives</button></div>
     </div>
   </div>
 
@@ -544,7 +662,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
 import {
-  getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  getFirestore, FieldPath, collection, doc, getDoc, setDoc, updateDoc, deleteDoc,
   getDocs, onSnapshot, query, where
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
@@ -562,6 +680,18 @@ const db = getFirestore(app);
 
 const EMP_COLLECTION = "attendanceEmployees";
 const ATT_COLLECTION = "attendanceRecords";
+const INCENTIVE_COLLECTION = "attendancePayrollIncentives";
+const INCENTIVE_FIELDS = [
+  ["salesB2C","Sales Incentive (B2C)"],
+  ["performance","Performance Incentive"],
+  ["topSales","Top Sales Bonus"],
+  ["targetAchievement","Target Achievement Bonus"],
+  ["flightBooking","Flight Booking Incentive"],
+  ["visa","Visa Incentive"]
+];
+let incentiveRecords = new Map();
+let activeIncentive = null;
+let unsubscribeIncentives = null;
 const ADMIN = {username:"admin", defaultPassword:"admin123"};
 const ADMIN_SETTINGS_COLLECTION = "appSettings";
 const ADMIN_SETTINGS_DOC = "attendanceAdmin";
@@ -582,17 +712,75 @@ let unsubscribeEmployees = null;
 let unsubscribeRecords = null;
 
 const $ = id => document.getElementById(id);
+const ATTENDANCE_POLICY_START = "2026-12-01"; // Apply new attendance deductions from this date only.
 
 function localDateKey(d=new Date()){
-  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
-  return `${y}-${m}-${day}`;
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 }
 function isoNow(){ return new Date().toISOString(); }
-function fmtDate(){ return new Date().toLocaleDateString(undefined,{day:"2-digit",month:"long",year:"numeric"}); }
-function fmtTime(iso){ if(!iso)return "--:--"; return new Date(iso).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+function fmtDate(){ return new Date().toLocaleDateString(undefined,{day:"2-digit",month:"long",year:"numeric",timeZone:"Asia/Kolkata"}); }
+function fmtTime(iso){ if(!iso)return "--:--"; return new Date(iso).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}); }
 function safeId(v){ return String(v).replace(/[^A-Za-z0-9_-]/g,"_"); }
 function recordDocId(code,date){ return `${safeId(date)}_${safeId(code.toUpperCase())}`; }
 
+function punctuality(rec){
+  if ((rec?.date || "") < ATTENDANCE_POLICY_START) return {label:"Before policy (no deduction)",late:0,half:0};
+  const start=Object.hasOwn(rec,"scheduledStart")?rec.scheduledStart:employees.find(e=>e.code===rec.code)?.workStart;
+  if(!start || !rec.loginTime) return {label:"Not configured",late:0,half:0};
+  const login=new Date(rec.loginTime);
+  const scheduled=new Date(`${localDateKey(login)}T${start}:00+05:30`);
+  const minutes=(login-scheduled)/60000;
+  if(!Number.isFinite(minutes)) return {label:"Not configured",late:0,half:0};
+  if(minutes>60) return {label:"Half Day Leave",late:0,half:1};
+  if(minutes>15) return {label:"Late",late:1,half:0};
+  return {label:"On Time",late:0,half:0};
+}
+function remainingFreeLateArrivals(code,date,currentRecord=null){
+  const month=(date||localDateKey()).slice(0,7);
+  if(month<"2026-12") return 2;
+  const byDate=new Map();
+  for(const r of records) if(r.code===code && r.date?.slice(0,7)===month) byDate.set(r.date,r);
+  if(currentRecord?.date?.slice(0,7)===month) byDate.set(currentRecord.date,currentRecord);
+  let lateCount=0;
+  for(const r of byDate.values()) lateCount+=punctuality(r).late;
+  return Math.max(0,2-lateCount);
+}
+function showAttendanceLoginResult(record){
+  const el=$("attendanceLoginResult");
+  if(!el||!record?.loginTime) return;
+  const p=punctuality(record);
+  const message=p.half?"You are half Day leave today":p.late?"You are late today":"You are on time";
+  const left=remainingFreeLateArrivals(record.code,record.date,record);
+  el.className="login-result "+(p.half?"half-day":p.late?"late":"on-time");
+  const heading=document.createElement("strong");heading.textContent=message;
+  const time=document.createElement("span");time.textContent=`Login: ${fmtTime(record.loginTime)} (IST)`;
+  const balance=document.createElement("span");balance.className="free-late";
+  balance.textContent=`Free late arrivals left this month: ${left} of 2`;
+  el.replaceChildren(heading,time,balance);
+}
+function leaveSummary(rows){
+  const grouped=new Map();
+  for(const r of rows){
+    if(!grouped.has(r.code)) grouped.set(r.code,{code:r.code,name:r.name,late:0,half:0});
+    const g=grouped.get(r.code), p=punctuality(r);g.late+=p.late;g.half+=p.half;
+  }
+  // The first two late arrivals incur no deduction, but they count toward each group of four; count groups per month,
+  // so custom reports crossing months do not combine allowances across months.
+  const byCodeMonth=new Map();
+  for(const r of rows){
+    if((r.date||"")<ATTENDANCE_POLICY_START) continue;
+    const p=punctuality(r);
+    if(!p.late) continue;
+    const key=`${r.code}|${(r.date||"").slice(0,7)}`;
+    byCodeMonth.set(key,(byCodeMonth.get(key)||0)+p.late);
+  }
+  return [...grouped.values()].map(g=>{
+    const counts=[...byCodeMonth].filter(([key])=>key.startsWith(g.code+"|"));
+    const chargeable=counts.reduce((sum,[,late])=>sum+Math.max(0,late-2),0);
+    const converted=counts.reduce((sum,[,late])=>sum+Math.floor(late/4),0);
+    return {...g,allowed:g.late-chargeable,converted,total:g.half+converted,remaining:counts.reduce((sum,[,late])=>sum+(late%4),0)};
+  });
+}
 function duration(rec){
   if(!rec?.loginTime) return "00:00";
   const start=new Date(rec.loginTime);
@@ -624,12 +812,101 @@ function setCloud(state,text){
 }
 
 
+function incentiveId(code,month){return `${month}_${safeId(code).toUpperCase()}`;}
+function incentiveAmounts(code,month){
+  // Prefer incentives stored on the existing employee document. This uses the
+  // same Firestore collection that Employee Details already saves to.
+  const emp=employees.find(e=>e.code===code);
+  const embedded=emp?.payrollIncentives?.[month];
+  const rec=embedded ?? incentiveRecords.get(incentiveId(code,month)) ?? {};
+  const detail={};let total=0;
+  for(const [key] of INCENTIVE_FIELDS){const val=Number(rec[key]||0); detail[key]=Number.isFinite(val)&&val>=0?val:0;total+=detail[key];}
+  return {detail,total};
+}
+function closeIncentiveModal(){
+  $("incentiveModal").classList.add("hidden");activeIncentive=null;
+}
+function showIncentiveModal(code){
+  if(!verifyEmployeePasscode())return;
+  const emp=employees.find(e=>e.code===code);
+  if(!emp){toast("Employee not found.","error");return;}
+  const month=$("payrollReportMonth").value;
+  activeIncentive={code,month};
+  $("incentiveEmployeeLabel").textContent=`${emp.name||code} (${code}) • ${month}`;
+  const fields=$("incentiveFields");fields.replaceChildren();
+  const {detail}=incentiveAmounts(code,month);
+  for(const [key,label] of INCENTIVE_FIELDS){
+    const block=document.createElement("div");
+    const l=document.createElement("label");l.textContent=label;l.htmlFor=`incentive_${key}`;
+    const input=document.createElement("input");input.id=`incentive_${key}`;input.type="number";input.min="0";input.max="100000000";input.step="0.01";input.value=String(detail[key]);input.dataset.incentiveKey=key;
+    input.addEventListener("input",updateIncentiveModalTotal);block.append(l,input);fields.append(block);
+  }
+  updateIncentiveModalTotal();$("incentiveModal").classList.remove("hidden");
+  fields.querySelector("input")?.focus();
+}
+function updateIncentiveModalTotal(){
+  const inputs=$("incentiveFields").querySelectorAll("input");
+  const total=[...inputs].reduce((sum,i)=>sum+(Number(i.value)||0),0);
+  $("incentiveModalTotal").textContent=payrollMoney(total);
+}
+async function saveIncentives(){
+  if(!activeIncentive)return;
+  const values={};
+  for(const [key,label] of INCENTIVE_FIELDS){
+    const raw=$("incentive_"+key).value;
+    const value=raw===""?0:Number(raw);
+    if(!Number.isFinite(value)||value<0||value>100000000){toast(`Enter a valid amount for ${label}.`,"error");return;}
+    values[key]=Math.round(value*100)/100;
+  }
+  if(!verifyEmployeePasscode())return;
+  const editing=activeIncentive;
+  const {code,month}=editing;
+  const emp=employees.find(e=>e.code===code);
+  if(!emp?.id || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)){
+    toast("Select an employee and payroll month again.","error");return;
+  }
+  const btn=$("saveIncentivesBtn");
+  if(btn.disabled)return;
+  btn.disabled=true;
+  const entry={...values,updatedAt:isoNow()};
+  try{
+    await updateDoc(doc(db,EMP_COLLECTION,emp.id),
+      new FieldPath("payrollIncentives",month),entry,"updatedAt",entry.updatedAt);
+  }catch(err){
+    console.error("Incentive write failed",err);
+    const reason=String(err.code||err.message||"unknown error").replace(/^firestore\//,"");
+    toast(reason==="permission-denied"
+      ?"Firestore denied the employee incentive update. Check sign-in and employee write rules."
+      :"Incentives not saved: "+reason,"error");
+    return;
+  }finally{btn.disabled=false;}
+  try{
+    const current=employees.find(e=>e.id===emp.id);
+    if(current===emp)current.payrollIncentives={...current.payrollIncentives,[month]:entry};
+    if(activeIncentive===editing)closeIncentiveModal();
+    renderPayrollTab();
+    toast("Incentives saved. Payroll totals updated.");
+  }catch(err){
+    console.error("Payroll refresh failed",err);
+    toast("Incentives saved. Reload to refresh payroll.","error");
+  }
+}
 function startCloudSync(){
+  // Read legacy incentive documents when accessible, for compatibility with
+  // records saved by older versions. New values are saved on employee docs.
+  unsubscribeIncentives=onSnapshot(collection(db,INCENTIVE_COLLECTION),snap=>{
+    incentiveRecords=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    if(!$("payrollTabPanel").classList.contains("hidden"))renderPayrollTab();
+  },err=>{
+    console.warn("Legacy incentive collection not accessible; employee documents remain the payroll source.",err);
+  });
   setCloud("","Connecting…");
   unsubscribeEmployees=onSnapshot(collection(db,EMP_COLLECTION),snap=>{
-    employees=snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e.active!==false).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+    employees=snap.docs.map(d=>({...d.data(),id:d.id})).filter(e=>e.active!==false).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
     populateEmployeeFilter();
     renderEmployeeDirectory();
+    if(!$("adminDashboard").classList.contains("hidden")) renderAdmin();
+    if(!$("payrollTabPanel").classList.contains("hidden")) renderPayrollTab();
     setCloud("online","Cloud Connected");
   },err=>{
     console.error(err);
@@ -672,6 +949,7 @@ function resetSmartAttendanceUI(){
   if(info) info.classList.remove("show");
   if($("smartEmployeeName")) $("smartEmployeeName").textContent="";
   if($("smartEmployeeStatus")) $("smartEmployeeStatus").textContent="";
+  $("attendanceLoginResult")?.classList.add("hidden");
 }
 
 function setSmartButton(action, employee=null, record=null){
@@ -707,6 +985,7 @@ function setSmartButton(action, employee=null, record=null){
     else if(action==="lunchEnd") statusText=`Lunch started at ${fmtTime(record?.lunchStart)} · On Lunch`;
     else if(action==="logout") statusText=`Lunch ended at ${fmtTime(record?.lunchEnd)} · Working`;
     else if(action==="complete") statusText=`Logged out at ${fmtTime(record?.logoutTime)} · Attendance completed`;
+    if(record?.loginTime){const p=punctuality(record);if(p.late||p.half)statusText+=` · ${p.label}`;}
     $("smartEmployeeStatus").textContent=statusText;
   }else if(info){
     info.classList.remove("show");
@@ -725,6 +1004,7 @@ function employeeCodeChanged(){
   const code=$("employeeCode").value.trim().toUpperCase();
   $("employeeCode").value=code;
   clearTimeout(smartLookupTimer);
+  $("attendanceLoginResult")?.classList.add("hidden");
 
   if(!code){
     resetSmartAttendanceUI();
@@ -808,6 +1088,7 @@ async function smartAttendanceAction(){
           name:smartEmployee.name,
           date:today,
           loginTime:now,
+          scheduledStart:smartEmployee.workStart||null,
           lunchStart:null,
           lunchEnd:null,
           logoutTime:null,
@@ -815,7 +1096,11 @@ async function smartAttendanceAction(){
           updatedAt:now
         });
       }
-      toast("Login recorded.");
+      const loginRecord=snap.exists()?{...snap.data(),code,date:today}:{code,date:today,loginTime:now,scheduledStart:smartEmployee.workStart||null};
+      const p=punctuality(loginRecord);
+      showAttendanceLoginResult(loginRecord);
+      const left=remainingFreeLateArrivals(code,today,loginRecord);
+      toast(`${p.half?"You are half Day leave today":p.late?"You are late today":"You are on time"} · Free late arrivals left: ${left}/2`,p.half?"error":"success");
     }
     else if(originalAction==="lunchStart"){
       await updateDoc(ref,{lunchStart:now,status:"On Lunch",updatedAt:now});
@@ -860,7 +1145,7 @@ async function employeeLogin(){
 
     if(!recSnap.exists()){
       currentRecord={
-        code:emp.code,name:emp.name,date:today,loginTime:isoNow(),
+        code:emp.code,name:emp.name,date:today,loginTime:isoNow(),scheduledStart:emp.workStart||null,
         lunchStart:null,lunchEnd:null,logoutTime:null,status:"Working",
         updatedAt:isoNow()
       };
@@ -872,6 +1157,7 @@ async function employeeLogin(){
     currentEmployee=emp;
     showOnly("employeeDashboard");
     renderEmployee();
+    const p=punctuality(currentRecord);if(p.late||p.half)toast(p.label,"error");
     clearInterval(clockTimer);
     clockTimer=setInterval(renderEmployee,30000);
   }catch(err){
@@ -913,7 +1199,7 @@ async function logoutEmployee(){
 function renderEmployee(){
   const r=currentRecord;if(!r||!currentEmployee)return;
   $("empName").textContent=currentEmployee.name||currentEmployee.code;
-  $("empMeta").textContent=`${currentEmployee.code} · ${fmtDate()}`;
+  $("empMeta").textContent=`${currentEmployee.code} · ${fmtDate()} · ${punctuality(r).label}`;
   const s=$("empStatus");s.textContent=r.status||"Working";s.className="status "+(r.status||"Working").toLowerCase().replaceAll(" ","-");
   $("loginTime").textContent=fmtTime(r.loginTime);$("lunchStart").textContent=fmtTime(r.lunchStart);
   $("lunchEnd").textContent=fmtTime(r.lunchEnd);$("workedTime").textContent=duration(r);
@@ -1041,7 +1327,7 @@ async function resetAttendanceRecords(){
 
 function showEmployeeLogin(){currentEmployee=null;currentRecord=null;clearInterval(clockTimer);showOnly("employeeLogin");$("employeeCode").value="";resetSmartAttendanceUI();}
 function showAdminLogin(){clearInterval(clockTimer);showOnly("adminLogin");}
-function adminLogout(){showEmployeeLogin();}
+function adminLogout(){payrollDrafts.clear();showEmployeeLogin();}
 async function adminLogin(){
   const u=$("adminUser").value.trim(),p=$("adminPass").value;
   if(u!==ADMIN.username){toast("Invalid admin login.","error");return;}
@@ -1065,17 +1351,21 @@ function showAdminTab(tab){
   const attendance=tab==="attendance";
   const employeesTab=tab==="employees";
   const settings=tab==="settings";
+  const payroll=tab==="payroll";
 
   $("attendanceTabPanel").classList.toggle("hidden",!attendance);
   $("employeesTabPanel").classList.toggle("hidden",!employeesTab);
   $("settingsTabPanel").classList.toggle("hidden",!settings);
+  $("payrollTabPanel").classList.toggle("hidden",!payroll);
 
   $("attendanceTabBtn").classList.toggle("active",attendance);
   $("employeesTabBtn").classList.toggle("active",employeesTab);
   $("settingsTabBtn").classList.toggle("active",settings);
+  $("payrollTabBtn").classList.toggle("active",payroll);
 
   if(attendance) renderAdmin();
   if(employeesTab) renderEmployeeDirectory();
+  if(payroll) renderPayrollTab();
 }
 
 function formatCreated(iso){
@@ -1085,28 +1375,53 @@ function formatCreated(iso){
   return d.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"});
 }
 
+const payrollDrafts = new Map();
 function renderEmployeeDirectory(){
   const tbody=$("employeeRows");
-  const count=$("employeeCount");
-  if(count) count.textContent=employees.length;
-  if(!tbody) return;
+  $("employeeCount").textContent=employees.length;
+  tbody.replaceChildren();
   if(!employees.length){
-    tbody.innerHTML='<tr><td colspan="4" class="muted" style="text-align:center;padding:30px">No employees available.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="7" class="muted" style="text-align:center;padding:30px">No employees available.</td></tr>';
     return;
   }
-  tbody.innerHTML=employees.map(e=>`
-    <tr>
-      <td><span class="employee-code">${e.code||""}</span></td>
-      <td><strong>${e.name||""}</strong></td>
-      <td>${formatCreated(e.createdAt)}</td>
-      <td>
-        <div class="action-cell">
-          <button class="btn small-btn edit-btn" onclick="editEmployee('${e.code||""}')">Edit</button>
-          <button class="btn small-btn delete-btn" onclick="deleteEmployee('${e.code||""}')">Delete</button>
-        </div>
-      </td>
-    </tr>
-  `).join("");
+  for(const e of employees){
+    const row=tbody.insertRow();
+    const code=row.insertCell(); const badge=document.createElement("span");
+    badge.className="employee-code"; badge.textContent=e.code||""; code.append(badge);
+    const name=row.insertCell(); const strong=document.createElement("strong"); strong.textContent=e.name||""; name.append(strong);
+    row.insertCell().textContent=formatCreated(e.createdAt);
+    const values=payrollDrafts.get(e.code)||{};
+    const inputs={};
+    for(const [key,type,label] of [["monthlySalary","number","Monthly salary INR"],["workStart","time","Start time IST"],["workEnd","time","End time IST"]]){
+      const input=document.createElement("input"); input.type=type;
+      input.setAttribute("aria-label",`${label} - ${e.name||e.code}`);
+      if(type==="number"){input.min="0";input.step="0.01";input.placeholder="₹ Salary";}
+      input.value=values[key]??e[key]??"";
+      input.addEventListener("input",()=>{
+        const draft=payrollDrafts.get(e.code)||{}; draft[key]=input.value; payrollDrafts.set(e.code,draft);
+      });
+      row.insertCell().append(input); inputs[key]=input;
+    }
+    const actions=document.createElement("div"); actions.className="action-cell";row.insertCell().append(actions);
+    for(const [label,cls,action] of [["Save","save-btn",()=>savePayroll(e.code,inputs)],["Payroll PDF","pdf-btn",()=>downloadEmployeePayrollPDF(e.code)],["Edit","edit-btn",()=>editEmployee(e.code)],["Delete","delete-btn",()=>deleteEmployee(e.code)]]){
+      const btn=document.createElement("button");btn.type="button";btn.className=`btn small-btn ${cls}`;btn.textContent=label;btn.addEventListener("click",action);actions.append(btn);
+    }
+  }
+}
+async function savePayroll(code,inputs){
+  if(!$('adminDashboard').classList.contains('hidden') && verifyEmployeePasscode()){
+    const raw=inputs.monthlySalary.value;
+    const monthlySalary=raw===""?null:Number(raw);
+    const workStart=inputs.workStart.value,workEnd=inputs.workEnd.value;
+    if(!inputs.monthlySalary.checkValidity() || (monthlySalary!==null && (!Number.isFinite(monthlySalary)||monthlySalary<0))){toast("Enter a valid salary.","error");return;}
+    if(Boolean(workStart)!==Boolean(workEnd) || (workStart && workEnd===workStart)){toast("Enter both working times, with different start and end times.","error");return;}
+    try{
+      await updateDoc(doc(db,EMP_COLLECTION,code),{monthlySalary,workStart,workEnd,updatedAt:isoNow()});
+      payrollDrafts.delete(code);
+      const emp=employees.find(e=>e.code===code);if(emp)Object.assign(emp,{monthlySalary,workStart,workEnd});
+      renderEmployeeDirectory();toast("Salary and working hours saved.");
+    }catch(err){console.error(err);toast("Could not save salary and working hours.","error");}
+  }
 }
 
 function verifyEmployeePasscode(){
@@ -1162,7 +1477,7 @@ function dateToKey(d){
   return `${y}-${m}-${day}`;
 }
 function currentWeekValue(d=new Date()){
-  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const date=new Date(localDateKey(d)+"T00:00:00Z");
   const dayNum=date.getUTCDay()||7;
   date.setUTCDate(date.getUTCDate()+4-dayNum);
   const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
@@ -1281,9 +1596,10 @@ function renderAdmin(){
   $("sumWorking").textContent=rows.filter(r=>r.status==="Working").length;
   $("sumLunch").textContent=rows.filter(r=>r.status==="On Lunch").length;
   $("sumOut").textContent=rows.filter(r=>r.status==="Logged Out").length;
+  $("leaveRows").innerHTML=leaveSummary(rows).map(g=>`<tr><td>${g.code}</td><td>${g.late}</td><td>${g.half}</td><td>${g.converted}</td><td>${g.total}</td><td>${g.remaining}</td></tr>`).join("")||'<tr><td colspan="6">No records</td></tr>';
   const tbody=$("attendanceRows");
   if(!rows.length){
-    tbody.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No attendance records found for this period.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">No attendance records found for this period.</td></tr>';
     return;
   }
   tbody.innerHTML=rows.map(r=>`<tr>
@@ -1294,7 +1610,7 @@ function renderAdmin(){
     <td>${fmtTime(r.lunchEnd)}</td>
     <td>${fmtTime(r.logoutTime)}</td>
     <td>${duration(r)}</td>
-    <td><span class="status ${(r.status||"Working").toLowerCase().replaceAll(" ","-")}">${r.status||"Working"}</span></td>
+    <td><span class="status ${(r.status||"Working").toLowerCase().replaceAll(" ","-")}">${r.status||"Working"}</span></td><td>${punctuality(r).label}</td>
   </tr>`).join("");
 }
 async function addEmployee(){
@@ -1316,13 +1632,15 @@ function exportCSV(){
   let csv=[
     ["Attendance Report",reportTypeName(),reportRangeText(),reportEmployeeText()].map(esc).join(","),
     "",
-    "Employee Code,Employee Name,Date,Login Time,Lunch Start,Lunch End,Logout Time,Total Worked,Status"
+    "Employee Code,Employee Name,Date,Login Time,Lunch Start,Lunch End,Logout Time,Total Worked,Status,Punctuality (IST)"
   ];
   rows.forEach(r=>csv.push([
     esc(r.code),esc(r.name),esc(r.date),esc(fmtTime(r.loginTime)),
     esc(fmtTime(r.lunchStart)),esc(fmtTime(r.lunchEnd)),
-    esc(fmtTime(r.logoutTime)),esc(duration(r)),esc(r.status)
+    esc(fmtTime(r.logoutTime)),esc(duration(r)),esc(r.status),esc(punctuality(r).label)
   ].join(",")));
+  csv.push("", "Employee Code,Late Days,Direct Half Days,Half Days from Late,Total Half Days,Remaining Late Days");
+  leaveSummary(rows).forEach(g=>csv.push([g.code,g.late,g.half,g.converted,g.total,g.remaining].map(esc).join(",")));
   const blob=new Blob([csv.join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -1330,6 +1648,222 @@ function exportCSV(){
   a.click();
   URL.revokeObjectURL(a.href);
 }
+// Payroll calculations apply only from 01 Dec 2026. Attendance before that date is untouched.
+function calculateEmployeePayroll(emp,month){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month<"2026-12") throw new Error("Select December 2026 or a later month.");
+  const salary=Number(emp.monthlySalary);
+  if(emp.monthlySalary==null||emp.monthlySalary===""||!Number.isFinite(salary)||salary<0) throw new Error("Save a valid monthly salary for this employee first.");
+  const [year,mon]=month.split("-").map(Number),lastDay=new Date(Date.UTC(year,mon,0)).getUTCDate();
+  const today=localDateKey(),monthEnd=`${month}-${String(lastDay).padStart(2,"0")}`;
+  if(month+"-01">today) throw new Error("Future months cannot be calculated.");
+  const cutoff=monthEnd<today?monthEnd:today;
+  const employeeStart=emp.createdAt?new Date(emp.createdAt).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}):null;
+  const dates=[],workingDays=[];
+  for(let day=1;day<=lastDay;day++){
+    const date=`${month}-${String(day).padStart(2,"0")}`;
+    const sunday=new Date(Date.UTC(year,mon-1,day)).getUTCDay()===0;
+    if(!sunday) workingDays.push(date);
+    if(date<=cutoff && date>="2026-12-01" && (!employeeStart||date>=employeeStart)) dates.push({date,sunday});
+  }
+  // Salary divisor uses all non-Sunday dates in the selected calendar month.
+  const daily=workingDays.length?salary/workingDays.length:0;
+  const byDate=new Map(records.filter(r=>r.code===emp.code&&r.date?.startsWith(month)).map(r=>[r.date,r]));
+  const weekdays=dates.filter(d=>!d.sunday),sundays=dates.filter(d=>d.sunday);
+  const absences=weekdays.filter(d=>!byDate.get(d.date)?.loginTime).map(d=>d.date);
+  // Sundays require both login and logout and compensate only one corresponding weekday absence.
+  const sundayWorked=sundays.filter(d=>{const r=byDate.get(d.date);return Boolean(r?.loginTime&&r?.logoutTime);}).map(d=>d.date);
+  const compensated=Math.min(absences.length,sundayWorked.length);
+  const remainingAbsences=Math.max(0,absences.length-compensated);
+  const paidLeave=Math.min(1,remainingAbsences);
+  const unpaidDays=Math.max(0,remainingAbsences-paidLeave);
+  const workedWeekdayRecords=weekdays.map(d=>byDate.get(d.date)).filter(r=>r?.loginTime);
+  const late=workedWeekdayRecords.reduce((n,r)=>n+punctuality(r).late,0);
+  const directHalf=workedWeekdayRecords.reduce((n,r)=>n+punctuality(r).half,0);
+  const allowedLate=Math.min(2,late);
+  const chargedLate=Math.max(0,late-2);
+  const lateHalf=Math.floor(late/4);
+  const remainingLate=late%4;
+  const lateDeduction=lateHalf*daily/2;
+  const directHalfDeduction=directHalf*daily/2;
+  const unpaidDeduction=unpaidDays*daily;
+  const eligibleSundays=compensated;
+  const sundayPay=eligibleSundays*daily*0.8;
+  const totalDeductions=lateDeduction+directHalfDeduction+unpaidDeduction;
+  return {salary,month,daily,workingDays:workingDays.length,cutoff,isPartial:cutoff<monthEnd,employeeStart,
+    weekdayAttended:workedWeekdayRecords.length,absences,sundayWorked,compensated,eligibleSundays,
+    paidLeave,unpaidDays,late,allowedLate,chargedLate,lateHalf,remainingLate,directHalf,
+    lateDeduction,directHalfDeduction,unpaidDeduction,sundayPay,totalDeductions,net:salary+sundayPay-totalDeductions};
+}
+function payrollMoney(value){
+  return "₹"+Number(value).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function syncPayrollMonth(month){
+  if(!month) return;
+  if($("payrollMonth")) $("payrollMonth").value=month;
+  if($("payrollReportMonth")) $("payrollReportMonth").value=month;
+}
+function getPayrollTabData(){
+  const month=$("payrollReportMonth")?.value||localDateKey().slice(0,7);
+  return employees.map(emp=>{
+    try{const data=calculateEmployeePayroll(emp,month);
+      const incentive=incentiveAmounts(emp.code,month);
+      return {emp,data:{...data,incentives:incentive.total,incentiveDetail:incentive.detail,net:data.net+incentive.total}};}
+    catch(err){return {emp,error:err.message};}
+  });
+}
+function renderPayrollTab(){
+  const tbody=$("payrollReportRows");if(!tbody)return;
+  const month=$("payrollReportMonth")?.value||localDateKey().slice(0,7);
+  const status=$("payrollReportNotice");
+  tbody.replaceChildren();
+  let basic=0,sunday=0,incentives=0,net=0,calculated=0,errors=0,provisional=false;
+  if(month<"2026-12"){
+    status.textContent="Payroll calculations using the new attendance policy begin 01 Dec 2026.";
+    $("payrollEmployeesTotal").textContent="0";
+    for(const id of ["payrollBasicTotal","payrollSundayTotal","payrollIncentivesTotal","payrollNetTotal"]) $(id).textContent="₹0";
+    return;
+  }
+  for(const {emp,data,error} of getPayrollTabData()){
+    const row=tbody.insertRow();
+    const labels=["Employee","Basic Salary","Present","Late","Half Days","Unpaid Days","Matched Sundays","Sunday Pay","Deductions","Incentives","Net Payable","Report"];
+    const cell=(value)=>{const td=row.insertCell();td.dataset.label=labels[td.cellIndex]||"";td.textContent=String(value);return td;};
+    cell(`${emp.name||emp.code} (${emp.code})`);
+    if(error){
+      const td=row.insertCell();td.colSpan=10;td.textContent=error;td.className="muted";td.dataset.label="Calculation Error";
+      const buttonCell=row.insertCell();buttonCell.textContent="—";errors++;continue;
+    }
+    calculated++;basic+=data.salary;sunday+=data.sundayPay;incentives+=data.incentives;net+=data.net;
+    if(data.isPartial)provisional=true;
+    cell(payrollMoney(data.salary));
+    cell(data.weekdayAttended);
+    cell(data.late);
+    cell(data.directHalf+data.lateHalf);
+    cell(data.unpaidDays);
+    cell(data.compensated);
+    cell(payrollMoney(data.sundayPay));
+    cell(payrollMoney(data.totalDeductions));
+    const incCell=row.insertCell();incCell.dataset.label="Incentives";
+    const incActions=document.createElement("div");incActions.className="payroll-incentive-actions";
+    const amount=document.createElement("span");amount.textContent=payrollMoney(data.incentives);
+    const plus=document.createElement("button");plus.type="button";plus.className="btn incentive-plus";
+    plus.textContent="+";plus.title="Add or edit incentives";plus.setAttribute("aria-label",`Add incentives for ${emp.name||emp.code}`);
+    plus.addEventListener("click",()=>showIncentiveModal(emp.code));incActions.append(amount,plus);incCell.append(incActions);
+    const netCell=cell(payrollMoney(data.net));netCell.style.fontWeight="800";netCell.style.color="#047857";
+    const td=row.insertCell(),btn=document.createElement("button");td.dataset.label="Report";
+    btn.type="button";btn.className="btn small-btn pdf-btn";btn.textContent="Payroll PDF";
+    btn.addEventListener("click",()=>downloadEmployeePayrollPDF(emp.code));td.append(btn);
+  }
+  if(!employees.length)tbody.innerHTML='<tr><td colspan="12" class="muted" style="text-align:center;padding:26px">No employees available.</td></tr>';
+  $("payrollEmployeesTotal").textContent=String(calculated);
+  $("payrollBasicTotal").textContent=payrollMoney(basic);
+  $("payrollSundayTotal").textContent=payrollMoney(sunday);
+  $("payrollIncentivesTotal").textContent=payrollMoney(incentives);
+  $("payrollNetTotal").textContent=payrollMoney(net);
+  status.textContent=`${month} · ${calculated} calculated${errors?` · ${errors} require salary setup/review`:""}${provisional?" · Provisional: month not completed":""}. Sundays require matching weekday absences.`;
+}
+function downloadAllPayrollPDF(){
+  if(!verifyEmployeePasscode())return;
+  if(!window.jspdf?.jsPDF){toast("PDF library could not load.","error");return;}
+  const month=$("payrollReportMonth")?.value||localDateKey().slice(0,7);
+  const all=getPayrollTabData().filter(x=>x.data);
+  if(!all.length){toast("No calculated payroll to export.","error");return;}
+  const {jsPDF}=window.jspdf,pdf=new jsPDF();
+  pdf.setFont("helvetica","bold");pdf.setFontSize(16);pdf.text("TRAVELOG HOLIDAYS - PAYROLL SUMMARY",14,18);
+  pdf.setFontSize(10);pdf.setFont("helvetica","normal");pdf.text(`Month: ${month} | IST | Effective 01 Dec 2026`,14,27);
+  const rows=all.map(({emp,data})=>[
+    emp.code,emp.name||"",data.salary.toFixed(2),String(data.late),String(data.directHalf+data.lateHalf),
+    String(data.unpaidDays),data.sundayPay.toFixed(2),data.totalDeductions.toFixed(2),data.incentives.toFixed(2),data.net.toFixed(2)
+  ]);
+  const head=[["Code","Employee","Basic INR","Late","Half","Unpaid","Sunday INR","Deduct INR","Incentive INR","Net INR"]];
+  if(typeof pdf.autoTable==="function")pdf.autoTable({startY:34,head,body:rows,styles:{fontSize:7,cellPadding:2},headStyles:{fillColor:[37,99,235]}});
+  else{let y=38;for(const r of rows){if(y>270){pdf.addPage();y=20;}pdf.setFontSize(8);pdf.text(r.join(" | ").slice(0,110),14,y);y+=7;}}
+  const total=all.reduce((v,x)=>v+x.data.net,0);
+  let y=typeof pdf.lastAutoTable?.finalY==="number"?pdf.lastAutoTable.finalY+12:258;
+  if(y>270){pdf.addPage();y=20;}
+  pdf.setFont("helvetica","bold");pdf.text(`TOTAL NET PAYABLE: INR ${total.toFixed(2)}`,14,y);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.text("Review missing attendance and approvals before payment.",14,y+7);
+  pdf.save(`payroll_summary_${month}.pdf`);
+}
+function downloadEmployeePayrollPDF(code){
+  if(!verifyEmployeePasscode())return;
+  const emp=employees.find(e=>e.code===code);
+  if(!emp){toast("Employee not found.","error");return;}
+  if(!window.jspdf?.jsPDF){toast("PDF library could not load. Check your internet connection.","error");return;}
+  const month=($("payrollTabPanel")&&!$("payrollTabPanel").classList.contains("hidden")?$("payrollReportMonth")?.value:$("payrollMonth")?.value)||localDateKey().slice(0,7);
+  let data;
+  try{
+    const base=calculateEmployeePayroll(emp,month);
+    const incentive=incentiveAmounts(code,month);
+    data={...base,incentives:incentive.total,incentiveDetail:incentive.detail,net:base.net+incentive.total};
+  }catch(err){toast(err.message,"error");return;}
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({unit:"mm",format:"a4"});
+  const rupees=v=>`INR ${Number(v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const title=new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN",{month:"long",year:"numeric",timeZone:"UTC"});
+  pdf.setFillColor(15,23,42);pdf.rect(0,0,210,34,"F");
+  pdf.setFont("helvetica","bold");pdf.setTextColor(255);pdf.setFontSize(16);
+  pdf.text("TRAVELOG HOLIDAYS",14,15);pdf.setFontSize(11);pdf.text("INDIVIDUAL PAYROLL REPORT",14,24);
+  pdf.setTextColor(30,41,59);pdf.setFont("helvetica","normal");pdf.setFontSize(10);
+  pdf.text(`Employee: ${String(emp.name||code).slice(0,60)} (${code})`,14,44);
+  pdf.text(`Payroll month: ${title}  |  IST  |  Policy effective 01 Dec 2026`,14,51);
+  pdf.text(`Scheduled shift: ${emp.workStart||"Not set"} - ${emp.workEnd||"Not set"} IST`,14,58);
+  // Compact, one-page payslip: show key attendance and salary figures only.
+  const summary=[
+    ["Working days",String(data.workingDays)],
+    ["Days present",String(data.weekdayAttended)],
+    ["Paid leave",String(data.paidLeave)],
+    ["Unpaid leave",String(data.unpaidDays)],
+    ["Late arrivals",String(data.late)],
+    ["Half-days (late / direct)",`${data.lateHalf} / ${data.directHalf}`],
+    ["Sunday leave swaps",String(data.compensated)]
+  ];
+  const earnings=[
+    ["Basic salary",rupees(data.salary)],
+    ...(data.sundayPay>0?[["Sunday compensation (80%)",`+ ${rupees(data.sundayPay)}`]]:[]),
+    ...(data.incentives>0?[["Incentives & bonuses",`+ ${rupees(data.incentives)}`]]:[]),
+    ["Total earnings",rupees(data.salary+data.sundayPay+data.incentives)]
+  ];
+  const deductions=[
+    ...(data.lateDeduction>0?[["Late arrival deduction",`- ${rupees(data.lateDeduction)}`]]:[]),
+    ...(data.directHalfDeduction>0?[["Half-day deduction",`- ${rupees(data.directHalfDeduction)}`]]:[]),
+    ...(data.unpaidDeduction>0?[["Unpaid leave deduction",`- ${rupees(data.unpaidDeduction)}`]]:[]),
+    ["Total deductions",`- ${rupees(data.totalDeductions)}`]
+  ];
+  const incentiveBreakdown=INCENTIVE_FIELDS
+    .filter(([key])=>Number(data.incentiveDetail[key])>0)
+    .map(([key,label])=>[label,`+ ${rupees(data.incentiveDetail[key])}`]);
+  let y=65;
+  const printSection=(heading,rows)=>{
+    pdf.setFont("helvetica","bold");pdf.setFontSize(10);pdf.setTextColor(30,41,59);
+    pdf.text(heading,14,y);y+=3;
+    if(typeof pdf.autoTable==="function"){
+      pdf.autoTable({startY:y,head:[],body:rows,theme:"striped",
+        margin:{left:14,right:14},styles:{fontSize:9,cellPadding:2.1,textColor:[30,41,59]},
+        columnStyles:{0:{cellWidth:125},1:{cellWidth:57,halign:"right"}}});
+      y=pdf.lastAutoTable.finalY+9;
+    }else{
+      y+=4;pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+      rows.forEach(([label,value])=>{pdf.text(label,16,y);pdf.text(value,195,y,{align:"right"});y+=7;});y+=5;
+    }
+  };
+  printSection("ATTENDANCE SUMMARY",summary);
+  printSection("EARNINGS",earnings);
+  if(incentiveBreakdown.length) printSection("INCENTIVE BREAKDOWN",incentiveBreakdown);
+  printSection("DEDUCTIONS",deductions);
+  if(y>262){pdf.addPage();y=22;}
+  pdf.setFillColor(220,252,231);pdf.roundedRect(14,y-2,182,17,3,3,"F");
+  pdf.setTextColor(6,95,70);pdf.setFont("helvetica","bold");pdf.setFontSize(12);
+  pdf.text("NET PAYABLE",19,y+9);
+  pdf.text(rupees(data.net),191,y+9,{align:"right"});
+  const page=pdf.internal.getNumberOfPages();pdf.setPage(page);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(100);
+  const note=data.isPartial?`Provisional through ${data.cutoff} IST. Review missing attendance and approved leave.`:
+    "Based on recorded attendance. Review approved leave and holidays before payment.";
+  pdf.text(note,14,279);
+  pdf.text("Confidential - for management review.",14,285);
+  pdf.save(`payroll_${code}_${month}.pdf`);
+}
+
 function exportPDF(){
   const rows=getReportRows();
   if(!rows.length){toast("No records available to export.","error");return;}
@@ -1366,13 +1900,13 @@ function exportPDF(){
     fmtTime(r.lunchEnd),
     fmtTime(r.logoutTime),
     duration(r),
-    r.status||""
+    r.status||"",punctuality(r).label
   ]);
 
   if(typeof doc.autoTable==="function"){
     doc.autoTable({
       startY:46,
-      head:[["Employee","Date","Login","Lunch Start","Lunch End","Logout","Worked","Status"]],
+      head:[["Employee","Date","Login","Lunch Start","Lunch End","Logout","Worked","Status","Punctuality (IST)"]],
       body,
       styles:{fontSize:8,cellPadding:2.5},
       headStyles:{fillColor:[31,41,55],textColor:[255,255,255]},
@@ -1394,6 +1928,9 @@ function exportPDF(){
       y+=5;
     });
   }
+  doc.addPage();doc.setTextColor(0);doc.setFontSize(14);doc.text("Late & Half Day Leave Summary",14,16);
+  if(typeof doc.autoTable==="function")doc.autoTable({startY:23,head:[["Employee","Late Days","Direct Half Days","Half Days from Late","Total Half Days","Remaining Late Days"]],body:leaveSummary(rows).map(g=>[g.code,g.late,g.half,g.converted,g.total,g.remaining])});
+  else {doc.setFontSize(9);leaveSummary(rows).forEach((g,i)=>{if(i&&i%30===0)doc.addPage();doc.text([g.code,g.late,g.half,g.converted,g.total,g.remaining].join(" | "),14,25+(i%30)*5);});}
   doc.save(`attendance_${range.start}_${range.end}.pdf`);
 }
 
@@ -1441,9 +1978,13 @@ function setupEnterKeyActions(){
   );
 }
 
-Object.assign(window,{employeeLogin,startLunch,endLunch,logoutEmployee,showEmployeeLogin,showAdminLogin,adminLogin,adminLogout,renderAdmin,setTodayFilter,addEmployee,exportCSV,exportPDF,reportTypeChanged,showAdminTab,editEmployee,deleteEmployee,employeeCodeChanged,employeeCodeKeydown,smartAttendanceAction,changeAdminPassword,resetAttendanceRecords});
+$("incentiveModal").addEventListener("click",event=>{if(event.target===$("incentiveModal"))closeIncentiveModal();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("incentiveModal").classList.contains("hidden"))closeIncentiveModal();});
+Object.assign(window,{showIncentiveModal,closeIncentiveModal,saveIncentives,syncPayrollMonth,renderPayrollTab,downloadAllPayrollPDF,employeeLogin,startLunch,endLunch,logoutEmployee,showEmployeeLogin,showAdminLogin,adminLogin,adminLogout,renderAdmin,setTodayFilter,addEmployee,exportCSV,exportPDF,downloadEmployeePayrollPDF,reportTypeChanged,showAdminTab,editEmployee,deleteEmployee,employeeCodeChanged,employeeCodeKeydown,smartAttendanceAction,changeAdminPassword,resetAttendanceRecords});
 
 $("todayText").textContent=fmtDate();
+syncPayrollMonth(localDateKey().slice(0,7));
+if($("payrollMonth"))$("payrollMonth").addEventListener("change",event=>syncPayrollMonth(event.target.value));
 setupEnterKeyActions();
 showOnly("employeeLogin");
 resetSmartAttendanceUI();
