@@ -2088,8 +2088,9 @@ function downloadMonthlySalesReportPDF(){
   for(const r of entries){
     const d=r.dailyReport;
     const employeeCode=r.code||"";
-    if(!buckets.has(employeeCode))buckets.set(employeeCode,{code:employeeCode,name:r.name||employees.find(x=>x.code===employeeCode)?.name||"",days:0,payments:0,...Object.fromEntries(keys.map(k=>[k,0]))});
+    if(!buckets.has(employeeCode))buckets.set(employeeCode,{code:employeeCode,name:r.name||employees.find(x=>x.code===employeeCode)?.name||"",days:0,reportDates:[],payments:0,...Object.fromEntries(keys.map(k=>[k,0]))});
     const bucket=buckets.get(employeeCode);
+    if(r.date&&!bucket.reportDates.includes(r.date))bucket.reportDates.push(r.date);
     bucket.days++;
     for(const key of keys)bucket[key]+=Number(d[key])||0;
     const ps=Array.isArray(d.payments)?d.payments:[];
@@ -2109,12 +2110,12 @@ function downloadMonthlySalesReportPDF(){
   pdf.setFont("helvetica","bold");pdf.setFontSize(16);pdf.text("TRAVELOG HOLIDAYS - MONTHLY SALES & ENQUIRY REPORT",11,16);
   pdf.setFont("helvetica","normal");pdf.setFontSize(9);
   pdf.text(`Month: ${month} (IST)   |   Employee: ${code||"All Employees"}   |   Submitted daily reports: ${entries.length}`,11,23);
-  const summaryHead=["Employee","Days","Calls","Enquiries","Positive Leads","Quotes","Bookings","Follow-ups","Flights","Visas","Payments (INR)"];
-  const summaryRows=[...buckets.values()].map(b=>[`${b.code} - ${b.name}`,b.days,b.calls,b.enquiries,b.positiveLeads,b.quotationsSent,b.bookings,b.followUpsDone,b.flightTicketsBooked,b.visasProcessed,b.payments.toFixed(2)]);
+  const summaryHead=["Employee","Report Date(s)","Days","Calls","Enquiries","Positive Leads","Quotes","Bookings","Follow-ups","Flights","Visas","Payments (INR)"];
+  const summaryRows=[...buckets.values()].map(b=>[`${b.code} - ${b.name}`,b.reportDates.sort().join(", "),b.days,b.calls,b.enquiries,b.positiveLeads,b.quotationsSent,b.bookings,b.followUpsDone,b.flightTicketsBooked,b.visasProcessed,b.payments.toFixed(2)]);
   const total={days:0,payments:0,...Object.fromEntries(keys.map(k=>[k,0]))};
   for(const b of buckets.values())for(const key of Object.keys(total))total[key]+=b[key];
-  summaryRows.push(["TOTAL",total.days,total.calls,total.enquiries,total.positiveLeads,total.quotationsSent,total.bookings,total.followUpsDone,total.flightTicketsBooked,total.visasProcessed,total.payments.toFixed(2)]);
-  let y=renderTable(summaryHead,summaryRows,30,{columnStyles:{0:{cellWidth:53}},didParseCell:data=>{if(data.section==="body"&&data.row.index===summaryRows.length-1)data.cell.styles.fontStyle="bold";}});
+  summaryRows.push(["TOTAL","—",total.days,total.calls,total.enquiries,total.positiveLeads,total.quotationsSent,total.bookings,total.followUpsDone,total.flightTicketsBooked,total.visasProcessed,total.payments.toFixed(2)]);
+  let y=renderTable(summaryHead,summaryRows,30,{columnStyles:{0:{cellWidth:43},1:{cellWidth:47,fontSize:6}},didParseCell:data=>{if(data.section==="body"&&data.row.index===summaryRows.length-1)data.cell.styles.fontStyle="bold";}});
   pdf.addPage();
   pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("DAILY REPORT BREAKDOWN",11,16);
   const dailyHead=["Date","Employee","Calls","Enquiries","Positive","Quotes","Bookings","Follow-ups","Flights","Visas","Payments (INR)"];
