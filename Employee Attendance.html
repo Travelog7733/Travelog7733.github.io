@@ -580,6 +580,21 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
     </div>
 
     <div class="card" style="margin-bottom:16px">
+      <div class="section-head" style="flex-wrap:wrap">
+        <div>
+          <h3 style="margin-bottom:4px">Monthly Sales &amp; Enquiry Reports</h3>
+          <div class="muted small">Separate PDF for daily reports submitted at logout. Includes monthly totals and payment details.</div>
+        </div>
+        <div class="report-actions" style="margin:0;align-items:end">
+          <div><label for="salesReportMonth" style="margin:0 0 6px">Report Month (IST)</label><input id="salesReportMonth" type="month" style="width:165px;min-height:42px"></div>
+          <div><label for="salesReportEmployee" style="margin:0 0 6px">Employee</label><select id="salesReportEmployee" style="width:205px;min-height:42px"><option value="">All Employees</option></select></div>
+          <button type="button" class="btn pdf-btn" onclick="downloadMonthlySalesReportPDF()">Download Sales Report PDF</button>
+        </div>
+      </div>
+      <p class="muted small" style="margin:0">Only submitted logout reports are included; days without reports are not treated as zero sales. This report is separate from payroll.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
       <h3>Late &amp; Half Day Leave Summary</h3>
       <p class="muted small">Effective 01 Dec 2026 only: 15-minute grace; first 2 ordinary late arrivals per month allowed; each completed group of 4 total ordinary late arrivals (including the first 2) = half-day leave; more than 60 minutes late = direct half-day leave. Earlier attendance is excluded from these deductions.</p>
       <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Late Days</th><th>Direct Half Days</th><th>Half Days from Late</th><th>Total Half Days</th><th>Remaining Late Days</th></tr></thead><tbody id="leaveRows"></tbody></table></div>
@@ -1090,6 +1105,7 @@ function startCloudSync(){
   unsubscribeEmployees=onSnapshot(collection(db,EMP_COLLECTION),snap=>{
     employees=snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e.active!==false).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
     populateEmployeeFilter();
+    populateSalesReportEmployeeFilter();
     renderEmployeeDirectory();
     if(!$("adminDashboard").classList.contains("hidden")) renderAdmin();
     if(!$("payrollTabPanel").classList.contains("hidden")) renderPayrollTab();
@@ -2047,6 +2063,76 @@ function downloadEmployeePayrollPDF(code){
   pdf.save(`payroll_${code}_${month}.pdf`);
 }
 
+function populateSalesReportEmployeeFilter(){
+  const sel=$("salesReportEmployee");if(!sel)return;
+  const previous=sel.value;
+  sel.replaceChildren(new Option("All Employees",""));
+  for(const employee of employees)sel.add(new Option(`${employee.code} - ${employee.name||""}`,employee.code));
+  sel.value=previous;
+}
+function downloadMonthlySalesReportPDF(){
+  if(!verifyEmployeePasscode())return;
+  if(!window.jspdf?.jsPDF){toast("PDF library could not load. Check your internet connection.","error");return;}
+  const month=$("salesReportMonth")?.value;
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month||"")){toast("Select a valid report month.","error");return;}
+  const code=$("salesReportEmployee")?.value||"";
+  const entries=records.filter(r=>r.date?.slice(0,7)===month&&r.dailyReport&&(!code||r.code===code))
+    .sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.code||"").localeCompare(b.code||""));
+  if(!entries.length){toast("No submitted daily sales reports for this selection.","error");return;}
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  const fmtMoney=v=>`INR ${Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const keys=["calls","enquiries","positiveLeads","quotationsSent","bookings","followUpsDone","flightTicketsBooked","visasProcessed"];
+  const buckets=new Map();
+  const payments=[];
+  for(const r of entries){
+    const d=r.dailyReport;
+    const employeeCode=r.code||"";
+    if(!buckets.has(employeeCode))buckets.set(employeeCode,{code:employeeCode,name:r.name||employees.find(x=>x.code===employeeCode)?.name||"",days:0,payments:0,...Object.fromEntries(keys.map(k=>[k,0]))});
+    const bucket=buckets.get(employeeCode);
+    bucket.days++;
+    for(const key of keys)bucket[key]+=Number(d[key])||0;
+    const ps=Array.isArray(d.payments)?d.payments:[];
+    const total=Number.isFinite(Number(d.paymentTotal))?Number(d.paymentTotal):ps.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+    bucket.payments+=total;
+    for(const payment of ps)payments.push([r.date||"",`${employeeCode} - ${bucket.name}`.slice(0,38),fmtMoney(payment.amount),String(payment.reference||"").slice(0,90)]);
+  }
+  const renderTable=(head,body,startY,options={})=>{
+    if(typeof pdf.autoTable==="function"){
+      pdf.autoTable({head:[head],body,startY,theme:"grid",margin:{left:11,right:11,top:20,bottom:14},
+        styles:{fontSize:7,cellPadding:2,overflow:"linebreak"},headStyles:{fillColor:[37,99,235]},...options});
+      return pdf.lastAutoTable.finalY;
+    }
+    let y=startY;pdf.setFont("helvetica","normal");pdf.setFontSize(7);
+    for(const row of [head,...body]){if(y>190){pdf.addPage();y=20;}pdf.text(row.map(v=>String(v)).join("  |  ").slice(0,170),11,y);y+=6;}return y;
+  };
+  pdf.setFont("helvetica","bold");pdf.setFontSize(16);pdf.text("TRAVELOG HOLIDAYS - MONTHLY SALES & ENQUIRY REPORT",11,16);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+  pdf.text(`Month: ${month} (IST)   |   Employee: ${code||"All Employees"}   |   Submitted daily reports: ${entries.length}`,11,23);
+  const summaryHead=["Employee","Days","Calls","Enquiries","Positive Leads","Quotes","Bookings","Follow-ups","Flights","Visas","Payments (INR)"];
+  const summaryRows=[...buckets.values()].map(b=>[`${b.code} - ${b.name}`,b.days,b.calls,b.enquiries,b.positiveLeads,b.quotationsSent,b.bookings,b.followUpsDone,b.flightTicketsBooked,b.visasProcessed,b.payments.toFixed(2)]);
+  const total={days:0,payments:0,...Object.fromEntries(keys.map(k=>[k,0]))};
+  for(const b of buckets.values())for(const key of Object.keys(total))total[key]+=b[key];
+  summaryRows.push(["TOTAL",total.days,total.calls,total.enquiries,total.positiveLeads,total.quotationsSent,total.bookings,total.followUpsDone,total.flightTicketsBooked,total.visasProcessed,total.payments.toFixed(2)]);
+  let y=renderTable(summaryHead,summaryRows,30,{columnStyles:{0:{cellWidth:53}},didParseCell:data=>{if(data.section==="body"&&data.row.index===summaryRows.length-1)data.cell.styles.fontStyle="bold";}});
+  pdf.addPage();
+  pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("DAILY REPORT BREAKDOWN",11,16);
+  const dailyHead=["Date","Employee","Calls","Enquiries","Positive","Quotes","Bookings","Follow-ups","Flights","Visas","Payments (INR)"];
+  const dailyRows=entries.map(r=>{const d=r.dailyReport;return [r.date||"",`${r.code||""} - ${r.name||""}`,d.calls||0,d.enquiries||0,d.positiveLeads||0,d.quotationsSent||0,d.bookings||0,d.followUpsDone||0,d.flightTicketsBooked||0,d.visasProcessed??"-",Number(d.paymentTotal||0).toFixed(2)];});
+  y=renderTable(dailyHead,dailyRows,23,{columnStyles:{1:{cellWidth:51}}});
+  if(payments.length){
+    pdf.addPage();pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("PAYMENT DETAILS",11,16);
+    renderTable(["Date","Employee","Amount","Customer / Reference"],payments,23,{columnStyles:{0:{cellWidth:28},1:{cellWidth:70},2:{cellWidth:35}}});
+  }
+  const pages=pdf.internal.getNumberOfPages();
+  for(let page=1;page<=pages;page++){
+    pdf.setPage(page);pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(100);
+    pdf.text("Management report - based on daily reports saved at employee logout.",11,202);
+    pdf.text(`${page} / ${pages}`,286,202,{align:"right"});
+  }
+  pdf.save(`sales_enquiry_${code||"all"}_${month}.pdf`);
+}
+
 function exportPDF(){
   const rows=getReportRows();
   if(!rows.length){toast("No records available to export.","error");return;}
@@ -2166,10 +2252,11 @@ $("dailyAddPayment").addEventListener("click",()=>addDailyPayment());
 $("dailyReportCancel").addEventListener("click",cancelDailyReportLogout);
 $("incentiveModal").addEventListener("click",event=>{if(event.target===$("incentiveModal"))closeIncentiveModal();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("incentiveModal").classList.contains("hidden"))closeIncentiveModal();});
-Object.assign(window,{showIncentiveModal,closeIncentiveModal,saveIncentives,syncPayrollMonth,renderPayrollTab,downloadAllPayrollPDF,employeeLogin,startLunch,endLunch,logoutEmployee,showEmployeeLogin,showAdminLogin,adminLogin,adminLogout,renderAdmin,setTodayFilter,addEmployee,exportCSV,exportPDF,downloadEmployeePayrollPDF,reportTypeChanged,showAdminTab,editEmployee,deleteEmployee,employeeCodeChanged,employeeCodeKeydown,smartAttendanceAction,changeAdminPassword,resetAttendanceRecords});
+Object.assign(window,{downloadMonthlySalesReportPDF,showIncentiveModal,closeIncentiveModal,saveIncentives,syncPayrollMonth,renderPayrollTab,downloadAllPayrollPDF,employeeLogin,startLunch,endLunch,logoutEmployee,showEmployeeLogin,showAdminLogin,adminLogin,adminLogout,renderAdmin,setTodayFilter,addEmployee,exportCSV,exportPDF,downloadEmployeePayrollPDF,reportTypeChanged,showAdminTab,editEmployee,deleteEmployee,employeeCodeChanged,employeeCodeKeydown,smartAttendanceAction,changeAdminPassword,resetAttendanceRecords});
 
 $("todayText").textContent=fmtDate();
 syncPayrollMonth(localDateKey().slice(0,7));
+if($("salesReportMonth"))$("salesReportMonth").value=localDateKey().slice(0,7);
 if($("payrollMonth"))$("payrollMonth").addEventListener("change",event=>syncPayrollMonth(event.target.value));
 setupEnterKeyActions();
 showOnly("employeeLogin");
