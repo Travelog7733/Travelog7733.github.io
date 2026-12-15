@@ -364,11 +364,67 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
 .login-result.on-time{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
 .login-result.late{background:#fffbeb;border-color:#fcd34d;color:#92400e}
 .login-result.half-day{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+
+/* Mandatory daily reporting before completing logout */
+.daily-report-modal{position:fixed;inset:0;z-index:350;background:rgba(15,23,42,.69);display:flex;align-items:center;justify-content:center;padding:14px}
+.daily-report-dialog{width:min(760px,100%);max-height:94vh;overflow-y:auto;background:#fff;border-radius:20px;padding:25px;box-shadow:0 25px 70px rgba(0,0,0,.24)}
+.daily-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 17px}
+.daily-report-grid label{margin:0 0 5px;display:block}.daily-report-grid input{min-height:44px}
+.daily-report-field{min-width:0}.daily-payment-row{display:grid;grid-template-columns:1fr 1.3fr auto;gap:9px;align-items:end;margin:9px 0}
+.daily-payment-row label{margin:0 0 5px}.daily-payment-row input{min-height:42px}
+.daily-report-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.daily-report-error{color:#b91c1c;background:#fff1f2;border:1px solid #fecaca;border-radius:9px;padding:10px;margin-top:12px;font-size:12px}
+@media(max-width:580px){.daily-report-grid,.daily-payment-row{grid-template-columns:1fr}.daily-report-dialog{padding:16px}.daily-report-actions .btn{flex:1}}
+
+
+/* Saved checkout receipt: visible after successful daily report submission. */
+.checkout-receipt{margin-top:19px;border:1px solid #a7e5ce;background:#f5fdf9;border-radius:14px;padding:19px;text-align:left}
+.checkout-receipt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.checkout-receipt-head h3{margin:0 0 4px;color:#065f46}
+.checkout-receipt-status{background:#dcfce7;color:#166534;border-radius:20px;padding:7px 11px;font-size:12px;font-weight:800}
+.checkout-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.checkout-receipt-item{background:#fff;border:1px solid #d7eee2;border-radius:9px;padding:10px;min-width:0}
+.checkout-receipt-item span{display:block;color:#64748b;font-size:11px;margin-bottom:5px}
+.checkout-receipt-item strong{color:#0f172a;font-size:15px;overflow-wrap:anywhere}
+.checkout-receipt-payments{margin-top:13px;border-top:1px solid #cce5d6;padding-top:11px;font-size:12px}
+.checkout-receipt-payments p{margin:7px 0;overflow-wrap:anywhere}
+@media(max-width:500px){.checkout-receipt-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 
 <div id="toast" class="toast hidden"></div>
+
+<!-- Required report is saved on the same attendance document as checkout. -->
+<div id="dailyReportModal" class="daily-report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="dailyReportTitle">
+  <div class="daily-report-dialog">
+    <h2 id="dailyReportTitle" style="margin:0 0 6px;font-size:23px">Daily Sales &amp; Enquiry Report</h2>
+    <p class="muted small" id="dailyReportEmployee" style="margin:0 0 13px"></p>
+    <form id="dailyReportForm" novalidate>
+      <div class="daily-report-grid">
+        <div class="daily-report-field"><label for="dailyReportDate">Date (IST)</label><input id="dailyReportDate" type="text" readonly></div>
+        <div class="daily-report-field"><label for="dailyCalls">Number of Calls</label><input id="dailyCalls" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field"><label for="dailyEnquiries">Number of Enquiries</label><input id="dailyEnquiries" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field"><label for="dailyPositiveLeads">Number of Positive Leads</label><input id="dailyPositiveLeads" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field"><label for="dailyQuotations">Number of Quotations Sent</label><input id="dailyQuotations" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field"><label for="dailyBookings">Number of Bookings</label><input id="dailyBookings" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field"><label for="dailyFollowUps">Number of Follow-ups Done</label><input id="dailyFollowUps" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field"><label for="dailyFlights">Flight Tickets Booked</label><input id="dailyFlights" type="number" min="0" max="100000" step="1" required value="0"></div>
+        <div class="daily-report-field hidden" id="dailyVisaField"><label for="dailyVisas">Visa Processed (Dedicated Visa Staff)</label><input id="dailyVisas" type="number" min="0" max="100000" step="1" value="0"></div>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px">
+        <div class="section-head"><div><h3 style="margin-bottom:3px">Payments Received</h3><div class="muted small">Add each payment separately, or leave empty if no payments.</div></div>
+          <button type="button" class="btn secondary small-btn" id="dailyAddPayment">+ Add Payment</button></div>
+        <div id="dailyPayments"></div>
+        <strong id="dailyPaymentTotal" style="font-size:12px">Total Payments: ₹0.00</strong>
+      </div>
+      <div id="dailyReportError" class="daily-report-error hidden" role="alert"></div>
+      <div class="daily-report-actions"><button type="button" class="btn ghost" id="dailyReportCancel">Back to Attendance</button><button type="submit" class="btn primary" id="dailyReportSubmit">Submit Report &amp; Logout</button></div>
+    </form>
+  </div>
+</div>
+
 
 <section id="employeeLogin" class="page center">
   <div class="card login-card">
@@ -386,6 +442,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
     <button id="smartAttendanceBtn" class="btn primary full smart-action-login"
       onclick="smartAttendanceAction()" disabled>Login</button>
     <div id="attendanceLoginResult" class="login-result hidden" role="status" aria-live="polite"></div>
+    <section id="checkoutReceipt" class="checkout-receipt hidden" role="status" aria-live="polite" aria-label="Saved daily report and logout confirmation"></section>
     <div class="divider"></div>
     <button class="linkbtn" onclick="showAdminLogin()">Admin Login</button>
   </div>
@@ -570,12 +627,12 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
       <div class="table-wrap">
         <table class="employee-list-table">
           <thead>
-            <tr><th>Employee Code</th><th>Employee Name</th><th>Created</th><th>Monthly Salary (₹)</th><th>Start Time (IST)</th><th>End Time (IST)</th><th>Actions</th></tr>
+            <tr><th>Employee Code</th><th>Employee Name</th><th>Created</th><th>Monthly Salary (₹)</th><th>Start Time (IST)</th><th>End Time (IST)</th><th>Visa Staff</th><th>Actions</th></tr>
           </thead>
           <tbody id="employeeRows"></tbody>
         </table>
       </div>
-      <p class="muted small" style="margin:12px 0 0">Click Save after entering salary and working hours. Save, Edit and Delete require the management passcode.</p>
+      <p class="muted small" style="margin:12px 0 0">Click Save after setting salary, working hours and Visa Staff eligibility. Save, Edit and Delete require the management passcode.</p>
     </div>
   </div>
 
@@ -615,6 +672,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
         <button type="button" class="btn ghost" onclick="closeIncentiveModal()" aria-label="Close">✕</button></div>
       <div class="incentive-fields" id="incentiveFields"></div>
       <div class="employee-help"><strong>Total Incentives: <span id="incentiveModalTotal">₹0.00</span></strong><div class="muted small">Saved separately for each employee and payroll month; added to net payable salary.</div></div>
+      <div id="incentiveSaveError" class="hidden" role="alert" style="margin-top:12px;padding:10px 12px;background:#fff1f2;color:#991b1b;border:1px solid #fecdd3;border-radius:10px;font-size:12px"></div>
       <div class="incentive-modal-actions"><button type="button" class="btn ghost" onclick="closeIncentiveModal()">Cancel</button><button id="saveIncentivesBtn" type="button" class="btn primary" onclick="saveIncentives()">Save Incentives</button></div>
     </div>
   </div>
@@ -662,7 +720,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
 import {
-  getFirestore, FieldPath, collection, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc,
   getDocs, onSnapshot, query, where
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
@@ -712,6 +770,134 @@ let unsubscribeEmployees = null;
 let unsubscribeRecords = null;
 
 const $ = id => document.getElementById(id);
+
+// Report is required for both the single-button attendance flow and the employee dashboard.
+let pendingDailyLogout=null;
+const DAILY_REPORT_FIELDS=[
+  ["dailyCalls","calls"],["dailyEnquiries","enquiries"],["dailyPositiveLeads","positiveLeads"],
+  ["dailyQuotations","quotationsSent"],["dailyBookings","bookings"],
+  ["dailyFollowUps","followUpsDone"],["dailyFlights","flightTicketsBooked"]
+];
+function addDailyPayment(amount="",reference=""){
+  const box=document.createElement("div");box.className="daily-payment-row";
+  const amountWrap=document.createElement("div");const amountLabel=document.createElement("label");amountLabel.textContent="Amount (₹)";
+  const amountInput=document.createElement("input");amountInput.type="number";amountInput.min="0.01";amountInput.max="1000000000";amountInput.step="0.01";amountInput.placeholder="Payment amount";amountInput.value=amount;amountInput.className="daily-payment-amount";
+  amountWrap.append(amountLabel,amountInput);
+  const noteWrap=document.createElement("div");const noteLabel=document.createElement("label");noteLabel.textContent="Reference / Customer";
+  const noteInput=document.createElement("input");noteInput.type="text";noteInput.maxLength=140;noteInput.placeholder="Customer / reference";noteInput.value=reference;noteInput.className="daily-payment-note";
+  noteWrap.append(noteLabel,noteInput);
+  const remove=document.createElement("button");remove.type="button";remove.className="btn danger small-btn";remove.textContent="Remove";remove.addEventListener("click",()=>{box.remove();updateDailyPaymentTotal();});
+  amountInput.addEventListener("input",updateDailyPaymentTotal);
+  box.append(amountWrap,noteWrap,remove);$("dailyPayments").append(box);updateDailyPaymentTotal();
+}
+function updateDailyPaymentTotal(){
+  const total=Array.from(document.querySelectorAll(".daily-payment-amount"))
+    .reduce((sum,input)=>sum+(Number(input.value)||0),0);
+  $("dailyPaymentTotal").textContent=`Total Payments: ₹${total.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+}
+function openDailyReportLogout(employee,record){
+  if(!employee||!record||record.logoutTime)return;
+  pendingDailyLogout={code:employee.code,employee,record,date:record.date||localDateKey()};
+  $("dailyReportEmployee").textContent=`${employee.name||employee.code} (${employee.code}) • Fill this report before completing checkout`;
+  $("dailyReportDate").value=pendingDailyLogout.date;
+  const report=record.dailyReport||{};
+  for(const [id,key] of DAILY_REPORT_FIELDS)$(id).value=String(report[key]??0);
+  $("dailyVisaField").classList.toggle("hidden",employee.visaDedicated!==true);
+  $("dailyVisas").value=String(employee.visaDedicated===true?(report.visasProcessed??0):0);
+  $("dailyPayments").replaceChildren();
+  for(const payment of (report.payments||[]))addDailyPayment(String(payment.amount),payment.reference||"");
+  updateDailyPaymentTotal();$("dailyReportError").classList.add("hidden");
+  $("dailyReportModal").classList.remove("hidden");$("dailyCalls").focus();
+}
+function showDailyCheckoutReceipt(employee,detail,logoutTime){
+  const receipt=$("checkoutReceipt");
+  receipt.replaceChildren();
+  const header=document.createElement("div");header.className="checkout-receipt-head";
+  const title=document.createElement("div");
+  const h=document.createElement("h3");h.textContent="Daily Sales & Enquiry Report Submitted";
+  const meta=document.createElement("div");meta.className="muted small";
+  meta.textContent=`${employee.name||employee.code} (${employee.code}) • ${detail.date} • Logout: ${fmtTime(logoutTime)} IST`;
+  title.append(h,meta);
+  const status=document.createElement("span");status.className="checkout-receipt-status";status.textContent="✓ Logged Out Successfully";
+  header.append(title,status);receipt.append(header);
+  const grid=document.createElement("div");grid.className="checkout-receipt-grid";
+  const fields=[
+    ["Number of Calls",detail.calls],["Number of Enquiries",detail.enquiries],
+    ["Positive Leads",detail.positiveLeads],["Quotations Sent",detail.quotationsSent],
+    ["Bookings",detail.bookings],["Follow-ups Done",detail.followUpsDone],
+    ["Flight Tickets Booked",detail.flightTicketsBooked]
+  ];
+  if(detail.visasProcessed!==null&&detail.visasProcessed!==undefined)fields.push(["Visas Processed",detail.visasProcessed]);
+  const money=value=>`₹${Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  fields.push(["Payments Received",money(detail.paymentTotal)]);
+  for(const [label,value] of fields){
+    const item=document.createElement("div");item.className="checkout-receipt-item";
+    const caption=document.createElement("span");caption.textContent=label;
+    const count=document.createElement("strong");count.textContent=String(value??0);
+    item.append(caption,count);grid.append(item);
+  }
+  receipt.append(grid);
+  if(detail.payments?.length){
+    const section=document.createElement("div");section.className="checkout-receipt-payments";
+    const heading=document.createElement("strong");heading.textContent="Payments";section.append(heading);
+    for(const payment of detail.payments){
+      const row=document.createElement("p");row.textContent=`${money(payment.amount)}${payment.reference?" • "+payment.reference:""}`;section.append(row);
+    }
+    receipt.append(section);
+  }
+  receipt.classList.remove("hidden");
+  receipt.scrollIntoView({block:"nearest",behavior:"auto"});
+}
+function cancelDailyReportLogout(){
+  if($("dailyReportSubmit").disabled)return;
+  pendingDailyLogout=null;$("dailyReportModal").classList.add("hidden");
+}
+async function submitDailyReportLogout(event){
+  event.preventDefault();
+  if(!pendingDailyLogout)return;
+  const error=$("dailyReportError");error.classList.add("hidden");
+  const detail={};
+  for(const [id,key] of DAILY_REPORT_FIELDS){
+    const input=$(id),num=Number(input.value);
+    if(input.value.trim()===""||!input.checkValidity()||!Number.isSafeInteger(num)||num<0){error.textContent="Enter valid whole numbers (0 or more) for every report field.";error.classList.remove("hidden");input.focus();return;}
+    detail[key]=num;
+  }
+  if(pendingDailyLogout.employee.visaDedicated===true){
+    const v=$("dailyVisas"),num=Number(v.value);
+    if(v.value.trim()===""||!v.checkValidity()||!Number.isSafeInteger(num)||num<0){error.textContent="Enter a valid visa count.";error.classList.remove("hidden");v.focus();return;}
+    detail.visasProcessed=num;
+  }else{detail.visasProcessed=null;}
+  const payments=[];
+  for(const row of $("dailyPayments").children){
+    const amtInput=row.querySelector(".daily-payment-amount"),amount=Number(amtInput.value);
+    if(amtInput.value.trim()===""||!amtInput.checkValidity()||!Number.isFinite(amount)||amount<=0){error.textContent="Enter a valid positive amount for each added payment, or remove the empty payment.";error.classList.remove("hidden");amtInput.focus();return;}
+    payments.push({amount:Math.round(amount*100)/100,reference:row.querySelector(".daily-payment-note").value.trim()});
+  }
+  detail.payments=payments;
+  detail.paymentTotal=Math.round(payments.reduce((sum,p)=>sum+p.amount,0)*100)/100;
+  detail.submittedAt=isoNow();
+  detail.date=pendingDailyLogout.date;
+  const btn=$("dailyReportSubmit");btn.disabled=true;btn.textContent="Saving report…";
+  try{
+    const {code,date,record}=pendingDailyLogout;
+    const now=isoNow();
+    const patch={dailyReport:detail,logoutTime:now,status:"Logged Out",updatedAt:now};
+    if(record.lunchStart&&!record.lunchEnd)patch.lunchEnd=now;
+    // Save the report and checkout together so unsuccessful report saving never logs out the employee.
+    await updateDoc(doc(db,ATT_COLLECTION,recordDocId(code,date)),patch);
+    if(currentEmployee?.code===code){currentRecord={...currentRecord,...patch};renderEmployee();}
+    const completedEmployee=pendingDailyLogout.employee;
+    $("dailyReportModal").classList.add("hidden");pendingDailyLogout=null;
+    showEmployeeLogin();
+    showDailyCheckoutReceipt(completedEmployee,detail,now);
+    toast("Daily report submitted. Logout completed.");
+  }catch(err){
+    console.error("Daily report + checkout failed",err);
+    error.textContent=`Could not submit report or log out (${err?.code||"save error"}). Check your connection and Firestore permissions, then retry.`;
+    error.classList.remove("hidden");
+  }finally{btn.disabled=false;btn.textContent="Submit Report & Logout";}
+}
+
 const ATTENDANCE_POLICY_START = "2026-12-01"; // Apply new attendance deductions from this date only.
 
 function localDateKey(d=new Date()){
@@ -832,6 +1018,7 @@ function showIncentiveModal(code){
   if(!emp){toast("Employee not found.","error");return;}
   const month=$("payrollReportMonth").value;
   activeIncentive={code,month};
+  $("incentiveSaveError")?.classList.add("hidden");
   $("incentiveEmployeeLabel").textContent=`${emp.name||code} (${code}) • ${month}`;
   const fields=$("incentiveFields");fields.replaceChildren();
   const {detail}=incentiveAmounts(code,month);
@@ -859,37 +1046,36 @@ async function saveIncentives(){
     values[key]=Math.round(value*100)/100;
   }
   if(!verifyEmployeePasscode())return;
-  const editing=activeIncentive;
-  const {code,month}=editing;
-  const emp=employees.find(e=>e.code===code);
-  if(!emp?.id || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)){
-    toast("Select an employee and payroll month again.","error");return;
-  }
-  const btn=$("saveIncentivesBtn");
-  if(btn.disabled)return;
-  btn.disabled=true;
-  const entry={...values,updatedAt:isoNow()};
+  const {code,month}=activeIncentive;
+  const btn=$("saveIncentivesBtn");btn.disabled=true;
   try{
-    await updateDoc(doc(db,EMP_COLLECTION,emp.id),
-      new FieldPath("payrollIncentives",month),entry,"updatedAt",entry.updatedAt);
+    // Keep payroll incentives in the employee's existing Firestore document.
+    // A separate incentive collection can fail under rules that only allow
+    // attendanceEmployees and attendanceRecords; this fixes that mismatch.
+    // Update only the selected month's nested map; do not overwrite other months.
+    // This is still subject to Firebase security rules, as it should be.
+    await updateDoc(doc(db,EMP_COLLECTION,code),{
+      [`payrollIncentives.${month}`]:{...values,updatedAt:isoNow()},
+      updatedAt:isoNow()
+    });
+    // Update local state immediately; the employee snapshot then confirms it.
+    const employee=employees.find(e=>e.code===code);
+    if(employee){
+      employee.payrollIncentives={...(employee.payrollIncentives||{}),[month]:{...values}};
+    }
+    closeIncentiveModal();renderPayrollTab();toast("Incentives saved. Payroll totals updated.");
   }catch(err){
-    console.error("Incentive write failed",err);
-    const reason=String(err.code||err.message||"unknown error").replace(/^firestore\//,"");
-    toast(reason==="permission-denied"
-      ?"Firestore denied the employee incentive update. Check sign-in and employee write rules."
-      :"Incentives not saved: "+reason,"error");
-    return;
-  }finally{btn.disabled=false;}
-  try{
-    const current=employees.find(e=>e.id===emp.id);
-    if(current===emp)current.payrollIncentives={...current.payrollIncentives,[month]:entry};
-    if(activeIncentive===editing)closeIncentiveModal();
-    renderPayrollTab();
-    toast("Incentives saved. Payroll totals updated.");
-  }catch(err){
-    console.error("Payroll refresh failed",err);
-    toast("Incentives saved. Reload to refresh payroll.","error");
+    console.error("Payroll incentive save failed",{code,month,error:err});
+    const errorCode=String(err?.code||"unknown").replace(/^firestore\//,"");
+    const explanation=errorCode==="permission-denied"
+      ? "Firestore denied this write. An administrator must review Firestore rules for attendanceEmployees."
+      : errorCode==="unavailable"?"Firebase is unavailable. Check your internet connection."
+      : `Firebase error: ${errorCode}. Check browser Console for details.`;
+    toast(explanation,"error");
+    const notice=$("incentiveSaveError");
+    if(notice){notice.textContent=explanation;notice.classList.remove("hidden");}
   }
+  finally{btn.disabled=false;}
 }
 function startCloudSync(){
   // Read legacy incentive documents when accessible, for compatibility with
@@ -902,7 +1088,7 @@ function startCloudSync(){
   });
   setCloud("","Connecting…");
   unsubscribeEmployees=onSnapshot(collection(db,EMP_COLLECTION),snap=>{
-    employees=snap.docs.map(d=>({...d.data(),id:d.id})).filter(e=>e.active!==false).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+    employees=snap.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e.active!==false).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
     populateEmployeeFilter();
     renderEmployeeDirectory();
     if(!$("adminDashboard").classList.contains("hidden")) renderAdmin();
@@ -1001,6 +1187,7 @@ function deriveSmartAction(record){
 }
 
 function employeeCodeChanged(){
+  $("checkoutReceipt")?.classList.add("hidden");
   const code=$("employeeCode").value.trim().toUpperCase();
   $("employeeCode").value=code;
   clearTimeout(smartLookupTimer);
@@ -1111,12 +1298,11 @@ async function smartAttendanceAction(){
       toast("Lunch break ended.");
     }
     else if(originalAction==="logout"){
-      if(!confirm("Are you sure you want to logout for today?")){
-        btn.disabled=false;
-        return;
-      }
-      await updateDoc(ref,{logoutTime:now,status:"Logged Out",updatedAt:now});
-      toast("Logout recorded. Attendance completed.");
+      const snap=await getDoc(ref);
+      if(!snap.exists())throw new Error("Attendance record not found.");
+      openDailyReportLogout(smartEmployee,{...snap.data(),date:today});
+      btn.disabled=false;
+      return;
     }
 
     await refreshSmartAttendanceState(false);
@@ -1185,16 +1371,8 @@ async function endLunch(){
   catch(e){console.error(e);toast("Could not save lunch end.","error");}
 }
 async function logoutEmployee(){
-  if(!currentRecord || currentRecord.logoutTime)return;
-  if(!confirm("Are you sure you want to logout for today?"))return;
-  try{
-    const now=isoNow();
-    const patch={logoutTime:now,status:"Logged Out"};
-    if(currentRecord.lunchStart && !currentRecord.lunchEnd)patch.lunchEnd=now;
-    await patchCurrentRecord(patch);
-    toast("Attendance completed and synced.");
-    setTimeout(showEmployeeLogin,500);
-  }catch(e){console.error(e);toast("Could not save logout.","error");}
+  if(!currentRecord || currentRecord.logoutTime || !currentEmployee)return;
+  openDailyReportLogout(currentEmployee,currentRecord);
 }
 function renderEmployee(){
   const r=currentRecord;if(!r||!currentEmployee)return;
@@ -1381,7 +1559,7 @@ function renderEmployeeDirectory(){
   $("employeeCount").textContent=employees.length;
   tbody.replaceChildren();
   if(!employees.length){
-    tbody.innerHTML='<tr><td colspan="7" class="muted" style="text-align:center;padding:30px">No employees available.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No employees available.</td></tr>';
     return;
   }
   for(const e of employees){
@@ -1402,6 +1580,11 @@ function renderEmployeeDirectory(){
       });
       row.insertCell().append(input); inputs[key]=input;
     }
+    const visaCell=row.insertCell();const visaInput=document.createElement("input");visaInput.type="checkbox";visaInput.style.cssText="width:20px;min-height:20px;cursor:pointer";
+    visaInput.setAttribute("aria-label",`Dedicated visa staff - ${e.name||e.code}`);
+    visaInput.checked=values.visaDedicated??(e.visaDedicated===true);
+    visaInput.addEventListener("change",()=>{const draft=payrollDrafts.get(e.code)||{};draft.visaDedicated=visaInput.checked;payrollDrafts.set(e.code,draft);});
+    visaCell.append(visaInput);inputs.visaDedicated=visaInput;
     const actions=document.createElement("div"); actions.className="action-cell";row.insertCell().append(actions);
     for(const [label,cls,action] of [["Save","save-btn",()=>savePayroll(e.code,inputs)],["Payroll PDF","pdf-btn",()=>downloadEmployeePayrollPDF(e.code)],["Edit","edit-btn",()=>editEmployee(e.code)],["Delete","delete-btn",()=>deleteEmployee(e.code)]]){
       const btn=document.createElement("button");btn.type="button";btn.className=`btn small-btn ${cls}`;btn.textContent=label;btn.addEventListener("click",action);actions.append(btn);
@@ -1412,13 +1595,13 @@ async function savePayroll(code,inputs){
   if(!$('adminDashboard').classList.contains('hidden') && verifyEmployeePasscode()){
     const raw=inputs.monthlySalary.value;
     const monthlySalary=raw===""?null:Number(raw);
-    const workStart=inputs.workStart.value,workEnd=inputs.workEnd.value;
+    const workStart=inputs.workStart.value,workEnd=inputs.workEnd.value,visaDedicated=inputs.visaDedicated.checked;
     if(!inputs.monthlySalary.checkValidity() || (monthlySalary!==null && (!Number.isFinite(monthlySalary)||monthlySalary<0))){toast("Enter a valid salary.","error");return;}
     if(Boolean(workStart)!==Boolean(workEnd) || (workStart && workEnd===workStart)){toast("Enter both working times, with different start and end times.","error");return;}
     try{
-      await updateDoc(doc(db,EMP_COLLECTION,code),{monthlySalary,workStart,workEnd,updatedAt:isoNow()});
+      await updateDoc(doc(db,EMP_COLLECTION,code),{monthlySalary,workStart,workEnd,visaDedicated,updatedAt:isoNow()});
       payrollDrafts.delete(code);
-      const emp=employees.find(e=>e.code===code);if(emp)Object.assign(emp,{monthlySalary,workStart,workEnd});
+      const emp=employees.find(e=>e.code===code);if(emp)Object.assign(emp,{monthlySalary,workStart,workEnd,visaDedicated});
       renderEmployeeDirectory();toast("Salary and working hours saved.");
     }catch(err){console.error(err);toast("Could not save salary and working hours.","error");}
   }
@@ -1978,6 +2161,9 @@ function setupEnterKeyActions(){
   );
 }
 
+$("dailyReportForm").addEventListener("submit",submitDailyReportLogout);
+$("dailyAddPayment").addEventListener("click",()=>addDailyPayment());
+$("dailyReportCancel").addEventListener("click",cancelDailyReportLogout);
 $("incentiveModal").addEventListener("click",event=>{if(event.target===$("incentiveModal"))closeIncentiveModal();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("incentiveModal").classList.contains("hidden"))closeIncentiveModal();});
 Object.assign(window,{showIncentiveModal,closeIncentiveModal,saveIncentives,syncPayrollMonth,renderPayrollTab,downloadAllPayrollPDF,employeeLogin,startLunch,endLunch,logoutEmployee,showEmployeeLogin,showAdminLogin,adminLogin,adminLogout,renderAdmin,setTodayFilter,addEmployee,exportCSV,exportPDF,downloadEmployeePayrollPDF,reportTypeChanged,showAdminTab,editEmployee,deleteEmployee,employeeCodeChanged,employeeCodeKeydown,smartAttendanceAction,changeAdminPassword,resetAttendanceRecords});
