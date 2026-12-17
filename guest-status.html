@@ -5160,6 +5160,7 @@ Track booking and payment status of guests
 <div class="section-title">Guest Details</div>
 <div class="form-grid">
 <input type="text" id="guestName" class="input-field" placeholder="Guest Name">
+<input type="tel" id="mainGuestPhone" class="input-field" placeholder="Main Guest Phone Number *" aria-label="Main Guest Phone Number" required>
 <input type="text" id="companyName" class="input-field" placeholder="Company Name *">
 <select id="businessType" class="input-field">
 <option>B2C</option>
@@ -6177,6 +6178,7 @@ function renderHotelDetails(g){
  <div class="hotel-name-row"><div class="gd-item-title">${escapeHTML(h.hotel || 'No hotel selected')}</div><span class="hotel-booking-pill ${({'BOOKED':'hotel-booked','BOOKED BY CUSTOMER':'hotel-customer-booked','PENDING FOR BOOKING':'hotel-booking-pending','REQUESTED':'hotel-booking-requested'})[String(h.status || '').trim().toUpperCase()] || 'hotel-booking-unknown'}" aria-label="Booking status: ${escapeHTML(h.status || 'Not provided')}">${escapeHTML(h.status || 'Not provided')}</span></div>
  <div class="gd-item-sub">${escapeHTML(h.place || '-')}</div>
  <div class="gd-item-sub">Booking No: ${escapeHTML(h.bookingNo || '-')}</div>
+ ${g.guestName?.trim() ? `<div class="gd-item-sub"><strong>Guest name:</strong> ${escapeHTML(g.guestName)}</div>` : ''}
  <details class="hotel-view-details"><summary aria-label="Expand or collapse hotel details" title="Hotel details"><svg class="hotel-view-chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="hotel-view-expanded">
 
  ${h.address ? `<div class="gd-item-sub"><strong>Address:</strong> ${escapeHTML(h.address)}</div>` : ''}
@@ -6579,6 +6581,14 @@ if(!document.getElementById("companyName").value.trim()){
   return;
 }
 
+const phoneInput = document.getElementById("mainGuestPhone");
+const mainGuestPhone = phoneInput.value.trim();
+if(!mainGuestPhone){
+  alert("Main Guest Phone Number is required.");
+  phoneInput.focus();
+  return;
+}
+
 const visaStatus =
 (document.querySelector("#visaStatusPills .visa-pill.active")||{}).dataset?.value || "PENDING FOR APPLYING";
 
@@ -6654,6 +6664,8 @@ const guest = {
 
 guestName:
 document.getElementById("guestName").value,
+
+mainGuestPhone,
 
 companyName:
 document.getElementById("companyName").value,
@@ -6752,6 +6764,8 @@ rememberItineraryCities(itineraryDays.map(day=>day.city));
 alert("Guest Saved!");
 
 }
+
+phoneInput.value = "";
 
 document.getElementById("addGuestBox")
 .scrollTop = 0;
@@ -8390,6 +8404,7 @@ document.getElementById(
 "guestName"
 ).value =
 guest.guestName || "";
+document.getElementById("mainGuestPhone").value = guest.mainGuestPhone || "";
 
 document.getElementById(
 "companyName"
