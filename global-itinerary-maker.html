@@ -1253,6 +1253,17 @@
 .editor-reference[hidden],.pdf-reference[hidden] { display:none!important; }
 .pdf-reference { position:relative; display:inline-block; margin-top:10px; padding:4px 8px; color:#e4f2ff; border:1px solid rgba(209,231,255,.55); border-radius:4px; font-size:10px; font-weight:700; letter-spacing:.4px; }
 
+
+@media screen {
+  .searchable-wrapper:has(.dropdown-panel.open) { z-index:40; }
+  .dropdown-panel { background:#fff; overflow:hidden; }
+  .dropdown-list { display:block; max-height:clamp(140px,34vh,245px); overflow-y:auto; background:#fff; }
+  .dropdown-list .dropdown-item { display:block; width:100%; border:0; background:#fff; padding:10px 13px; color:#25394b; text-align:left; font-family:inherit; font-size:13px; font-weight:500; }
+  .dropdown-list .dropdown-item:hover,.dropdown-list .dropdown-item.selected,.dropdown-list .dropdown-item:focus-visible { background:#d6e6fa; color:#155b9e; outline:none; }
+  .dropdown-list .dropdown-item[hidden],.dropdown-empty[hidden] { display:none!important; }
+  .dropdown-empty { padding:15px 13px; color:#52677c; font-size:13px; }
+}
+
 </style>
 </head>
 <body>
@@ -1290,7 +1301,7 @@
       <div class="form-group">
         <label>Destination / Country</label>
         <div class="searchable-wrapper">
-          <div class="searchable-input" id="dest-display" tabindex="0" onclick="toggleDropdown('dest-dd')">
+          <div class="searchable-input" id="dest-display" tabindex="0" role="button" aria-label="Select destination" aria-haspopup="listbox" aria-controls="dest-list" aria-expanded="false" onclick="toggleDropdown('dest-dd')">
             <span id="dest-text" style="color:var(--slate)">Select destination…</span>
             <span style="color:var(--gold);font-size:10px">▼</span>
           </div>
@@ -1308,7 +1319,7 @@
       <div class="form-group">
         <label>Currency</label>
         <div class="searchable-wrapper">
-          <div class="searchable-input" id="curr-display" tabindex="0" onclick="toggleDropdown('curr-dd')">
+          <div class="searchable-input" id="curr-display" tabindex="0" role="button" aria-label="Select currency" aria-haspopup="listbox" aria-controls="curr-list" aria-expanded="false" onclick="toggleDropdown('curr-dd')">
             <span id="curr-text" style="color:var(--slate)">Select currency…</span>
             <span style="color:var(--gold);font-size:10px">▼</span>
           </div>
@@ -1765,21 +1776,42 @@ if (window.globalItineraryFirebase) connectFirebase();
 
 // ── DROPDOWN HELPERS ──────────────────────────────
 function buildDropdownList(listId, items) {
-  const el = document.getElementById(listId);
-  el.innerHTML = items.map(item =>
-    `<div class="dropdown-item" data-val="${item.val}" onclick="selectItem('${listId}','${item.val}','${item.label.replace(/'/g,"\\'")}')">
-      ${item.label}
-    </div>`
-  ).join('');
+  const list = document.getElementById(listId);
+  list.replaceChildren();
+  list.setAttribute('role','listbox');
+  for (const item of items) {
+    const option=document.createElement('button');
+    option.type='button';
+    option.className='dropdown-item';
+    option.dataset.val=item.val;
+    option.textContent=item.label;
+    option.tabIndex=-1;
+    option.setAttribute('role','option');
+    option.setAttribute('aria-selected','false');
+    option.addEventListener('click',()=>selectItem(listId,item.val,item.label));
+    list.appendChild(option);
+  }
+  const empty=document.createElement('div');
+  empty.className='dropdown-empty';
+  empty.textContent='No matching results.';
+  empty.hidden=true;
+  empty.setAttribute('role','status');
+  list.appendChild(empty);
 }
 
-function filterDropdown(input, listId, ddId, displayId, valId) {
-  const q = input.value.toLowerCase();
-  const el = document.getElementById(listId);
-  const items = el.querySelectorAll('.dropdown-item');
-  items.forEach(i => {
-    i.style.display = i.dataset.val.toLowerCase().includes(q) || i.textContent.toLowerCase().includes(q) ? '' : 'none';
+function filterDropdown(input, listId) {
+  const query=input.value.trim().toLowerCase();
+  const list=document.getElementById(listId);
+  let count=0;
+  list.querySelectorAll('.dropdown-item').forEach(item=>{
+    const matches=item.dataset.val.toLowerCase().includes(query) || item.textContent.toLowerCase().includes(query);
+    item.hidden=!matches;
+    item.style.display=matches?'':'none';
+    if(matches)count++;
   });
+  const empty=list.querySelector('.dropdown-empty');
+  if(empty)empty.hidden=count!==0;
+  list.scrollTop=0;
 }
 
 function selectItem(listId, val, label) {
@@ -1798,22 +1830,39 @@ function selectItem(listId, val, label) {
 }
 
 function toggleDropdown(ddId) {
-  const dd = document.getElementById(ddId);
-  const isOpen = dd.classList.contains('open');
-  document.querySelectorAll('.dropdown-panel.open').forEach(d => d.classList.remove('open'));
-  if (!isOpen) {
-    dd.classList.add('open');
-    dd.querySelector('input')?.focus();
+  const panel=document.getElementById(ddId);
+  const wasOpen=panel.classList.contains('open');
+  document.querySelectorAll('.dropdown-panel.open').forEach(open=>closeDropdown(open.id));
+  if(wasOpen)return;
+  const isDestination=ddId==='dest-dd';
+  const listId=isDestination?'dest-list':'curr-list';
+  const list=document.getElementById(listId);
+  if(!list.querySelector('.dropdown-item')) {
+    buildDropdownList(listId,isDestination?COUNTRIES.map(c=>({val:c,label:c})):CURRENCIES.map(c=>({val:c.code,label:c.code+' — '+c.name})));
   }
+  const search=panel.querySelector('.dropdown-search');
+  search.value='';
+  filterDropdown(search,listId);
+  const selected=document.getElementById(isDestination?'dest-val':'curr-val').value;
+  list.querySelectorAll('.dropdown-item').forEach(item=>{
+    const active=item.dataset.val===selected;
+    item.classList.toggle('selected',active);
+    item.setAttribute('aria-selected',String(active));
+  });
+  panel.classList.add('open');
+  panel.parentElement.querySelector('.searchable-input').setAttribute('aria-expanded','true');
+  search.focus({preventScroll:true});
 }
 
 function closeDropdown(ddId) {
-  document.getElementById(ddId).classList.remove('open');
+  const panel=document.getElementById(ddId);
+  panel.classList.remove('open');
+  panel.parentElement.querySelector('.searchable-input').setAttribute('aria-expanded','false');
 }
 
 document.addEventListener('click', e => {
   if (!e.target.closest('.searchable-wrapper')) {
-    document.querySelectorAll('.dropdown-panel.open').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.dropdown-panel.open').forEach(panel=>closeDropdown(panel.id));
   }
 });
 
@@ -3101,15 +3150,24 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') {
     document.querySelectorAll('.dropdown-panel.open').forEach(panel => {
-      panel.classList.remove('open');
+      closeDropdown(panel.id);
       panel.parentElement.querySelector('.searchable-input')?.focus();
     });
     closeModal();
     closeInclExclModal();
   }
-  if (e.target.matches('.dropdown-search') && e.key === 'Enter') {
-    e.preventDefault();
-    [...e.target.parentElement.querySelectorAll('.dropdown-item')].find(item => item.style.display !== 'none')?.click();
+  if (e.target.matches('.dropdown-search,.dropdown-item') && ['Enter','ArrowDown','ArrowUp'].includes(e.key)) {
+    const panel=e.target.closest('.dropdown-panel');
+    const options=[...panel.querySelectorAll('.dropdown-item:not([hidden])')];
+    if(e.key==='Enter') {
+      e.preventDefault();
+      (e.target.matches('.dropdown-item') ? e.target : options[0])?.click();
+    } else {
+      e.preventDefault();
+      const current=options.indexOf(e.target);
+      const next=e.key==='ArrowDown' ? current+1 : (current<0?options.length-1:current-1);
+      options[Math.max(0,Math.min(options.length-1,next))]?.focus();
+    }
   }
 });
 setTimeout(() => {
