@@ -1506,10 +1506,12 @@
 <div id="sync-status" style="position:fixed;bottom:0;left:0;right:0;background:rgba(13,27,42,0.92);color:#8fa0b4;font-size:11px;font-family:'Poppins',sans-serif;padding:5px 20px;text-align:center;z-index:90;border-top:1px solid rgba(201,168,76,0.15);letter-spacing:0.3px;">Connecting to Firebase…</div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
-  import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-
-  const firebaseConfig = {
+  try {
+    const [{ initializeApp }, { getFirestore, doc, onSnapshot, setDoc }] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js")
+    ]);
+    const firebaseConfig = {
     apiKey: "AIzaSyALSpB73XK5DiR2Ut59NSkKmalPkUGb49c",
     authDomain: "travelog-itinerary.firebaseapp.com",
     projectId: "travelog-itinerary",
@@ -1517,16 +1519,19 @@
     messagingSenderId: "33567258851",
     appId: "1:33567258851:web:790e8f165a3d917bf7edd6"
   };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  window.globalItineraryFirebase = {
-    docRef: doc(db, "globalItineraryMaker", "libraryState"),
-    onSnapshot,
-    setDoc
-  };
-  window.dispatchEvent(new Event("globalItineraryFirebaseReady"));
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.globalItineraryFirebase = {
+      docRef: doc(db, "globalItineraryMaker", "libraryState"),
+      onSnapshot,
+      setDoc
+    };
+    window.dispatchEvent(new Event("globalItineraryFirebaseReady"));
+  } catch (error) {
+    window.dispatchEvent(new CustomEvent("globalItineraryFirebaseError", {
+      detail: { code: error.code || "sdk-load-failed", message: error.message || String(error) }
+    }));
+  }
 </script>
 
 <script>
@@ -1702,8 +1707,24 @@ const EXCL_LIBRARY_KEY = 'exclusions-library';
 let firebaseReady = false;
 let firebaseLoaded = false;
 let suppressFirebaseSave = false;
+let firebaseConnectionFailed = false;
+let firebaseConnectionTimer;
 
 const syncStatus = document.getElementById('sync-status');
+
+function reportFirebaseError(error) {
+  firebaseLoaded = false;
+  firebaseConnectionFailed = true;
+  clearTimeout(firebaseConnectionTimer);
+  const code = error?.code || 'unknown';
+  const message = error?.message || '';
+  syncStatus.title = code + (message ? ': ' + message : '');
+  syncStatus.textContent = code === 'permission-denied' || code === 'unauthenticated'
+    ? 'Firebase access denied · Check Firestore permissions. Saved locally.'
+    : code === 'sdk-load-failed'
+      ? 'Firebase SDK could not load · Saved locally.'
+      : 'Firebase unavailable · Saved locally.';
+}
 
 const persistLibrary = (syncRemote = true) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
@@ -1717,9 +1738,10 @@ const persistLibrary = (syncRemote = true) => {
       updatedAt: new Date().toISOString()
     }).then(() => {
       syncStatus.textContent = 'Firebase connected — changes sync through Firestore with local backup.';
+      syncStatus.title = '';
     }).catch(err => {
-      syncStatus.textContent = 'Firebase save failed — changes kept in local browser backup.';
-      showToast('Firebase save failed: ' + err.message);
+      reportFirebaseError(err);
+      showToast('Cloud save failed. Changes are in your local backup.');
     });
   }
 };
@@ -1729,9 +1751,21 @@ if (ensureItineraryCodes(library)) persistLibrary(false);
 const connectFirebase = () => {
   if (firebaseReady || !window.globalItineraryFirebase) return;
   firebaseReady = true;
-  syncStatus.textContent = 'Firebase connected — loading cloud records…';
+  firebaseConnectionFailed = false;
+  syncStatus.textContent = 'Connecting to Firebase server…';
+  clearTimeout(firebaseConnectionTimer);
+  firebaseConnectionTimer = setTimeout(() => {
+    if (!firebaseLoaded && !firebaseConnectionFailed) syncStatus.textContent = 'Firebase server did not respond · Saved locally.';
+  }, 8000);
 
-  window.globalItineraryFirebase.onSnapshot(window.globalItineraryFirebase.docRef, snapshot => {
+  window.globalItineraryFirebase.onSnapshot(window.globalItineraryFirebase.docRef, {includeMetadataChanges:true}, snapshot => {
+    if (snapshot.metadata?.hasPendingWrites) return;
+    if (snapshot.metadata?.fromCache) {
+      syncStatus.textContent = 'Waiting for Firebase server · Saved locally.';
+      return;
+    }
+    clearTimeout(firebaseConnectionTimer);
+    firebaseConnectionFailed = false;
     if (snapshot.exists()) {
       const data = snapshot.data();
       const remote = data.library;
@@ -1757,21 +1791,26 @@ const connectFirebase = () => {
         renderLibrary();
         suppressFirebaseSave = false;
         syncStatus.textContent = 'Firebase connected — changes sync through Firestore with local backup.';
+        syncStatus.title = '';
         if (codesAdded) persistLibrary();
         return;
       }
+      firebaseLoaded = false;
+      firebaseConnectionFailed = true;
+      syncStatus.textContent = 'Firebase document format is unsupported · Saved locally.';
+      return;
     }
     firebaseLoaded = true;
     persistLibrary();
-    syncStatus.textContent = 'Firebase connected — new cloud record created.';
+    syncStatus.textContent = 'Firebase connected · Initial cloud save pending.';
   }, err => {
-    firebaseLoaded = true;
-    syncStatus.textContent = 'Firebase unavailable — records saved in local browser backup.';
-    showToast('Firebase sync unavailable: ' + err.message);
+    reportFirebaseError(err);
+    showToast('Firebase sync unavailable: ' + (err.code || err.message));
   });
 };
 
 window.addEventListener('globalItineraryFirebaseReady', connectFirebase);
+window.addEventListener('globalItineraryFirebaseError', event => reportFirebaseError(event.detail));
 if (window.globalItineraryFirebase) connectFirebase();
 
 // ── DROPDOWN HELPERS ──────────────────────────────
@@ -3171,7 +3210,9 @@ document.addEventListener('keydown', e => {
   }
 });
 setTimeout(() => {
-  if (!firebaseReady) syncStatus.textContent = 'Offline · Changes are saved locally in this browser.';
+  if (!firebaseReady && !firebaseConnectionFailed) {
+    syncStatus.textContent = 'Firebase SDK did not load · Saved locally.';
+  }
 }, 8000);
 
 // Init
