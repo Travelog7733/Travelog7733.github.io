@@ -1651,9 +1651,19 @@ let dayCount = 0;
 let optionCount = 0;
 const hotelRowCount = {};
 const adultRateRowCount = {};
-let library = JSON.parse(localStorage.getItem('itinerary-library') || '[]');
-let inclusionsLibrary = JSON.parse(localStorage.getItem('inclusions-library') || JSON.stringify(DEFAULT_INCLUSIONS_LIBRARY));
-let exclusionsLibrary = JSON.parse(localStorage.getItem('exclusions-library') || JSON.stringify(DEFAULT_EXCLUSIONS_LIBRARY));
+function readStoredList(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || 'null');
+    if (Array.isArray(value)) return value;
+  } catch (error) {
+    console.warn('Local itinerary backup could not be read:', key, error.name);
+  }
+  return [...fallback];
+}
+
+let library = readStoredList('itinerary-library', []);
+let inclusionsLibrary = readStoredList('inclusions-library', DEFAULT_INCLUSIONS_LIBRARY);
+let exclusionsLibrary = readStoredList('exclusions-library', DEFAULT_EXCLUSIONS_LIBRARY);
 let inclExclModalType = 'inclusion';
 let editingIndex = null;
 
@@ -1712,6 +1722,115 @@ let firebaseConnectionTimer;
 
 const syncStatus = document.getElementById('sync-status');
 
+let backupDatabasePromise;
+let backupWriteRevision = 0;
+let localBackupAvailable = true;
+
+function openBackupDatabase() {
+  if (!backupDatabasePromise) {
+    backupDatabasePromise = new Promise((resolve,reject) => {
+      const request = indexedDB.open('global-itinerary-maker-backup',1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('state')) request.result.createObjectStore('state');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Local backup database is blocked'));
+    });
+  }
+  return backupDatabasePromise;
+}
+
+async function readIndexedBackup() {
+  const database = await openBackupDatabase();
+  return new Promise((resolve,reject) => {
+    const transaction = database.transaction('state','readonly');
+    const request = transaction.objectStore('state').get('libraryState');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function writeIndexedBackup(state) {
+  const database = await openBackupDatabase();
+  return new Promise((resolve,reject) => {
+    const transaction = database.transaction('state','readwrite');
+    transaction.objectStore('state').put(state,'libraryState');
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error || new Error('Local backup cancelled'));
+  });
+}
+
+function connectedStatus() {
+  return localBackupAvailable
+    ? 'Firebase connected — changes sync through Firestore with local backup.'
+    : 'Firebase connected — browser backup unavailable.';
+}
+
+function backupStatus() {
+  return localBackupAvailable ? 'Saved locally.' : 'Browser backup unavailable.';
+}
+
+function writeBrowserBackup() {
+  const revision = ++backupWriteRevision;
+  const state = {
+    library:JSON.parse(JSON.stringify(library)),
+    inclusionsLibrary:JSON.parse(JSON.stringify(inclusionsLibrary)),
+    exclusionsLibrary:JSON.parse(JSON.stringify(exclusionsLibrary))
+  };
+  let storageOK = true;
+  for (const [key,value] of [
+    [STORAGE_KEY,state.library],
+    [INCL_LIBRARY_KEY,state.inclusionsLibrary],
+    [EXCL_LIBRARY_KEY,state.exclusionsLibrary]
+  ]) {
+    try {
+      localStorage.setItem(key,JSON.stringify(value));
+    } catch (error) {
+      storageOK = false;
+      // A full shared browser storage quota must never break the editor or cloud sync.
+      console.warn('Local storage backup unavailable:',error.name);
+    }
+  }
+  localBackupAvailable = storageOK;
+  writeIndexedBackup({...state,fallback:!storageOK}).then(() => {
+    if (revision !== backupWriteRevision) return;
+    localBackupAvailable = true;
+    if (firebaseLoaded && !firebaseConnectionFailed) syncStatus.textContent = connectedStatus();
+  }).catch(error => {
+    if (revision !== backupWriteRevision || storageOK) return;
+    localBackupAvailable = false;
+    console.warn('IndexedDB backup unavailable:',error?.message || error);
+    if (firebaseLoaded && !firebaseConnectionFailed) syncStatus.textContent = connectedStatus();
+    else if (firebaseConnectionFailed) syncStatus.textContent = 'Firebase unavailable · Browser backup unavailable.';
+    showToast('Browser storage is full. Cloud saving can still work when Firebase is connected.');
+  });
+}
+
+async function restoreBrowserBackup() {
+  try {
+    // Give the database a short opportunity to recover an earlier quota fallback.
+    const stored = await Promise.race([
+      readIndexedBackup(),
+      new Promise(resolve => setTimeout(() => resolve(null),2500))
+    ]);
+    if (stored?.fallback && backupWriteRevision === 0 &&
+        Array.isArray(stored.library) && Array.isArray(stored.inclusionsLibrary) &&
+        Array.isArray(stored.exclusionsLibrary)) {
+      library = stored.library;
+      inclusionsLibrary = stored.inclusionsLibrary;
+      exclusionsLibrary = stored.exclusionsLibrary;
+      localBackupAvailable = true;
+    }
+  } catch (error) {
+    console.warn('IndexedDB backup could not be loaded:',error?.message || error);
+  }
+  if (ensureItineraryCodes(library)) persistLibrary(false);
+  renderLibrary();
+}
+
+
 function reportFirebaseError(error) {
   firebaseLoaded = false;
   firebaseConnectionFailed = true;
@@ -1720,16 +1839,14 @@ function reportFirebaseError(error) {
   const message = error?.message || '';
   syncStatus.title = code + (message ? ': ' + message : '');
   syncStatus.textContent = code === 'permission-denied' || code === 'unauthenticated'
-    ? 'Firebase access denied · Check Firestore permissions. Saved locally.'
+    ? 'Firebase access denied · Check Firestore permissions. ' + backupStatus()
     : code === 'sdk-load-failed'
-      ? 'Firebase SDK could not load · Saved locally.'
-      : 'Firebase unavailable · Saved locally.';
+      ? 'Firebase SDK could not load · ' + backupStatus()
+      : 'Firebase unavailable · ' + backupStatus();
 }
 
 const persistLibrary = (syncRemote = true) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
-  localStorage.setItem(INCL_LIBRARY_KEY, JSON.stringify(inclusionsLibrary));
-  localStorage.setItem(EXCL_LIBRARY_KEY, JSON.stringify(exclusionsLibrary));
+  writeBrowserBackup();
   if (syncRemote && firebaseReady && firebaseLoaded && !suppressFirebaseSave && window.globalItineraryFirebase) {
     window.globalItineraryFirebase.setDoc(window.globalItineraryFirebase.docRef, {
       library,
@@ -1737,16 +1854,16 @@ const persistLibrary = (syncRemote = true) => {
       exclusionsLibrary,
       updatedAt: new Date().toISOString()
     }).then(() => {
-      syncStatus.textContent = 'Firebase connected — changes sync through Firestore with local backup.';
+      syncStatus.textContent = connectedStatus();
       syncStatus.title = '';
     }).catch(err => {
       reportFirebaseError(err);
-      showToast('Cloud save failed. Changes are in your local backup.');
+      showToast(localBackupAvailable ? 'Cloud save failed. Changes are in your local backup.' : 'Cloud save failed. Browser backup is also unavailable.');
     });
   }
 };
 
-if (ensureItineraryCodes(library)) persistLibrary(false);
+const backupStartup = restoreBrowserBackup();
 
 const connectFirebase = () => {
   if (firebaseReady || !window.globalItineraryFirebase) return;
@@ -1755,13 +1872,13 @@ const connectFirebase = () => {
   syncStatus.textContent = 'Connecting to Firebase server…';
   clearTimeout(firebaseConnectionTimer);
   firebaseConnectionTimer = setTimeout(() => {
-    if (!firebaseLoaded && !firebaseConnectionFailed) syncStatus.textContent = 'Firebase server did not respond · Saved locally.';
+    if (!firebaseLoaded && !firebaseConnectionFailed) syncStatus.textContent = 'Firebase server did not respond · ' + backupStatus();
   }, 8000);
 
   window.globalItineraryFirebase.onSnapshot(window.globalItineraryFirebase.docRef, {includeMetadataChanges:true}, snapshot => {
     if (snapshot.metadata?.hasPendingWrites) return;
     if (snapshot.metadata?.fromCache) {
-      syncStatus.textContent = 'Waiting for Firebase server · Saved locally.';
+      syncStatus.textContent = 'Waiting for Firebase server · ' + backupStatus();
       return;
     }
     clearTimeout(firebaseConnectionTimer);
@@ -1784,20 +1901,18 @@ const connectFirebase = () => {
         }
         if (Array.isArray(data.inclusionsLibrary)) inclusionsLibrary = data.inclusionsLibrary;
         if (Array.isArray(data.exclusionsLibrary)) exclusionsLibrary = data.exclusionsLibrary;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
-        localStorage.setItem(INCL_LIBRARY_KEY, JSON.stringify(inclusionsLibrary));
-        localStorage.setItem(EXCL_LIBRARY_KEY, JSON.stringify(exclusionsLibrary));
+        writeBrowserBackup();
         firebaseLoaded = true;
         renderLibrary();
         suppressFirebaseSave = false;
-        syncStatus.textContent = 'Firebase connected — changes sync through Firestore with local backup.';
+        syncStatus.textContent = connectedStatus();
         syncStatus.title = '';
         if (codesAdded) persistLibrary();
         return;
       }
       firebaseLoaded = false;
       firebaseConnectionFailed = true;
-      syncStatus.textContent = 'Firebase document format is unsupported · Saved locally.';
+      syncStatus.textContent = 'Firebase document format is unsupported · ' + backupStatus();
       return;
     }
     firebaseLoaded = true;
@@ -1809,9 +1924,10 @@ const connectFirebase = () => {
   });
 };
 
-window.addEventListener('globalItineraryFirebaseReady', connectFirebase);
+function connectAfterBackup() { backupStartup.then(connectFirebase); }
+window.addEventListener('globalItineraryFirebaseReady', connectAfterBackup);
 window.addEventListener('globalItineraryFirebaseError', event => reportFirebaseError(event.detail));
-if (window.globalItineraryFirebase) connectFirebase();
+if (window.globalItineraryFirebase) connectAfterBackup();
 
 // ── DROPDOWN HELPERS ──────────────────────────────
 function buildDropdownList(listId, items) {
@@ -3211,7 +3327,7 @@ document.addEventListener('keydown', e => {
 });
 setTimeout(() => {
   if (!firebaseReady && !firebaseConnectionFailed) {
-    syncStatus.textContent = 'Firebase SDK did not load · Saved locally.';
+    syncStatus.textContent = 'Firebase SDK did not load · ' + backupStatus();
   }
 }, 8000);
 
