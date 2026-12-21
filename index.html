@@ -1195,18 +1195,104 @@
       object-fit: contain;
     }
 
-    .reveal {
+    /* Scroll-driven motion */
+    .scroll-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 70;
+      height: 3px;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--teal-dark), var(--teal), var(--gold), var(--coral));
+      transform: scaleX(var(--page-progress, 0));
+      transform-origin: left;
+    }
+
+    .scroll-reveal:not(.is-visible) {
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 700ms ease, transform 700ms ease;
     }
 
-    .reveal.visible {
+    .scroll-reveal.is-visible {
+      animation: scrollReveal 850ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) backwards;
+    }
+
+    .scroll-reveal:focus-within {
       opacity: 1;
-      transform: translateY(0);
+      animation: none;
     }
 
-    @keyframes fadeUp {
+    .section-kicker.scroll-reveal {
+      --reveal-y: 16px;
+    }
+
+    .section-heading h2.scroll-reveal {
+      --reveal-y: 34px;
+    }
+
+    .intro-copy.scroll-reveal,
+    .quote-card.scroll-reveal {
+      --reveal-x: -30px;
+    }
+
+    .feature-card.scroll-reveal,
+    .package-card.scroll-reveal {
+      --reveal-y: 46px;
+    }
+
+    @keyframes scrollReveal {
+      from {
+        opacity: 0;
+        translate: var(--reveal-x, 0px) var(--reveal-y, 28px);
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .hero::before {
+      translate: 0 var(--hero-background-offset, 0px);
+    }
+
+    .photo-main {
+      translate: 0 var(--hero-main-offset, 0px);
+    }
+
+    .photo-side {
+      translate: 0 var(--hero-side-offset, 0px);
+    }
+
+    .photo-small {
+      translate: 0 var(--hero-small-offset, 0px);
+    }
+
+    @media (max-width: 820px) {
+      .scroll-reveal.is-visible {
+        animation-duration: 650ms;
+      }
+
+      .intro-copy.scroll-reveal,
+      .quote-card.scroll-reveal {
+        --reveal-x: 0px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-reveal,
+      .scroll-reveal:not(.is-visible) {
+        opacity: 1;
+        animation: none !important;
+      }
+
+      .hero::before,
+      .photo-card {
+        translate: none;
+      }
+
+      .scroll-progress {
+        display: none;
+      }
+    }
+@keyframes fadeUp {
       from {
         opacity: 0;
         transform: translateY(24px);
@@ -1443,6 +1529,236 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Cinematic, scroll-controlled entrance */
+    .page-shell {
+      overflow: clip;
+    }
+
+    .cinematic-intro {
+      --header-height: 76px;
+      position: relative;
+    }
+
+    .cinematic-stage {
+      position: relative;
+      height: calc(100svh - var(--header-height));
+      min-height: 340px;
+      margin: 0 12px;
+      overflow: hidden;
+      isolation: isolate;
+      color: var(--paper);
+      background: #254e56;
+    }
+
+    .cinematic-intro.scroll-enhanced {
+      height: calc(220svh - var(--header-height));
+    }
+
+    .cinematic-intro.scroll-enhanced .cinematic-stage {
+      position: sticky;
+      top: var(--header-height);
+    }
+
+    .cinematic-landscape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      object-position: 50% 52%;
+      transform: scale(var(--scene-scale, 1.03)) translateY(var(--scene-shift, 0px));
+      transition: transform 180ms ease-out;
+    }
+
+    .cinematic-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(180deg, rgba(8, 29, 36, 0.05) 8%, rgba(8, 29, 36, 0.16) 40%, rgba(8, 29, 36, 0.76) 100%);
+      opacity: var(--scene-shade, 1);
+      pointer-events: none;
+      transition: opacity 180ms ease-out;
+    }
+
+    .cinematic-caption {
+      position: absolute;
+      z-index: 1;
+      left: clamp(24px, 5vw, 84px);
+      right: clamp(24px, 5vw, 84px);
+      bottom: clamp(86px, 14vh, 150px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.6fr);
+      align-items: end;
+      gap: clamp(24px, 5vw, 80px);
+    }
+
+    .cinematic-brand {
+      display: block;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(72px, 12vw, 210px);
+      line-height: 0.88;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      text-shadow: 0 4px 36px rgba(8, 29, 36, 0.28);
+    }
+
+    .cinematic-brand small {
+      display: block;
+      margin-top: 16px;
+      font-family: "Manrope", Arial, sans-serif;
+      font-size: clamp(12px, 1.8vw, 23px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+    }
+
+    .cinematic-message {
+      max-width: 420px;
+      padding-bottom: 4px;
+      text-shadow: 0 2px 24px rgba(8, 29, 36, 0.45);
+    }
+
+    .cinematic-message strong {
+      display: block;
+      font-size: clamp(22px, 3vw, 44px);
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .cinematic-message p {
+      max-width: 320px;
+      margin-top: 12px;
+      font-size: clamp(14px, 1.25vw, 18px);
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .cinematic-brand,
+    .cinematic-message {
+      opacity: var(--caption-opacity, 1);
+      transform: translateY(var(--caption-shift, 0px));
+      transition: opacity 120ms linear, transform 180ms ease-out;
+    }
+
+    .cinematic-message {
+      opacity: var(--message-opacity, 1);
+      transform: translateY(var(--message-shift, 0px));
+    }
+
+    .cinematic-skip {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      width: max-content;
+      max-width: 90%;
+      padding: 11px 17px;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 100px;
+      background: rgba(8, 29, 36, 0.32);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(9px);
+    }
+
+    .cinematic-skip span {
+      font-size: 17px;
+      line-height: 1;
+      animation: cinematicArrow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes cinematicArrow {
+      50% { transform: translateY(4px); }
+    }
+
+    #travelog-overview {
+      scroll-margin-top: 76px;
+    }
+
+    @media (max-width: 820px) {
+      .cinematic-intro {
+        --header-height: 68px;
+      }
+
+      .cinematic-intro.scroll-enhanced {
+        height: calc(190svh - var(--header-height));
+      }
+
+      .cinematic-stage {
+        margin: 0 8px;
+      }
+
+      .cinematic-caption {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        bottom: 90px;
+      }
+
+      .cinematic-brand {
+        font-size: clamp(54px, 15vw, 110px);
+      }
+
+      .cinematic-message strong {
+        font-size: clamp(21px, 5.5vw, 34px);
+      }
+
+      #travelog-overview {
+        scroll-margin-top: 68px;
+      }
+    }
+
+    @media (max-height: 500px) {
+      .cinematic-intro.scroll-enhanced {
+        height: auto;
+      }
+
+      .cinematic-intro.scroll-enhanced .cinematic-stage {
+        position: relative;
+        top: auto;
+      }
+
+      .cinematic-caption {
+        bottom: 64px;
+      }
+
+      .cinematic-brand,
+      .cinematic-message {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cinematic-intro.scroll-enhanced {
+        height: auto;
+      }
+
+      .cinematic-intro.scroll-enhanced .cinematic-stage {
+        position: relative;
+        top: auto;
+      }
+
+      .cinematic-landscape,
+      .cinematic-brand,
+      .cinematic-message {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .cinematic-stage::after {
+        opacity: 1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1476,7 +1792,21 @@
     </header>
 
     <main>
-      <section class="hero" id="home">
+      <div class="scroll-progress" aria-hidden="true"></div>
+      <section class="cinematic-intro" id="home" aria-label="Discover Travelog Holidays">
+        <div class="cinematic-stage">
+          <img class="cinematic-landscape" src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="Lush limestone islands and water in Vietnam" fetchpriority="high">
+          <div class="cinematic-caption">
+            <div class="cinematic-brand">Travelog<small>Holidays</small></div>
+            <div class="cinematic-message">
+              <strong>Refined journeys. Every detail handled.</strong>
+              <p>Discover Vietnam and exceptional international holidays, thoughtfully planned around you.</p>
+            </div>
+          </div>
+          <a class="cinematic-skip" href="#travelog-overview">Scroll to explore <span aria-hidden="true">&#8595;</span></a>
+        </div>
+      </section>
+      <section class="hero" id="travelog-overview">
         <div class="hero-inner">
           <div class="hero-copy">
             <div class="eyebrow">Vietnam DMC for Kerala &amp; Indian Market</div>
@@ -1489,9 +1819,9 @@
             </div>
 
             <div class="hero-proof" aria-label="Travelog highlights">
-              <div class="stat"><strong data-count="24">0</strong><span>Hour traveler assistance</span></div>
-              <div class="stat"><strong data-count="12">0</strong><span>Flexible route styles</span></div>
-              <div class="stat"><strong data-count="100">0</strong><span>Percent custom planning</span></div>
+              <div class="stat"><strong data-count="24">24/7</strong><span>Hour traveler assistance</span></div>
+              <div class="stat"><strong data-count="12">12+</strong><span>Flexible route styles</span></div>
+              <div class="stat"><strong data-count="100">100%</strong><span>Percent custom planning</span></div>
             </div>
           </div>
 
@@ -1529,7 +1859,7 @@
         </div>
       </div>
 
-      <section class="section reveal" id="dmc">
+      <section class="section" id="dmc">
         <div class="section-heading">
           <div class="section-kicker">What we handle</div>
           <h2>One India-based team for every moving part of your Vietnam program.</h2>
@@ -1573,7 +1903,7 @@
         </div>
       </section>
 
-      <section class="section reveal" id="destinations">
+      <section class="section" id="destinations">
         <div class="section-heading">
           <div class="section-kicker">B2C holiday destinations</div>
           <h2>International trips designed for direct travelers, families, couples, and groups.</h2>
@@ -1596,7 +1926,7 @@
         </div>
       </section>
 
-      <section class="section reveal" id="packages">
+      <section class="section" id="packages">
         <div class="section-heading">
           <div class="section-kicker">Featured packages</div>
           <h2>Signature holidays shaped around the traveler, not a fixed template.</h2>
@@ -1641,7 +1971,7 @@
           </article>
         </div>
 
-        <div class="split-band reveal">
+        <div class="split-band">
           <div>
             <h3>Need a quote today?</h3>
             <p>Send dates, passenger count, hotel preference, cities, and meal plan. We will shape a practical Vietnam itinerary with clear inclusions so your client can decide faster.</p>
@@ -1650,7 +1980,7 @@
         </div>
       </section>
 
-      <section class="section reveal">
+      <section class="section">
         <div class="section-heading">
           <div class="section-kicker">How it works</div>
           <h2>A clean process that keeps your trip moving.</h2>
@@ -1676,7 +2006,7 @@
         </div>
       </section>
 
-      <section class="section reveal">
+      <section class="section">
         <div class="trust-grid">
           <div class="quote-card glass-panel">
             <blockquote>Travel should feel exciting, not exhausting.</blockquote>
@@ -1708,7 +2038,7 @@
         </div>
       </section>
 
-      <section class="section reveal">
+      <section class="section">
         <div class="section-heading">
           <div class="section-kicker">Quick answers</div>
           <h2>Useful details before you message us.</h2>
@@ -1734,7 +2064,7 @@
         </div>
       </section>
 
-      <section class="section reveal">
+      <section class="section">
         <div class="final-cta">
           <div>
             <h2>Let us build your next international holiday.</h2>
@@ -1771,9 +2101,15 @@
       const header = document.querySelector(".site-header");
       const toggle = document.querySelector(".menu-toggle");
       const menu = document.querySelector(".menu-links");
-      const reveals = document.querySelectorAll(".reveal");
+      const hero = document.querySelector(".hero");
+      const cinematicIntro = document.querySelector(".cinematic-intro");
+      const cinematicStage = cinematicIntro.querySelector(".cinematic-stage");
+      const progressBar = document.querySelector(".scroll-progress");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const smallScreen = window.matchMedia("(max-width: 820px)");
+      let scrollFrame = 0;
       const counters = document.querySelectorAll("[data-count]");
-      let countersStarted = false;
+
 
       function setHeaderState() {
         header.classList.toggle("is-scrolled", window.scrollY > 12);
@@ -1800,6 +2136,11 @@
       function animateCounter(element) {
         const target = Number(element.dataset.count);
         const suffix = target === 24 ? "/7" : target === 100 ? "%" : "+";
+        if (reducedMotion.matches) {
+          element.textContent = target + suffix;
+          return;
+        }
+
         const duration = 1200;
         const start = performance.now();
 
@@ -1813,33 +2154,122 @@
         requestAnimationFrame(tick);
       }
 
-      const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-          }
+      // Reveal individual elements once, in the order they enter the viewport.
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+
+        const revealGroups = [
+          ".section-heading",
+          ".feature-grid",
+          ".destination-cloud",
+          ".packages",
+          ".timeline",
+          ".review-grid",
+          ".faq-grid"
+        ];
+
+        function observeReveal(element, delay) {
+          element.style.setProperty("--reveal-delay", delay + "ms");
+          element.classList.add("scroll-reveal");
+          observer.observe(element);
+        }
+
+        revealGroups.forEach(function (selector) {
+          document.querySelectorAll(selector).forEach(function (group) {
+            Array.from(group.children).forEach(function (item, index) {
+              observeReveal(item, (index % 4) * 85);
+            });
+          });
         });
-      }, { threshold: 0.16 });
 
-      reveals.forEach(function (item) {
-        observer.observe(item);
-      });
+        document.querySelectorAll(".intro-copy, .quote-card, .split-band, .final-cta")
+          .forEach(function (element) {
+            observeReveal(element, 0);
+          });
 
-      const counterObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting && !countersStarted) {
-            countersStarted = true;
-            counters.forEach(animateCounter);
-          }
+        const counterObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              animateCounter(entry.target);
+              counterObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.4 });
+
+        counters.forEach(function (counter) {
+          counterObserver.observe(counter);
         });
-      }, { threshold: 0.45 });
-
-      if (counters.length) {
-        counterObserver.observe(document.querySelector(".hero-proof"));
+      } else {
+        counters.forEach(animateCounter);
       }
 
-      window.addEventListener("scroll", setHeaderState, { passive: true });
-      setHeaderState();
+      function clampProgress(value) {
+        return Math.min(1, Math.max(0, value));
+      }
+
+      function easeProgress(value) {
+        const progress = clampProgress(value);
+        return progress * progress * (3 - 2 * progress);
+      }
+
+      function updateCinematicIntro() {
+        const travel = cinematicIntro.offsetHeight - cinematicStage.offsetHeight;
+        if (travel <= 0 || reducedMotion.matches) return;
+
+        const distance = header.offsetHeight - cinematicIntro.getBoundingClientRect().top;
+        const progress = clampProgress(distance / travel);
+        const brand = easeProgress((progress - 0.12) / 0.38);
+        const message = easeProgress((progress - 0.24) / 0.38);
+
+        cinematicStage.style.setProperty("--scene-scale", 1.03 + progress * 0.27);
+        cinematicStage.style.setProperty("--scene-shift", (progress * -20) + "px");
+        cinematicStage.style.setProperty("--scene-shade", 0.35 + brand * 0.65);
+        cinematicStage.style.setProperty("--caption-opacity", brand);
+        cinematicStage.style.setProperty("--caption-shift", ((1 - brand) * 64) + "px");
+        cinematicStage.style.setProperty("--message-opacity", message);
+        cinematicStage.style.setProperty("--message-shift", ((1 - message) * 48) + "px");
+      }
+
+      // Keep the cinematic introduction and hero photo layers tied to scroll.
+      function updateScrollEffects() {
+        scrollFrame = 0;
+        const scrollTop = Math.max(0, window.scrollY);
+        const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.setProperty("--page-progress",
+          Math.min(1, scrollTop / Math.max(1, scrollRange)));
+
+        setHeaderState();
+        cinematicIntro.style.setProperty("--header-height", header.offsetHeight + "px");
+        updateCinematicIntro();
+
+        const heroTop = hero.getBoundingClientRect().top;
+        const distance = reducedMotion.matches || smallScreen.matches
+          ? 0 : Math.min(Math.max(0, header.offsetHeight - heroTop), hero.offsetHeight);
+        hero.style.setProperty("--hero-background-offset", (distance * 0.13) + "px");
+        hero.style.setProperty("--hero-main-offset", (distance * 0.07) + "px");
+        hero.style.setProperty("--hero-side-offset", (distance * -0.12) + "px");
+        hero.style.setProperty("--hero-small-offset", (distance * 0.15) + "px");
+      }
+
+      function scheduleScrollUpdate() {
+        if (!scrollFrame) {
+          scrollFrame = requestAnimationFrame(updateScrollEffects);
+        }
+      }
+
+      cinematicIntro.classList.add("scroll-enhanced");
+      window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+      window.addEventListener("resize", scheduleScrollUpdate);
+      window.addEventListener("load", scheduleScrollUpdate);
+      reducedMotion.addEventListener("change", scheduleScrollUpdate);
+      updateScrollEffects();
     });
   </script>
 </body>
