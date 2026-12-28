@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Travelog Lead Platform · TG Travel CRM</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://apis.google.com; style-src 'unsafe-inline'; connect-src https://graph.facebook.com https://*.googleapis.com https://*.firebaseio.com; frame-src https://tg-travel-crm.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://apis.google.com; style-src 'unsafe-inline'; connect-src https://*.googleapis.com https://*.firebaseio.com; frame-src https://tg-travel-crm.firebaseapp.com; base-uri 'none'; form-action 'none'">
 <style>
 *{box-sizing:border-box}
 :root{font:14px "Segoe UI",Arial,sans-serif;color:#202537;background:#f6f7fa;--line:#e4e6ec;--muted:#687184;--accent:#ea501e}
@@ -174,6 +174,15 @@ aside span{margin-right:auto}
 .authlinks button{font-size:13px;padding:0 6px;border:0;color:var(--accent)}
 .login .localhint{margin:4px 0 22px}
 dialog{max-height:90vh}
+
+.formBar,.formItem{display:flex;align-items:center;gap:14px}
+.formBar{justify-content:space-between;flex-wrap:wrap;color:var(--muted)}
+.formBar input{max-width:365px;flex:1;min-width:175px}
+.formList{max-height:440px;overflow-y:auto}
+.formItem{padding:14px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+.formItem input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--accent)}
+.formItem[hidden]{display:none}
+#applyForms{justify-self:start}
 </style>
 
 </head>
@@ -278,6 +287,7 @@ function check(ok,message='Invalid data'){
   if(!ok)throw Error(message)
 }
 function closeWorkspace(){
+  stopFormWatch()
   stopTeam?.()
   stopLeads?.()
   session=connection=profile=rosterData=null
@@ -314,7 +324,7 @@ function renderChange(){
     const values=[data.leads.length,count('New'),count('Qualified'),count('Booked')]
     document.querySelectorAll('.metrics strong').forEach((el,i)=>el.textContent=values[i])
   }else if(view==='Team')team()
-  else if(view==='Meta')integration()
+  else if(view==='Meta'&&!metaState?.dirty)integration()
 }
 async function startWorkspace(account){
   closeWorkspace()
@@ -722,122 +732,90 @@ function eventId(e){
 function payload(e){
   return {event_name:stageNames[e.stage],event_time:Math.floor(e.time/1000),event_id:eventId(e),action_source:'system_generated',user_data:{lead_id:e.ref},custom_data:{event_source:'crm',lead_event_source:'Travelog Lead Platform'}}
 }
-function expired(e){
-  return Date.now()-e.time>=7*86400000
+let metaStop=null,metaState=null
+function stopFormWatch(){
+  metaStop?.()
+  metaStop=null
+  metaState=null
 }
-let syncing=false,lastSync='Waiting for a connection.'
 function integration(){
+  if(!data.user?.admin||view!=='Meta')return
+  if(!metaStop){
+    const uid=session.uid
+    metaState={forms:null,status:null,dirty:false,loaded:false}
+    const unsubs=['forms','status'].map(key=>db.doc('travelogSync/'+key).onSnapshot(doc=>{
+      if(session?.uid!==uid||!metaState)return
+      metaState[key]=doc.data()||{}
+      if(metaState.forms&&metaState.status){
+        metaState.loaded=true
+        if(!metaState.dirty&&view==='Meta')paintForms()
+      }
+    },e=>{if(view==='Meta')notify('Meta settings unavailable · '+e.code)}))
+    metaStop=()=>unsubs.forEach(fn=>fn())
+  }
+  paintForms()
+}
+function paintForms(){
+  const state=metaState
+  const info=state.status||{}, config=state.forms||{}
+  const selected=new Set(config.selected||[])
+  const forms=new Map((info.forms||[]).map(f=>[f.id,f.name]))
+  for(const id of selected)if(!forms.has(id))forms.set(id,'Unavailable form · '+id)
+  const delayed=info.enabled&&Date.now()-info.checked>15*60000
+  const label=!state.loaded?'Loading connection…':!info.checked?'Waiting for activation':!info.enabled?'Paused':delayed?'Check schedule':info.ok===false?'Needs attention':'Connected'
   const pending=data.events.filter(e=>!e.sent)
-  $('#content').innerHTML=title('Meta',connection?'Sync enabled in this admin tab':'Shared inbox · Automatic sync is off')+
-  `<div class="grid"><section class="panel"><h2>Instant Forms</h2>
-  <p>Import a lead export with full_name, phone_number and destination. Include id or lead_id to match feedback and skip duplicates. Save IDs as text to preserve every digit.</p>
-  <button data-action="csv">Import CSV</button> <button data-action="template">CSV template</button></section>
-  <section class="panel"><h2>Status feedback</h2>
-  <b>${pending.length} pending · ${data.events.length-pending.length} accepted</b>
-  <p>Each stage queues once per Meta ID. Feedback includes the ID, event name and time. Exporting creates a copy and keeps delivery pending.</p>
-  ${pending.some(expired)?'<p>'+pending.filter(expired).length+' events older than seven days are available for export only.</p>':''}
+  $('#content').innerHTML=title('Meta','Facebook and Instagram Instant Forms')+
+  `<div class="grid"><section class="panel"><h2>Scheduled import</h2>
+  <b>${label}</b><p>${esc(info.message||'The private sync service will list your Page’s forms once connected.')}</p>
+  ${info.checked?'<small>Last check · '+esc(new Date(info.checked).toLocaleString())+' · '+Number(info.imported||0)+' imported since activation</small>':''}
+  </section><section class="panel"><h2>Status feedback</h2>
+  <b>${esc(info.feedback||'Waiting for dataset access')}</b>
+  <p>${pending.length} pending · ${data.events.length-pending.length} accepted. Feedback uses the lead ID, stage and time.</p>
   <button data-action="export" ${pending.length?'':'disabled'}>Export pending JSON</button></section></div>
-  <section class="panel"><h2>Browser sync</h2>
-  <p>${esc(lastSync)}</p>
-  ${connection?'<button class="primary" data-action="sync">Sync now</button> <button data-action="disconnect">Disconnect</button>':
-  '<button class="primary" data-action="connect">Connect to Meta</button>'}
-  <p>While this administrator is signed in, Travelog checks the connected form and sends queued stages every two minutes. Keep this tab open and awake. Your browser and Meta permissions must allow direct API requests. Tokens are held in memory until sign-out, disconnect or reload.</p>
-  ${Object.entries(stageNames).map(([s,n])=>s+' → '+n).join(' &nbsp; · &nbsp; ')}</section>`
-}
-function connect(){
-  modal('Connect to Meta','<p>Connect one or both services. Enabling feedback sends pending events from this inbox to the selected dataset.</p>'+
-    field('Instant Form ID','formId','text','','pattern="[0-9]+"')+
-    field('Page access token','pageToken','password','','autocomplete="off"')+
-    field('Destination question key','key','text','destination','')+
-    field('Dataset ID','dataset','text','','pattern="[0-9]+"')+
-    field('Conversions API token','access','password','','autocomplete="off"')+
-    field('Test Events code (optional)','test','text','','')+
-    '<label class="consent"><input type="checkbox" required> Start automatic sync with these settings</label>',
-    'Connect and sync',async b=>{
-      try{
-        check((b.formId||b.dataset)&&Boolean(b.formId)===Boolean(b.pageToken)&&Boolean(b.dataset)===Boolean(b.access),'Enter the ID and corresponding token for at least one service.')
-        connection={...b,account:session}
-        dialog.close()
-        dialog.innerHTML=''
-        await syncMeta()
-      }catch(e){notify(e.message)}
-    })
-}
-async function graph(path,token,body){
-  const opts={headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000),credentials:'omit',redirect:'error'}
-  if(body){
-    opts.method='POST'
-    opts.body=new URLSearchParams(body)
+  <section class="panel"><h2>Choose forms to sync</h2>
+  <p>Travelog checks your Page every five minutes. New forms appear unchecked. Every ad using a selected form shares its connection. Only submissions made after you enable a form enter the inbox.</p>
+  <form id="metaForms">
+    <div class="formBar"><input type="search" aria-label="Search forms" placeholder="Search by form name or ID"><b id="selectionCount"></b></div>
+    <div class="formList">${[...forms].sort((a,b)=>Number(selected.has(b[0]))-Number(selected.has(a[0]))||a[1].localeCompare(b[1])).map(([id,name])=>
+    '<label class="formItem"><input type="checkbox" value="'+esc(id)+'" '+(selected.has(id)?'checked':'')+'><span>'+esc(name)+'<small>'+esc(id)+'</small></span></label>').join('')||'<p>Waiting for the first form list from Meta.</p>'}</div>
+    <button class="primary" id="applyForms" disabled>Save selected forms</button>
+  </form></section>
+  <section class="panel"><h2>Manual import</h2><p>Include the numeric Meta lead ID in each row to skip duplicates.</p><button data-action="csv">Import CSV</button> <button data-action="template">CSV template</button></section>`
+  const form=$('#metaForms')
+  const boxes=[...form.querySelectorAll('input[type=checkbox]')]
+  const chosen=()=>boxes.filter(b=>b.checked).map(b=>b.value)
+  const update=()=>{
+    const ids=chosen()
+    $('#selectionCount').textContent=ids.length+' selected · '+boxes.length+' forms'
+    state.dirty=ids.length!==selected.size||ids.some(id=>!selected.has(id))
+    $('#applyForms').disabled=!state.dirty||!state.loaded||!config.revision
   }
-  const response=await fetch('https://graph.facebook.com/v25.0/'+path,opts)
-  const json=await response.json()
-  if(!response.ok||json.error)throw Error('Meta HTTP '+response.status+' · code '+Number(json.error?.code||0)+'. Check IDs, access and permissions.')
-  return json
-}
-async function pull(c){
-  const store=await api('backup')
-  const known=new Set(store.leads.map(l=>l.meta))
-  const incoming=[]
-  let cursor=''
-  const visited=new Set()
-  do{
-    check(connection===c,'Disconnected.')
-    const query=new URLSearchParams({fields:'id,created_time,field_data',limit:'100'})
-    if(cursor)query.set('after',cursor)
-    const result=await graph(c.formId+'/leads?'+query,c.pageToken)
-    check(Array.isArray(result.data),'No form data returned.')
-    for(const row of result.data){
-      check(typeof row.id==='string'&&Array.isArray(row.field_data),'Missing lead fields.')
-      if(known.has(row.id))continue
-      const fields=Object.fromEntries(row.field_data.map(f=>[f.name,String(f.values?.[0]||'')]))
-      incoming.push({meta:row.id,name:fields.full_name||[fields.first_name,fields.last_name].filter(Boolean).join(' ')||'Meta lead',phone:fields.phone_number||fields.phone||'',destination:fields[c.key]||fields.travel_destination||'',created:Date.parse(row.created_time)||Date.now(),source:'Meta'})
-    }
-    cursor=result.paging?.next&&result.paging?.cursors?.after
-    check(!cursor||!visited.has(cursor),'Repeated Meta page. Retry later.')
-    visited.add(cursor)
-  }while(cursor)
-  check(connection===c,'Disconnected.')
-  return incoming.length?api('import',{items:incoming.reverse()}):0
-}
-async function push(c){
-  const pending=(await api('state')).events.filter(e=>!e.sent&&!expired(e))
-  let accepted=0
-  for(let i=0;i<pending.length;i+=100){
-    check(connection===c,'Disconnected.')
-    const batch=pending.slice(i,i+100)
-    const body={data:JSON.stringify(batch.map(payload))}
-    if(c.test)body.test_event_code=c.test
-    const result=await graph(c.dataset+'/events',c.access,body)
-    check(result.events_received===batch.length,'Meta did not confirm the entire batch. Check Events Manager.')
-    if(!c.test)await api('sent',{ids:batch.map(eventId)})
-    accepted+=batch.length
+  form.onchange=update
+  form.querySelector('input[type=search]').oninput=e=>{
+    const q=e.target.value.trim().toLowerCase()
+    for(const box of boxes)box.parentElement.hidden=!box.parentElement.textContent.toLowerCase().includes(q)
   }
-  return accepted
+  update()
+  form.onsubmit=async e=>{
+    e.preventDefault()
+    const ids=chosen()
+    if(!ids.length&&!confirm('Pause imports from every form?'))return
+    const btn=$('#applyForms')
+    btn.disabled=true
+    try{
+      const ref=db.doc('travelogSync/forms')
+      await db.runTransaction(async tx=>{
+        const snap=await tx.get(ref)
+        check(snap.data()?.revision===config.revision,'Another admin saved new settings. Reopen Meta to review them.')
+        tx.update(ref,{selected:ids,revision:config.revision+1,updated:Date.now()})
+      })
+      state.dirty=false
+      if(view==='Meta'&&metaState===state)paintForms()
+      notify('Form choices saved')
+    }catch(error){btn.disabled=false;notify(error.message)}
+  }
 }
-async function syncMeta(){
-  const c=connection
-  if(!c||syncing||session!==c.account)return
-  syncing=true
-  lastSync='Syncing…'
-  if(view==='Meta')integration()
-  const messages=[]
-  try{
-    if(c.formId){
-      try{messages.push((await pull(c))+' added')}
-      catch(e){messages.push('Import failed · '+e.message)}
-    }
-    if(c.dataset&&connection===c){
-      try{messages.push((await push(c))+(c.test?' test events accepted · live delivery pending':' events accepted'))}
-      catch(e){messages.push('Feedback failed · '+e.message)}
-    }
-    if(connection!==c)return
-    lastSync=new Date().toLocaleTimeString()+' · '+messages.join(' · ')
-    if(!dialog.open&&['Meta','Leads'].includes(view))await refresh()
-    if(view!=='Meta')notify(lastSync)
-  }catch(e){notify(e.message)}
-  finally{syncing=false}
-}
-setInterval(()=>{if(connection&&!dialog.open)syncMeta()},120000)
+
 function importFile(){
   modal('Import leads','<p>Use full_name, phone_number, destination and an optional lead_id. Each row without an ID creates a new lead.</p><label>CSV file<input type="file" name="file" required accept=".csv,.tsv,.txt"></label>','Import and assign',async ({file})=>{
     try{
@@ -886,8 +864,7 @@ async function save(path,body,message){
     if(path==='add'&&!added)message='Duplicate Meta ID · lead skipped'
     dialog.close()
     dialog.innerHTML=''
-    if(path==='logout'){view='Leads';lastSync='Waiting for a connection.'}
-    if(path==='update'&&connection?.dataset)syncMeta()
+    if(path==='logout')view='Leads'
     if(['add','logout','import'].includes(path))clearFilters()
     await refresh()
     if(message)notify(message)
@@ -904,7 +881,7 @@ document.addEventListener('click',async e=>{
   if(!el)return
   const d=el.dataset
   try{
-    if(d.tab){view=d.tab;await refresh();return}
+    if(d.tab){if(view==='Meta'&&d.tab!=='Meta')stopFormWatch();view=d.tab;await refresh();return}
     if(d.stage!==undefined){clearFilters();stage=d.stage;inbox();return}
     if(d.reset)return resetLink(data.team.find(u=>u.id===Number(d.reset)).email)
     if(el.closest('tr[data-id]'))return await details(Number(el.closest('tr').dataset.id))
@@ -920,9 +897,7 @@ document.addEventListener('click',async e=>{
         try{download('Travelog-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(await api('backup')));dialog.close()}catch(error){notify(error.message)}
       })
       case 'export':return download('Travelog-events.json',JSON.stringify({data:data.events.filter(e=>!e.sent).map(payload)},null,2))
-      case 'connect':return connect()
-      case 'disconnect':connection=null;lastSync='Disconnected.';return integration()
-      case 'sync':return await syncMeta()
+
       case 'refresh':await refresh();return notify('Inbox refreshed')
       case 'close':return dialog.close()
       case 'clear':clearFilters();return inbox()
