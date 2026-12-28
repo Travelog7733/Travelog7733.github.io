@@ -70,6 +70,10 @@ td:last-child,th:last-child{padding-right:23px}
 tr[data-id]{cursor:pointer}
 tr[data-id]:hover{background:#fcfcfe}
 .person{color:#202537;font-size:14px;max-width:280px;white-space:normal;overflow-wrap:anywhere}
+.leadNo{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;color:#345274;letter-spacing:.18px}
+.inbox .leadNo{display:block;margin:2px 0}
+.leadReference{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.leadReference button{padding:4px 9px;min-height:28px;color:#345274;font-size:12px}
 .person:hover{background:transparent;color:var(--accent)}
 .person small{font-variant-numeric:tabular-nums;font-size:12.5px}
 td>svg{height:16px;width:16px;color:#929baa;margin-right:6px}
@@ -83,9 +87,33 @@ td:last-child svg:last-child{margin:0 0 0 22px}
 .s3{background:#dcf7ed;color:#087456}
 .s4{background:#def4ff;color:#066e92}
 .s5{background:#ffe9eb;color:#b43649}
-.call{min-height:33px;font-size:13px;font-weight:600;color:#0b8056;border-color:#bde5d3;background:#f5fdf9;padding:0 12px;gap:6px}
-.call:hover{background:#e0f8eb}
-.call svg{width:15px;height:15px}
+.contactActions{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.contactActions :is(a,button){font-size:13px;font-weight:600;min-height:35px;gap:6px;padding:0 11px;white-space:nowrap;border-radius:8px}
+.contactActions svg{width:16px;height:16px;margin:0}
+.contactActions .call{color:#235bb6;border-color:#caddfb;background:#f5f9ff}
+.contactActions .call:hover{background:#e4efff;border-color:#a6c6ff}
+.contactActions .whatsapp{color:#087449;border-color:#b5e7ce;background:#ebfbf2}
+.contactActions .whatsapp:hover{background:#d5f7e5;border-color:#85d3ad}
+.contactActions .whatsapp svg{width:17px;height:17px;stroke:none;fill:currentColor}
+.contactActions a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.contactActions button:disabled{opacity:.55}
+.inbox td:last-child>svg:last-child{margin-left:12px}
+.contact{gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.contact small{margin-top:0;line-height:1.45}
+.contact .contactActions{gap:8px}
+.contactValue{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.contact label{width:100%;min-width:0}
+.contact .liveActions{display:flex;flex:1}
+.contact .liveActions .contactActions{display:flex;width:100%}
+.contact .liveActions .contactActions>*{flex:1;min-height:40px}
+@media(min-width:761px) and (max-width:1160px){
+  .inbox td,.inbox th{padding-left:9px;padding-right:9px}
+  .inbox .person{max-width:210px}
+  .inbox .contactActions{flex-direction:column;gap:5px}
+  .inbox .contactActions>*{width:100%}
+  .inbox td:last-child>svg{display:none}
+  .inbox td:nth-child(2),.inbox td:nth-child(3):not(:has(.pill)){max-width:150px;overflow-wrap:anywhere;white-space:normal}
+}
 footer{border-top:1px solid var(--line);justify-content:flex-end;padding:14px 22px;gap:12px;font-size:13px;color:var(--muted)}
 footer button{padding:5px;min-height:30px}
 footer button:first-child{margin-left:auto}
@@ -144,10 +172,16 @@ h1{font-size:25px}
 .inbox thead{display:none}
 .inbox tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--line);padding:14px;gap:9px}
 .inbox td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:12px}
-.inbox td:last-child{grid-column:2;grid-row:1;text-align:right}
+.inbox td:last-child{grid-column:1/-1;grid-row:4}
+.inbox td:first-child{grid-column:1;grid-row:1}
+.inbox tr{grid-template-columns:minmax(0,1fr) auto}
+.inbox .person{max-width:100%;padding:0}
+.inbox .contactActions{display:flex;width:100%}
+.inbox .contactActions>*{flex:1;min-height:42px;padding:0 6px}
+.inbox td:has(.pill){grid-column:2;grid-row:1;align-self:start}
 .inbox td:last-child>svg{display:none}
-.inbox td:has(.pill){grid-column:2;grid-row:2;text-align:right}
-.inbox td[title]{grid-column:2;grid-row:3;text-align:right}
+.inbox td:has(.pill){text-align:right}
+.inbox td[title]{grid-column:2;grid-row:2;text-align:right}
 .rule{gap:6px}
 .rule strong{font-size:14px;width:50px}
 .panel{padding:16px}
@@ -251,6 +285,7 @@ const paths={
   users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4a3.5 3.5 0 0 1 0 7 M17 14q5 1 5 7',
   route:'M12 7v5M5 16v-4h14v4 M9 2h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z',
   plus:'M5 12h14M12 5v14',down:'M6 9l6 6 6-6', search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
+  whatsapp:'M12 1.5a10.5 10.5 0 0 0-9.18 15.6L1.4 22.7l5.73-1.5A10.5 10.5 0 1 0 12 1.5Zm0 1.85a8.65 8.65 0 1 1-4.31 16.14l-.34-.2-3.31.87.89-3.23-.22-.35A8.65 8.65 0 0 1 12 3.35Zm-3.9 4.1c-.38.4-1.27 1.24-1.27 2.84 0 1.64 1.22 3.19 1.39 3.4.19.22 2.35 3.5 5.66 4.58 2.17.72 3.6.17 4.21-.66.38-.53.56-1.62.39-1.88-.15-.21-2.6-1.42-2.94-1.48-.32-.05-.49.08-.7.37l-1.01 1.22c-.2.25-.4.25-.71.1-1.58-.76-2.85-1.91-3.63-3.25-.17-.3-.07-.47.13-.68l.77-.96c.16-.23.17-.42.06-.69L9.3 7.77c-.16-.4-.39-.43-.65-.43-.21 0-.42.01-.55.11Z',
   phone:'M6 3H3Q1 3 3 9Q6 19 17 21Q21 22 21 19V16L16 14L13 16Q9 14 8 11L10 8L8 3Z',
   check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6',
   spark:'M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9 M19 2v6 M16 5h6',
@@ -398,6 +433,27 @@ async function addEmployee(b){
 function enqueue(store,l){
   if(l.meta)l.times[l.status]??=Date.now()
 }
+// Both the five-minute importer and the admin panel reserve the day's
+// sequence in the same commit as the lead. Never derive it from visible rows.
+const indiaDay=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'
+})
+async function numberLeads(tx,leads){
+  const days=new Map()
+  for(const lead of leads){
+    const day=indiaDay.format(lead.created).replaceAll('/','')
+    check(/^[0-9]{8}$/.test(day),'Check the received date.')
+    if(!days.has(day)){
+      const ref=db.doc('travelogDaily/'+day)
+      const doc=await tx.get(ref)
+      days.set(day,{ref,last:doc.exists?doc.data().last:0})
+    }
+    const counter=days.get(day)
+    check(Number.isSafeInteger(counter.last)&&counter.last>=0&&counter.last<Number.MAX_SAFE_INTEGER,'Check the daily number counter.')
+    lead.leadNo='LD-'+day+'-'+String(++counter.last).padStart(2,'0')
+  }
+  for(const {ref,last} of days.values())tx.set(ref,{last})
+}
 async function changeTeam(action,b){
   const cached=[...records.values()]
   return db.runTransaction(async tx=>{
@@ -454,7 +510,10 @@ async function changeTeam(action,b){
       }
       if(!accepted.length)return 0
       added=insert(store,accepted,actor)
-      for(const l of store.leads.slice(open.length)){
+      if(!added)return 0
+      const newlyAdded=store.leads.slice(-added)
+      await numberLeads(tx,newlyAdded)
+      for(const l of newlyAdded){
         l.id=next++
         if(l.meta)tx.set(db.doc('travelogMeta/'+l.meta),{id:l.id})
       }
@@ -481,6 +540,13 @@ async function edit(b){
       l.owner=rep.id
     }
     const changes=[]
+    if(profile.admin&&b.phone!==undefined&&b.phone.trim()!==b.oldPhone){
+      check(l.phone===b.oldPhone,'The number changed. Refresh and reopen the lead.')
+      const phone=b.phone.trim()
+      check(phone.length<=60&&dialNumber(phone),'Enter a valid phone number including the country code.')
+      l.phone=phone
+      changes.push('Updated phone number')
+    }
     if(l.owner!==b.oldOwner)changes.push('Reassigned to '+rosterData.team.find(t=>t.id===l.owner).name)
     if(l.status!==b.status)changes.push(l.status+' → '+b.status)
     if(l.notes!==b.notes)changes.push('Updated notes')
@@ -581,7 +647,7 @@ function parseCsv(raw){
   return rows.map(values=>{
     const f=Object.fromEntries(headers.map((h,i)=>[h,values[i]||'']))
     const meta=(f.lead_id||f.leadgen_id||f.id||'').replace(/^l:/,'')
-    return {name:f.full_name||f.name||[f.first_name,f.last_name].filter(Boolean).join(' '),phone:(f.phone_number||f.phone||'').replace(/^p:/,''),destination:f.destination||f.travel_destination||'',meta,source:f.platform||f.source||(meta?'Meta':'CSV'),created:Date.parse(f.created_time)||Date.now()}
+    return {name:f.full_name||f.name||[f.first_name,f.last_name].filter(Boolean).join(' '),phone:(f.phone_number||f.phone||f.whatsapp_number||f.whats_app_number||f.mobile||'').replace(/^p:/,''),destination:f.destination||f.travel_destination||'',meta,source:f.platform||f.source||(meta?'Meta':'CSV'),created:Date.parse(f.created_time)||Date.now()}
   })
 }
 
@@ -662,7 +728,7 @@ function inbox(){
   const metrics=[['Total leads',data.leads.length,'users',''],['New leads',count('New'),'spark','blue'],['Qualified',count('Qualified'),'check','green'],['Booked',count('Booked'),'case','violet']]
   $('#content').innerHTML=title('Lead inbox',data.user.admin?'Manage enquiries and track your team’s progress.':'Manage your assigned enquiries and update their status.',data.user.admin?'<div class="actions"><button data-action="csv">Import CSV</button><button class="primary" data-action="add">'+icon('plus')+'Add lead</button></div>':'')+
   '<div class="metrics">'+metrics.map(([label,n,k,color])=>`<button data-stage="${label==='Total leads'?'':label==='New leads'?'New':label}"><i class="${color}">${icon(k)}</i><span>${label}<strong>${n}</strong></span></button>`).join('')+'</div>'+
-  `<section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search name, phone, destination…" value="${esc(search)}"></div>
+  `<section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search lead no., name, phone, destination…" value="${esc(search)}"></div>
   ${choose('stage','All statuses',data.stages.map(s=>[s,s]),stage)}
   ${data.user.admin?choose('agent','All employees',[['none','Unassigned'],...data.team.map(u=>[u.id,u.name])],agent):''}
   ${choose('source','All sources',[...new Set(data.leads.map(l=>l.source))].map(s=>[s,s]),source)}
@@ -684,22 +750,50 @@ function timestamp(time){
   if(minutes<1440)return Math.floor(minutes/60)+' hr ago'
   return new Date(time).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
 }
-function call(l){
-  const number=l.phone.replace(/[^+0-9]/g,'')
-  return number?`<a class="call" href="tel:${number}" aria-label="Call ${esc(l.name)}">${icon('phone')}Call</a>`:'—'
+// Local Indian mobile numbers share the same international format as Meta numbers.
+function dialNumber(raw){
+  const value=String(raw||'').trim().replace(/^(?:tel:|p:|whatsapp:)\s*/i,'')
+  if(!/^\+?[\d\s().-]+$/.test(value))return ''
+  let digits=value.replace(/\D/g,'')
+  if(!value.startsWith('+')){
+    if(/^0?[6-9]\d{9}$/.test(digits))digits='91'+digits.slice(-10)
+    else if(digits.startsWith('00'))digits=digits.slice(2)
+  }
+  if(!/^[1-9]\d{7,14}$/.test(digits)||/^(\d)\1+$/.test(digits))return ''
+  if(digits.startsWith('91')&&digits.length!==12)return ''
+  return digits
+}
+function contactActions(l,phone=l.phone,editing=false){
+  const digits=dialNumber(phone)
+  const name=esc(l.name)
+  function action(kind,label,href){
+    const content=icon(kind)+label
+    if(!digits)return '<button type="button" class="'+kind+'" data-action="contactNumber" data-lead="'+l.id+'" aria-label="'+label+' '+name+' · enter number" title="Enter a valid number first" '+(editing?'disabled':'')+'>'+content+'</button>'
+    const extra=kind==='whatsapp'?' target="_blank" rel="noopener noreferrer"':''
+    return '<a class="'+kind+'" href="'+href+'"'+extra+' aria-label="'+label+' '+name+'" title="'+label+' +'+digits+'">'+content+'</a>'
+  }
+  return '<span class="contactActions">'+action('call','Call','tel:+'+digits)+action('whatsapp','WhatsApp','https://wa.me/'+digits)+'</span>'
+}
+function leadContact(l){
+  const valid=!!dialNumber(l.phone)
+  const actions='<div class="liveActions">'+contactActions(l,l.phone,true)+'</div>'
+  if(!data.user.admin&&valid)return '<div class="contact"><strong class="contactValue">'+esc(l.phone)+'</strong>'+actions+'</div>'
+  const tip=data.user.admin?'Enter the country code for international numbers.':'Use a number for this call or chat. Ask your admin to save it.'
+  return '<div class="contact"><label>Phone / WhatsApp number<input type="tel" name="phone" maxlength="60" placeholder="+91 98765 43210" value="'+esc(valid?l.phone:'')+'"></label>'+
+    '<small>'+(!valid?'This lead has no usable number. ':'')+tip+'</small>'+actions+'</div>'
 }
 function rows(){
-  const list=data.leads.filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&(!agent||agent===String(l.owner||'none'))&&[l.name,l.phone,l.destination,l.meta].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
+  const list=data.leads.filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&(!agent||agent===String(l.owner||'none'))&&[l.leadNo,l.name,l.phone,l.destination,l.meta].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
   const pages=Math.max(1,Math.ceil(list.length/10))
   page=Math.min(page,pages-1)
   const start=page*10
-  $('#results').innerHTML=`<table><thead><tr><th>Lead</th><th>Destination</th>${data.user.admin?'<th>Assigned to</th>':''}<th>Status</th><th>Received</th><th>Action</th></tr></thead><tbody>${list.slice(start,start+10).map(l=>`<tr data-id="${l.id}">
-    <td><button class="person">${avatar(l.name,l.id-1)}<span>${esc(l.name)}<small>${esc(l.phone||'No phone')}</small></span></button></td>
+  $('#results').innerHTML=`<table><thead><tr><th>Lead</th><th>Destination</th>${data.user.admin?'<th>Assigned to</th>':''}<th>Status</th><th>Received</th><th>Actions</th></tr></thead><tbody>${list.slice(start,start+10).map(l=>`<tr data-id="${l.id}">
+    <td><button class="person">${avatar(l.name,l.id-1)}<span>${esc(l.name)}${l.leadNo?'<span class="leadNo">'+esc(l.leadNo)+'</span>':''}<small>${esc(dialNumber(l.phone)?l.phone:'Phone needed')}</small></span></button></td>
     <td>${icon('pin')}${esc(l.destination)}</td>
     ${data.user.admin?'<td>'+esc(l.agent||'Unassigned')+'</td>':''}
     <td><button class="pill s${data.stages.indexOf(l.status)}">${l.status}${icon('down')}</button></td>
     <td title="${new Date(l.created).toLocaleString()}">${timestamp(l.created)}</td>
-    <td>${call(l)}${icon('arrow')}</td></tr>`).join('')}</tbody></table>
+    <td>${contactActions(l)}${icon('arrow')}</td></tr>`).join('')}</tbody></table>
     ${list.length?'':'<div class="empty">'+(data.leads.length?'No leads match these filters. <button data-action="clear">Clear filters</button>':'Your inbox is empty. New leads will appear here.')+'</div>'}
     <footer>${list.length?start+1:0}–${Math.min(start+10,list.length)} of ${list.length} leads <button data-action="prev" aria-label="Previous page" ${page?'':'disabled'}>${icon('back')}</button> ${page+1} / ${pages} <button data-action="next" aria-label="Next page" ${page+1>=pages?'disabled':''}>${icon('arrow')}</button></footer>`
 }
@@ -840,15 +934,24 @@ function modal(name,body,submit,fn){
   }
   dialog.showModal()
 }
-async function details(id){
+async function details(id,focusPhone=false){
   const l=data.leads.find(l=>l.id===id)
   const history=await api('lead',{id})
-  modal(l.name,`<div class="contact">${esc(l.phone)} ${call(l)}</div><p>${esc(l.destination)} · ${esc(l.source)}<br>${new Date(l.created).toLocaleString()}</p>
+  modal(l.name,`${l.leadNo?'<div class="leadReference"><span class="leadNo">'+esc(l.leadNo)+'</span><button type="button" data-action="copyNumber" data-number="'+esc(l.leadNo)+'">Copy lead no.</button></div>':''}${leadContact(l)}<p>${esc(l.destination)} · ${esc(l.source)}<br>${new Date(l.created).toLocaleString()}</p>
     <label>Status<select name="status">${options(data.stages.map(s=>[s,s]),l.status)}</select></label>
     ${data.user.admin?'<label>Assigned to<select name="owner">'+options([...(reps().some(([id])=>id===l.owner)?[]:[[l.owner||'',l.agent||'Unassigned']]),...reps()],l.owner||'')+'</select></label>':''}
     <label>Notes<textarea name="notes" maxlength="3000" rows="4">${esc(l.notes)}</textarea></label>
     <details><summary>Activity history</summary>${history.map(h=>'<p>'+esc(h.detail)+'<small>'+esc(h.actor)+' · '+new Date(h.time).toLocaleString()+'</small></p>').join('')}</details>`,
-    'Save changes',b=>save('update',{...b,id,previous:l.status,oldNotes:l.notes,oldOwner:l.owner,owner:Number(b.owner)||l.owner},'Lead updated'))
+    'Save changes',b=>save('update',{...b,id,oldPhone:l.phone,previous:l.status,oldNotes:l.notes,oldOwner:l.owner,owner:Number(b.owner)||l.owner},'Lead updated'))
+  const input=dialog.querySelector('input[name="phone"]')
+  if(input){
+    input.oninput=()=>{
+      const number=input.value.trim()
+      input.setCustomValidity(number&&!dialNumber(number)?'Enter a valid number including country code.':'')
+      dialog.querySelector('.liveActions').innerHTML=contactActions(l,number,true)
+    }
+    if(focusPhone)input.focus()
+  }
 }
 async function refresh(){
   data=await api('state')
@@ -877,6 +980,12 @@ function clearFilters(){
 }
 document.addEventListener('click',async e=>{
   if(e.target.closest('a'))return
+  const contact=e.target.closest('[data-action="contactNumber"]')
+  if(contact){
+    if(dialog.open)return dialog.querySelector('[name=phone]')?.focus()
+    try{await details(Number(contact.dataset.lead),true)}catch(error){notify(error.message)}
+    return
+  }
   const el=e.target.closest('button,tr[data-id]')
   if(!el)return
   const d=el.dataset
@@ -886,6 +995,10 @@ document.addEventListener('click',async e=>{
     if(d.reset)return resetLink(data.team.find(u=>u.id===Number(d.reset)).email)
     if(el.closest('tr[data-id]'))return await details(Number(el.closest('tr').dataset.id))
     switch(d.action){
+      case 'copyNumber':
+        await navigator.clipboard.writeText(d.number)
+        el.textContent='Copied'
+        return
       case 'account':return modal(data.user.name,'<button type="button" data-action="logout">Sign out</button>')
       case 'logout':return save('logout')
       case 'admin':return adminSetup()
@@ -903,7 +1016,7 @@ document.addEventListener('click',async e=>{
       case 'clear':clearFilters();return inbox()
       case 'prev':page--;return rows()
       case 'next':page++;return rows()
-      case 'add':return modal('Add lead',field('Full name','name')+field('Phone number','phone','tel')+field('Destination','destination','text','','')+field('Meta lead ID (optional)','meta','text','','pattern="[0-9]+"'),'Add lead',b=>save('add',b,'Lead added'))
+      case 'add':return modal('Add lead',field('Full name','name')+field('Phone / WhatsApp number','phone','tel','','required maxlength="60" placeholder="+91 98765 43210"')+field('Destination','destination','text','','')+field('Meta lead ID (optional)','meta','text','','pattern="[0-9]+"'),'Add lead',b=>save('add',b,'Lead added'))
       case 'employee':return modal('Add employee',credentials(true),'Create login',b=>save('employee',b,'Employee added'))
       
     }
