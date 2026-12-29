@@ -234,6 +234,21 @@ dialog{max-height:90vh}
 #applyForms{justify-self:start}
 .login .rememberDevice{display:flex;gap:10px;min-height:28px;align-items:center;cursor:pointer;font-size:14px;font-weight:500;line-height:1.4;margin:-3px 0}
 .login .rememberDevice input{width:17px;height:17px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+.teamActions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.teamActions button{font-size:13px;padding:9px 12px}
+.teamActions [data-away]{color:#344966;background:#f7f9fd;border-color:#d6dfed}
+.teamActions [data-away]:hover{background:#edf2fd;border-color:#a8b9d4}
+.awayStatus{color:#9a450d;font-weight:500;white-space:normal}
+dialog input[type=datetime-local]{min-width:0;box-sizing:border-box}
+@media(max-width:760px){
+.staffTable thead{display:none}
+.staffTable,.staffTable tbody,.staffTable tr{display:block}
+.staffTable tr{display:grid;grid-template-columns:repeat(3,1fr);padding:16px;gap:14px;border-top:1px solid #ebedf1}
+.staffTable td{padding:0;border:0;white-space:normal}
+.staffTable td:first-child,.staffTable td:last-child{grid-column:1/-1;padding:0}
+.staffTable td[data-label]:before{content:attr(data-label);display:block;font-size:12px;color:#626c80;margin-bottom:4px}
+.teamActions{justify-content:flex-start}
+}
 </style>
 
 </head>
@@ -368,6 +383,7 @@ function check(ok,message='Invalid data'){
   if(!ok)throw Error(message)
 }
 function closeWorkspace(){
+  clearTimeout(availabilityTimer)
   clearTimeout(expiryTimer)
   expiresAt=0
   closeLeadMenu()
@@ -403,6 +419,10 @@ function state(){
 function renderChange(){
   if(!loaded||!session||dialog.open)return
   data=state()
+  if(profile.admin&&view==='Distribution'&&$('#rules')){
+    watchAvailability()
+    $('#rules').oninput()
+  }
   if(view==='Leads'&&$('#results')){
     rows()
     const values=[data.leads.length,count('New'),count('Qualified'),count('Booked')]
@@ -529,7 +549,10 @@ async function changeTeam(action,b){
     }
     const store={users:team,leads:open}
     let added=0
-    if(action==='employee'){
+    if(action==='availability'){
+      setAvailability(team,b)
+      assign(store)
+    }else if(action==='employee'){
       team.push({...b,id:team.length+2,active:true,weight:1,credit:0})
       team.forEach(u=>u.credit=0)
       assign(store)
@@ -593,7 +616,9 @@ async function edit(b){
     check(l&&l.owner===b.oldOwner&&l.notes===b.oldNotes&&l.status===b.previous,'Lead changed. Refresh and reopen it.')
     check(Object.hasOwn(stageNames,b.status)&&b.notes.length<=3000)
     if(profile.admin&&l.owner!==b.owner){
-      const rep=rosterData.team.find(t=>t.active&&t.id===b.owner)
+      const latest=(await tx.get(roster)).data()
+      const rep=latest.team.find(t=>t.active&&t.id===b.owner)
+      check(!rep||!isAway(rep),'Employee is not available. Choose another employee.')
       check(rep,'Select an active employee.')
       l.owner=rep.id
     }
@@ -627,7 +652,7 @@ async function api(action,b={}){
   if(action==='update')return edit(b)
   check(profile.admin,'Administrator required.')
   if(action==='employee')return addEmployee(b)
-  if(['add','import','rules'].includes(action))return changeTeam(action,b)
+  if(['add','import','rules','availability'].includes(action))return changeTeam(action,b)
   if(action==='backup')return {...state(),leads:[...records.values()]}
   if(action==='sent'){
     const batch=db.batch()
@@ -643,10 +668,11 @@ function record(lead,actor,detail){
   lead.history.unshift({actor,detail,time:Date.now()})
 }
 function assign(store){
-  const team=store.users.filter(u=>u.active&&!u.admin&&u.weight>0)
+  const now=Date.now()
+  const team=store.users.filter(u=>canReceive(u,now))
   if(!team.length)return
   const total=team.reduce((sum,u)=>sum+u.weight,0)
-  for(const lead of store.leads.filter(l=>!l.owner).sort((a,b)=>a.created-b.created)){
+  for(const lead of store.leads.filter(l=>!l.owner&&!['Booked','Lost'].includes(l.status)).sort((a,b)=>a.created-b.created)){
     for(const rep of team)rep.credit+=rep.weight
     const next=team.reduce((a,b)=>a.credit>=b.credit?a:b)
     next.credit-=total
@@ -783,7 +809,7 @@ function title(name,subtitle,button=''){
 }
 const options=(items,selected)=>items.map(([value,label])=>`<option value="${esc(value)}" ${String(selected)===String(value)?'selected':''}>${esc(label)}</option>`).join('')
 const choose=(id,label,items,value)=>`<select aria-label="${label}" id="${id}">${options([['',label],...items],value)}</select>`
-const reps=()=>data.team.filter(u=>u.active).map(u=>[u.id,u.name])
+const reps=()=>data.team.filter(u=>u.active&&!isAway(u)).map(u=>[u.id,u.name])
 const count=status=>data.leads.filter(l=>l.status===status).length
 function inbox(){
   const metrics=[['Total leads',data.leads.length,'users',''],['New leads',count('New'),'spark','blue'],['Qualified',count('Qualified'),'check','green'],['Booked',count('Booked'),'case','violet']]
@@ -936,22 +962,98 @@ function rows(){
     <footer>${list.length?start+1:0}–${Math.min(start+10,list.length)} of ${list.length} leads <button data-action="prev" aria-label="Previous page" ${page?'':'disabled'}>${icon('back')}</button> ${page+1} / ${pages} <button data-action="next" aria-label="Next page" ${page+1>=pages?'disabled':''}>${icon('arrow')}</button></footer>`
 }
 
+function isAway(u,now=Date.now()){
+  return u.awayFrom<=now && now<u.awayUntil
+}
+function canReceive(u,now){
+  return u.active&&!u.admin&&u.weight>0&&!isAway(u,now)
+}
+function setAvailability(team,b){
+  const u=team.find(rep=>rep.id===b.id)
+  check(u,'Employee no longer exists.')
+  check(u.awayFrom===b.previousFrom&&u.awayUntil===b.previousUntil,'Schedule changed. Reopen the employee to review it.')
+  if(b.clear){
+    delete u.awayFrom
+    delete u.awayUntil
+    return
+  }
+  check(Number.isSafeInteger(b.from)&&Number.isSafeInteger(b.until)&&b.until>b.from,'Choose an end after the start.')
+  check(b.until>Date.now(),'Choose an end time in the future.')
+  u.awayFrom=b.from
+  u.awayUntil=b.until
+}
+function localMinute(ms){
+  const date=new Date(ms)
+  return new Date(ms-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+function availabilityLabel(u){
+  if(!(u.awayUntil>Date.now()))return ''
+  const format=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
+  const status=isAway(u)?'Not available':'Scheduled'
+  const end=localMinute(u.awayFrom).slice(0,10)===localMinute(u.awayUntil).slice(0,10)?localMinute(u.awayUntil).slice(-5):format(u.awayUntil)
+  return `<small class="awayStatus">${status} · ${format(u.awayFrom)} – ${end}</small>`
+}
+function availabilityDialog(id){
+  const u=data.team.find(rep=>rep.id===id)
+  check(data.user.admin&&u,'Administrator required.')
+  const scheduled=u.awayUntil>Date.now()
+  const start=scheduled?u.awayFrom:Math.floor(Date.now()/60000)*60000
+  const end=scheduled?u.awayUntil:start+3600000
+  const change={id,previousFrom:u.awayFrom,previousUntil:u.awayUntil}
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+  modal('Not available',`<div><b>${esc(u.name)}</b><small>Pause new lead assignments. Existing leads stay with this employee.</small></div>
+    ${field('From','from','datetime-local',localMinute(start))}
+    ${field('Until','until','datetime-local',localMinute(end))}
+    <small>Times in ${esc(zone)}. Regular distribution resumes automatically at the end.</small>`,
+    scheduled?'Save changes':'Save period',values=>{
+      const from=Date.parse(values.from),until=Date.parse(values.until)
+      if(!(until>from))return notify('Choose an end after the start.')
+      if(until<=Date.now())return notify('Choose an end time in the future.')
+      save('availability',{...change,from,until},'Availability saved')
+    })
+  if(scheduled){
+    const form=dialog.querySelector('form')
+    form.insertAdjacentHTML('beforeend','<button type="button" id="clearAway">'+(isAway(u)?'End break now':'Cancel scheduled break')+'</button>')
+    $('#clearAway').onclick=()=>save('availability',{...change,clear:true},'Schedule cleared')
+  }
+}
+let availabilityTimer
+function watchAvailability(){
+  clearTimeout(availabilityTimer)
+  const now=Date.now()
+  const next=Math.min(...data.team.flatMap(u=>[u.awayFrom,u.awayUntil]).filter(t=>t>now))
+  if(!Number.isFinite(next))return
+  availabilityTimer=setTimeout(()=>{
+    if(!profile?.admin)return
+    if(view==='Team')return team()
+    else if(view==='Distribution'&&$('#rules'))$('#rules').oninput()
+    watchAvailability()
+  },Math.min(next-now+50,2147483647))
+}
+
 function team(){
+  watchAvailability()
   $('#content').innerHTML=title('Team','Manage employee access and review workloads.','<button class="primary" data-action="employee">'+icon('plus')+'Add employee</button>')+
-  '<section><table><thead><tr><th>Employee</th><th>Access</th><th>Assigned leads</th><th>Bookings</th><th></th></tr></thead><tbody>'+data.team.map(u=>{
+  '<section><table class="staffTable"><thead><tr><th>Employee</th><th>Access</th><th>Assigned leads</th><th>Bookings</th><th>Actions</th></tr></thead><tbody>'+data.team.map(u=>{
     const assigned=data.leads.filter(l=>l.owner===u.id)
-    return `<tr><td><div class="person">${avatar(u.name,u.id)}<span>${esc(u.name)}<small>${esc(u.email)}</small></span></div></td><td>${u.active?'Active':'Disabled'}</td><td>${assigned.length}</td><td>${assigned.filter(l=>l.status==='Booked').length}</td><td><button data-reset="${u.id}">Reset password</button></td></tr>`
+    return `<tr><td><div class="person">${avatar(u.name,u.id)}<span>${esc(u.name)}<small>${esc(u.email)}</small>${availabilityLabel(u)}</span></div></td><td data-label="Access">${u.active?'Active':'Disabled'}</td><td data-label="Assigned leads">${assigned.length}</td><td data-label="Bookings">${assigned.filter(l=>l.status==='Booked').length}</td><td><div class="teamActions"><button data-away="${u.id}">${u.awayUntil>Date.now()?'Edit period':'Not available'}</button><button data-reset="${u.id}">Reset password</button></div></td></tr>`
   }).join('')+'</tbody></table>'+(!data.team.length?'<p class="empty">Add an employee to start assigning leads.</p>':'')+'</section>'
 }
 function distribution(){
+  watchAvailability()
   $('#content').innerHTML=title('Distribution','New leads rotate between active employees in proportion to their shares.')+
   `<section class="panel"><h2>Automatic assignment</h2><p>Equal shares give everyone the same number of leads over time. A share of 2 receives twice as many as 1. Use 0 to pause new leads.</p>
-  <form id="rules">${data.team.map(u=>`<div class="rule"><b>${esc(u.name)}</b><label>Login enabled<input type="checkbox" id="a${u.id}" ${u.active?'checked':''}></label>${field('Share','w'+u.id,'number',u.weight,'required min="0" max="100"')}<strong id="p${u.id}"></strong></div>`).join('')}
+  <form id="rules">${data.team.map(u=>`<div class="rule"><b>${esc(u.name)}<span id="availability${u.id}"></span></b><label>Login enabled<input type="checkbox" id="a${u.id}" ${u.active?'checked':''}></label>${field('Share','w'+u.id,'number',u.weight,'required min="0" max="100"')}<strong id="p${u.id}"></strong></div>`).join('')}
   <p>Disabling login signs the employee out and redistributes their open leads. When everyone is paused, leads wait in the inbox until someone is available.</p>
   <button class="primary" ${data.team.length?'':'disabled'}>Save distribution</button></form></section>`
-  const read=()=>data.team.map(u=>({id:u.id,active:$('#a'+u.id).checked,weight:Number($('#rules').elements['w'+u.id].value)}))
+  const members=data.team.slice()
+  const read=()=>members.map(u=>({id:u.id,active:$('#a'+u.id).checked,weight:Number($('#rules').elements['w'+u.id].value)}))
   $('#rules').oninput=()=>{
-    const list=read()
+    const list=read().map(u=>{
+      const rep=data.team.find(r=>r.id===u.id)
+      $('#availability'+u.id).innerHTML=rep?availabilityLabel(rep):''
+      return {...u,active:u.active&&!!rep&&!isAway(rep)}
+    })
     const total=list.reduce((n,u)=>n+(u.active?u.weight:0),0)
     for(const u of list) $('#p'+u.id).textContent=(u.active && total?(u.weight*100/total).toFixed(1):0)+'%'
   }
@@ -1133,6 +1235,7 @@ document.addEventListener('click',async e=>{
   try{
     if(d.tab){if(view==='Meta'&&d.tab!=='Meta')stopFormWatch();view=d.tab;await refresh();return}
     if(d.stage!==undefined){clearFilters();stage=d.stage;inbox();return}
+    if(d.away)return availabilityDialog(Number(d.away))
     if(d.reset)return resetLink(data.team.find(u=>u.id===Number(d.reset)).email)
     if(el.closest('tr[data-id]'))return await details(Number(el.closest('tr').dataset.id))
     switch(d.action){
