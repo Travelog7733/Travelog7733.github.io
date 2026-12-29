@@ -255,6 +255,49 @@ dialog input[type=datetime-local]{min-width:0;box-sizing:border-box}
 .staffTable td[data-label]:before{content:attr(data-label);display:block;font-size:12px;color:#626c80;margin-bottom:4px}
 .teamActions{justify-content:flex-start}
 }
+.periodBar,.periodPicker,.periodBar label,#customPeriod,.leadActivity,.leadActivity>span{display:flex;align-items:center;gap:9px}
+.periodBar{justify-content:space-between;flex-wrap:wrap;margin:0 0 18px}
+.periodBar label{color:#59657c;font-size:13px;font-weight:500}
+.periodBar :is(input,select,button){min-height:38px;font-size:13px;width:auto;max-width:100%}
+.periodBar small,#contactNotice{color:var(--muted);font-size:12px;margin:0}
+#customPeriod[hidden],#contactNotice:empty{display:none}
+#contactNotice{margin:0 0 12px;color:#95520d}
+.periodPicker,#customPeriod{flex-wrap:wrap}
+.leadActivity{justify-content:center;font-size:12px;font-weight:600;margin-top:5px;gap:12px;font-variant-numeric:tabular-nums}
+.leadActivity>span{gap:4px;color:#245ec4}
+.leadActivity>span+span{color:#087942}
+.leadActivity svg,.metrics i.contactMetric svg{fill:currentColor;fill-rule:evenodd;stroke:none;margin:0}
+.leadActivity svg{width:14px;height:14px}
+.metrics .contactCard{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:15px;padding:17px;color:#606b80;font-size:13px;font-weight:500}
+.metrics i.contactMetric{background:#ecf3ff;color:#245ec4;flex:none}
+.metrics i.contactMetric.waMetric{background:#e1faee;color:#09854a}
+.metrics i.contactMetric svg{width:21px;height:21px}
+.staffTable td[data-label="Calls"],.staffTable td[data-label="WhatsApp"]{font-weight:600;font-variant-numeric:tabular-nums}
+.staffTable td[data-label="Calls"]{color:#245ec4}
+.staffTable td[data-label="WhatsApp"]{color:#087942}
+@media(min-width:1161px){
+  .metrics{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .metrics button,.metrics .contactCard{padding:17px 12px;gap:10px;font-size:13px}
+  .metrics i{width:38px;height:38px;flex:none}
+}
+@media(min-width:761px) and (max-width:1160px){.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+  .metrics .contactCard{font-size:12px;padding:13px 9px;gap:10px}
+  .staffTable tr{grid-template-columns:repeat(4,1fr)}
+  .staffTable td:nth-child(2){grid-column:1/-1}
+  .staffTable td[data-label]{font-size:13px}
+  .staffTable td[data-label]:before{font-size:11px}
+  .staffTable tr{gap:12px 5px}
+  .periodBar{margin-bottom:14px}
+  #customPeriod{align-items:end;display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #customPeriod label{display:grid;gap:4px;min-width:0}
+  #customPeriod input{min-width:0;width:100%;padding:6px}
+  #customPeriod button{grid-column:1/-1}
+  .periodPicker{width:100%}
+  .periodPicker>label{width:100%;justify-content:space-between}
+  #period{flex:1}
+}
+
 </style>
 
 </head>
@@ -389,6 +432,14 @@ function check(ok,message='Invalid data'){
   if(!ok)throw Error(message)
 }
 function closeWorkspace(){
+  stopContacts?.()
+  stopContacts=null
+  activityReady=false
+  contactLog=[]
+  contactNotice='Loading activity…'
+  clearTimeout(periodTimer)
+  reportingPeriod='all'
+  dateFrom=dateTo=''
   clearTimeout(availabilityTimer)
   clearTimeout(expiryTimer)
   expiresAt=0
@@ -454,6 +505,7 @@ async function startWorkspace(account){
     check(info.data()?.active,'Your login is disabled or awaiting assignment. Contact the admin.')
     profile={...info.data(),admin:false}
   }
+  watchContacts(account)
   const feed=admin?inboxRef:inboxRef.where('owner','==',profile.id)
   stopTeam=ref.onSnapshot(snap=>{
     if(session!==account)return
@@ -814,23 +866,153 @@ function title(name,subtitle,button=''){
 const options=(items,selected)=>items.map(([value,label])=>`<option value="${esc(value)}" ${String(selected)===String(value)?'selected':''}>${esc(label)}</option>`).join('')
 const choose=(id,label,items,value)=>`<select aria-label="${label}" id="${id}">${options([['',label],...items],value)}</select>`
 const reps=()=>data.team.filter(u=>u.active&&!isAway(u)).map(u=>[u.id,u.name])
-const count=status=>data.leads.filter(l=>l.status===status).length
+const dayLength=86400000
+const indiaOffset=330*60000
+const periodOptions=[['all','All time'],['today','Today'],['week','This week'],['month','This month'],['year','This year'],['custom','Custom period']]
+let reportingPeriod='all',dateFrom='',dateTo='',periodTimer,stopContacts
+let activityReady=false
+let contactLog=[],contactNotice='Loading activity…'
+const reportDay=ms=>new Date(ms+indiaOffset).toISOString().slice(0,10)
+function activityRange(now=Date.now()){
+  const today=reportDay(now)
+  const midnight=Date.parse(today+'T00:00:00+05:30')
+  const tomorrow=midnight+dayLength
+  switch(reportingPeriod){
+    case 'today':return [midnight,tomorrow]
+    case 'week':return [midnight-((new Date(midnight+indiaOffset).getUTCDay()+6)%7)*dayLength,tomorrow]
+    case 'month':return [Date.parse(today.slice(0,7)+'-01T00:00:00+05:30'),tomorrow]
+    case 'year':return [Date.parse(today.slice(0,4)+'-01-01T00:00:00+05:30'),tomorrow]
+    case 'custom':return [Date.parse(dateFrom+'T00:00:00+05:30'),Date.parse(dateTo+'T00:00:00+05:30')+dayLength]
+    default:return [-Infinity,Infinity]
+  }
+}
+function periodBar(){
+  return `<div class="periodBar"><div class="periodPicker">
+    <label>Period <select id="period" aria-label="Reporting period">${options(periodOptions,reportingPeriod)}</select></label>
+    <form id="customPeriod" ${reportingPeriod==='custom'?'':'hidden'}>
+      <label>From <input required type="date" name="from" value="${dateFrom||reportDay(Date.now())}"></label>
+      <label>To <input required type="date" name="to" value="${dateTo||reportDay(Date.now())}"></label>
+      <button class="primary">Apply</button>
+    </form></div><small>India time · Leads by date received · Calls and WhatsApp by click date</small></div>`
+}
+function bindPeriod(){
+  $('#period').onchange=e=>{
+    reportingPeriod=e.target.value
+    if(reportingPeriod==='custom'&&!dateFrom)dateFrom=dateTo=reportDay(Date.now())
+    page=0
+    showPeriod()
+  }
+  $('#customPeriod').onsubmit=e=>{
+    e.preventDefault()
+    const {from,to}=e.target.elements
+    if(from.value.length!==10||to.value.length!==10)return notify('Use four-digit years.')
+    if(from.value>to.value)return notify('Choose an end date on or after the start date.')
+    dateFrom=from.value
+    dateTo=to.value
+    page=0
+    showPeriod()
+  }
+  clearTimeout(periodTimer)
+  if(!['all','custom'].includes(reportingPeriod)){
+    const midnight=Date.parse(reportDay(Date.now())+'T00:00:00+05:30')
+    periodTimer=setTimeout(()=>{if($('#period'))showPeriod()},midnight+dayLength-Date.now()+50)
+  }
+}
+function showPeriod(){
+  if(view==='Team')team()
+  else if(view==='Leads')inbox()
+}
+function inPeriod(t,[start,end]){
+  return t>=start&&t<end
+}
+function receivedLeads(){
+  const range=activityRange()
+  return data.leads.filter(l=>inPeriod(l.created,range)&&(!agent||agent===String(l.owner||'none')))
+}
+function activityCounts(){
+  const range=activityRange()
+  const all={call:0,whatsapp:0},byStaff=new Map(),byLead=new Map()
+  function add(map,id,kind){
+    if(!map.has(id))map.set(id,{call:0,whatsapp:0})
+    map.get(id)[kind]++
+  }
+  for(const e of contactLog){
+    if(!inPeriod(e.time,range))continue
+    add(byStaff,e.staffId,e.channel)
+    if(data.user.admin&&agent&&String(e.staffId)!==agent)continue
+    all[e.channel]++
+    add(byLead,e.lead,e.channel)
+  }
+  return {all,byStaff,byLead}
+}
+function paintActivity(){
+  if(!profile||!$('#period'))return
+  const totals=activityCounts()
+  for(const el of document.querySelectorAll('[data-channel]')){
+    const {staff,contactLead,channel}=el.dataset
+    const counts=staff?totals.byStaff.get(Number(staff)):contactLead?totals.byLead.get(contactLead):totals.all
+    el.textContent=activityReady?String(counts?.[channel]||0):'—'
+  }
+  $('#contactNotice').textContent=contactNotice
+}
+function watchContacts(account){
+  stopContacts?.()
+  let feed=db.collection('travelogContacts')
+  if(!profile.admin)feed=feed.where('staffId','==',profile.id)
+  stopContacts=feed.onSnapshot({includeMetadataChanges:true},snap=>{
+    if(session!==account)return
+    activityReady=!snap.metadata.fromCache||snap.docs.length>0
+    contactLog=snap.docs.map(doc=>{
+      const e=doc.data({serverTimestamps:'estimate'})
+      return {...e,time:e.at?.toMillis()}
+    })
+    contactNotice=snap.metadata.fromCache?'Offline · showing cached activity':''
+    if(snap.metadata.hasPendingWrites)contactNotice='Saving activity…'
+    paintActivity()
+  },()=>{
+    if(session!==account)return
+    contactNotice='Activity unavailable. Refresh to retry.'
+    contactLog=[]
+    activityReady=false
+    paintActivity()
+  })
+}
+function logContact(link){
+  if(!profile||!session||Date.now()>=expiresAt)return
+  const user=session
+  const event={lead:link.dataset.contactLeadId,staffId:profile.id,channel:link.dataset.contactKind,at:firebase.firestore.FieldValue.serverTimestamp()}
+  db.collection('travelogContacts').add(event).catch(()=>{
+    if(session===user)notify('Could not record this '+(event.channel==='call'?'call':'WhatsApp')+' click.')
+  })
+}
+function leadActivity(id){
+  return `<div class="leadActivity"><span aria-label="Call clicks" title="Call clicks">${icon('call')}<span data-contact-lead="${id}" data-channel="call"></span></span><span aria-label="WhatsApp clicks" title="WhatsApp clicks">${icon('whatsapp')}<span data-contact-lead="${id}" data-channel="whatsapp"></span></span></div>`
+}
+
+function reportTotals(){
+  const leads=receivedLeads()
+  return [leads.length,...['New','Qualified','Booked'].map(status=>leads.filter(l=>l.status===status).length)]
+}
 function inbox(){
-  const metrics=[['Total leads',data.leads.length,'users',''],['New leads',count('New'),'spark','blue'],['Qualified',count('Qualified'),'check','green'],['Booked',count('Booked'),'case','violet']]
+  const numbers=reportTotals()
+  const metrics=[['Total leads',numbers[0],'users',''],['New leads',numbers[1],'spark','blue'],['Qualified',numbers[2],'check','green'],['Booked',numbers[3],'case','violet']]
   $('#content').innerHTML=title('Lead inbox',data.user.admin?'Manage enquiries and track your team’s progress.':'Manage your assigned enquiries and update their status.',data.user.admin?'<div class="actions"><button data-action="csv">Import CSV</button><button class="primary" data-action="add">'+icon('plus')+'Add lead</button></div>':'')+
-  '<div class="metrics">'+metrics.map(([label,n,k,color])=>`<button data-stage="${label==='Total leads'?'':label==='New leads'?'New':label}"><i class="${color}">${icon(k)}</i><span>${label}<strong>${n}</strong></span></button>`).join('')+'</div>'+
-  `<section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search lead no., name, phone, destination…" value="${esc(search)}"></div>
+  periodBar()+'<div class="metrics">'+metrics.map(([label,n,k,color])=>`<button data-stage="${label==='Total leads'?'':label==='New leads'?'New':label}"><i class="${color}">${icon(k)}</i><span>${label}<strong>${n}</strong></span></button>`).join('')+
+  `<div class="contactCard"><i class="contactMetric">${icon('call')}</i><span>Call clicks<strong data-channel="call">—</strong></span></div>
+  <div class="contactCard"><i class="contactMetric waMetric">${icon('whatsapp')}</i><span>WhatsApp clicks<strong data-channel="whatsapp">—</strong></span></div></div>
+  <p role="status" id="contactNotice"></p><section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search lead no., name, phone, destination…" value="${esc(search)}"></div>
   ${choose('stage','All statuses',data.stages.map(s=>[s,s]),stage)}
   ${data.user.admin?choose('agent','All employees',[['none','Unassigned'],...data.team.map(u=>[u.id,u.name])],agent):''}
   ${choose('source','All sources',[...new Set(data.leads.map(l=>l.source))].map(s=>[s,s]),source)}
   <button title="Refresh leads" aria-label="Refresh leads" data-action="refresh">${icon('refresh')}</button></div><div id="results"></div></section>`
-  $('#content input').oninput=e=>{search=e.target.value;page=0;rows()}
+  bindPeriod()
+  $('.tools input').oninput=e=>{search=e.target.value;page=0;rows()}
   for(const el of document.querySelectorAll('.tools select')) el.onchange=()=>{
     stage=$('#stage').value
     agent=$('#agent')?.value||''
     source=$('#source').value
     page=0
-    rows()
+    renderLeadRows()
   }
   rows()
 }
@@ -861,7 +1043,7 @@ function contactActions(l,phone=l.phone,editing=false,showLabels=false){
     const content=icon(kind)+(showLabels?label:"")
     if(!digits)return '<button type="button" class="'+kind+'" data-action="contactNumber" data-lead="'+l.id+'" aria-label="'+label+' '+name+' · enter number" title="'+label+' · Enter a valid number first" '+(editing?'disabled':'')+'>'+content+'</button>'
     const extra=kind==='whatsapp'?' target="_blank" rel="noopener noreferrer"':''
-    return '<a class="'+kind+'" href="'+href+'"'+extra+' aria-label="'+label+' '+name+'" title="'+label+' +'+digits+'">'+content+'</a>'
+    return '<a data-contact-kind="'+kind+'" data-contact-lead-id="'+l.id+'" class="'+kind+'" href="'+href+'"'+extra+' aria-label="'+label+' '+name+'" title="'+label+' +'+digits+'">'+content+'</a>'
   }
   return '<span class="contactActions">'+action('call','Call','tel:+'+digits)+action('whatsapp','WhatsApp','https://wa.me/'+digits)+'</span>'
 }
@@ -986,12 +1168,12 @@ document.addEventListener('change',async e=>{
 
 function renderLeadRows(){
   rows()
-  const values=[data.leads.length,count('New'),count('Qualified'),count('Booked')]
-  document.querySelectorAll('.metrics strong').forEach((el,i)=>el.textContent=values[i])
+  const values=reportTotals()
+  document.querySelectorAll('.metrics button strong').forEach((el,i)=>el.textContent=values[i])
 }
 function rows(){
   closeLeadMenu()
-  const list=data.leads.filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&(!agent||agent===String(l.owner||'none'))&&[l.leadNo,l.name,l.phone,l.destination,l.meta].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
+  const list=receivedLeads().filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&[l.leadNo,l.name,l.phone,l.destination,l.meta].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
   const pages=Math.max(1,Math.ceil(list.length/10))
   page=Math.min(page,pages-1)
   const start=page*10
@@ -1001,9 +1183,10 @@ function rows(){
     ${data.user.admin?'<td>'+esc(l.agent||'Unassigned')+'</td>':''}
     <td>${statusPicker(l)}</td>
     <td title="${new Date(l.created).toLocaleString()}">${timestamp(l.created)}</td>
-    <td><button type="button" class="actionToggle" data-action="leadMenu" aria-haspopup="menu" aria-controls="leadMenu" aria-expanded="false" aria-label="Actions for ${esc(l.name)}">Actions${icon('down')}</button></td></tr>`).join('')}</tbody></table>
+    <td><button type="button" class="actionToggle" data-action="leadMenu" aria-haspopup="menu" aria-controls="leadMenu" aria-expanded="false" aria-label="Actions for ${esc(l.name)}">Actions${icon('down')}</button>${leadActivity(l.id)}</td></tr>`).join('')}</tbody></table>
     ${list.length?'':'<div class="empty">'+(data.leads.length?'No leads match these filters. <button data-action="clear">Clear filters</button>':'Your inbox is empty. New leads will appear here.')+'</div>'}
     <footer>${list.length?start+1:0}–${Math.min(start+10,list.length)} of ${list.length} leads <button data-action="prev" aria-label="Previous page" ${page?'':'disabled'}>${icon('back')}</button> ${page+1} / ${pages} <button data-action="next" aria-label="Next page" ${page+1>=pages?'disabled':''}>${icon('arrow')}</button></footer>`
+  paintActivity()
 }
 
 function isAway(u,now=Date.now()){
@@ -1076,12 +1259,15 @@ function watchAvailability(){
 }
 
 function team(){
+  const range=activityRange()
   watchAvailability()
   $('#content').innerHTML=title('Team','Manage employee access and review workloads.','<button class="primary" data-action="employee">'+icon('plus')+'Add employee</button>')+
-  '<section><table class="staffTable"><thead><tr><th>Employee</th><th>Access</th><th>Assigned leads</th><th>Bookings</th><th>Actions</th></tr></thead><tbody>'+data.team.map(u=>{
-    const assigned=data.leads.filter(l=>l.owner===u.id)
-    return `<tr><td><div class="person">${avatar(u.name,u.id)}<span>${esc(u.name)}<small>${esc(u.email)}</small>${availabilityLabel(u)}</span></div></td><td data-label="Access">${u.active?'Active':'Disabled'}</td><td data-label="Assigned leads">${assigned.length}</td><td data-label="Bookings">${assigned.filter(l=>l.status==='Booked').length}</td><td><div class="teamActions"><button data-away="${u.id}">${u.awayUntil>Date.now()?'Edit period':'Not available'}</button><button data-reset="${u.id}">Reset password</button></div></td></tr>`
+  periodBar()+'<p role="status" id="contactNotice"></p><section><table class="staffTable"><thead><tr><th>Employee</th><th>Access</th><th>Assigned leads</th><th title="Call button clicks">Calls</th><th title="WhatsApp button clicks">WhatsApp</th><th>Bookings</th><th>Actions</th></tr></thead><tbody>'+data.team.map(u=>{
+    const assigned=data.leads.filter(l=>l.owner===u.id&&inPeriod(l.created,range))
+    return `<tr><td><div class="person">${avatar(u.name,u.id)}<span>${esc(u.name)}<small>${esc(u.email)}</small>${availabilityLabel(u)}</span></div></td><td data-label="Access">${u.active?'Active':'Disabled'}</td><td data-label="Assigned leads">${assigned.length}</td><td data-label="Calls" data-staff="${u.id}" data-channel="call">—</td><td data-label="WhatsApp" data-staff="${u.id}" data-channel="whatsapp">—</td><td data-label="Bookings">${assigned.filter(l=>l.status==='Booked').length}</td><td><div class="teamActions"><button data-away="${u.id}">${u.awayUntil>Date.now()?'Edit period':'Not available'}</button><button data-reset="${u.id}">Reset password</button></div></td></tr>`
   }).join('')+'</tbody></table>'+(!data.team.length?'<p class="empty">Add an employee to start assigning leads.</p>':'')+'</section>'
+  bindPeriod()
+  paintActivity()
 }
 function distribution(){
   watchAvailability()
@@ -1262,12 +1448,17 @@ function clearFilters(){
   search=stage=source=agent=''
   page=0
 }
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[data-contact-kind]')
+  if(link&&!e.defaultPrevented)logContact(link)
+},true)
 document.addEventListener('click',async e=>{
   const toggle=e.target.closest('[data-action="leadMenu"]')
   if(toggle){toggleLeadMenu(toggle);return}
   if(menuButton)closeLeadMenu(leadMenu.contains(e.target))
   if(e.target.closest('a,.pill'))return
   const contact=e.target.closest('[data-action="contactNumber"]')
+  // Missing numbers open the editor and generate no contact event.
   if(contact){
     if(dialog.open)return dialog.querySelector('[name=phone]')?.focus()
     try{await details(Number(contact.dataset.lead),true)}catch(error){notify(error.message)}
@@ -1278,7 +1469,7 @@ document.addEventListener('click',async e=>{
   const d=el.dataset
   try{
     if(d.tab){if(view==='Meta'&&d.tab!=='Meta')stopFormWatch();view=d.tab;await refresh();return}
-    if(d.stage!==undefined){clearFilters();stage=d.stage;inbox();return}
+    if(d.stage!==undefined){const person=agent;clearFilters();agent=person;stage=d.stage;inbox();return}
     if(d.away)return availabilityDialog(Number(d.away))
     if(d.reset)return resetLink(data.team.find(u=>u.id===Number(d.reset)).email)
     if(el.closest('tr[data-id]'))return await details(Number(el.closest('tr').dataset.id))
@@ -1302,7 +1493,7 @@ document.addEventListener('click',async e=>{
 
       case 'refresh':await refresh();return notify('Inbox refreshed')
       case 'close':return dialog.close()
-      case 'clear':clearFilters();return inbox()
+      case 'clear':clearFilters();reportingPeriod='all';return inbox()
       case 'prev':page--;return rows()
       case 'next':page++;return rows()
       case 'add':return modal('Add lead',field('Full name','name')+field('Phone / WhatsApp number','phone','tel','','required maxlength="60" placeholder="+91 98765 43210"')+field('Destination','destination','text','','')+field('Meta lead ID (optional)','meta','text','','pattern="[0-9]+"'),'Add lead',b=>save('add',b,'Lead added'))
