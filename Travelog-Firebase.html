@@ -191,18 +191,7 @@ h1{font-size:25px}
 .search{width:100%}
 .tools{gap:6px;padding:12px}
 .tools select{max-width:30%;padding:0 3px;font-size:12px;flex:1}
-.inbox table,.inbox tbody{display:block}
-.inbox thead{display:none}
-.inbox tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--line);padding:14px;gap:9px}
-.inbox td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:12px}
-.inbox tr{grid-template-columns:minmax(0,1fr) auto}
-.inbox td:first-child{grid-column:1;grid-row:1}
-.inbox .person{max-width:100%;padding:0}
-.inbox td:last-child{grid-column:2;grid-row:1;text-align:right;align-self:start}
-.inbox .contactActions>*{width:42px;height:42px;min-height:42px}
-.inbox td:last-child>svg{display:none}
-.inbox td:has(.pill){grid-column:2;grid-row:2;text-align:right}
-.inbox td[title]{grid-column:2;grid-row:3;text-align:right}
+
 .rule{gap:6px}
 .rule strong{font-size:14px;width:50px}
 .panel{padding:16px}
@@ -297,6 +286,47 @@ dialog input[type=datetime-local]{min-width:0;box-sizing:border-box}
   .periodPicker>label{width:100%;justify-content:space-between}
   #period{flex:1}
 }
+
+.answers{background:#f6f8fc;border:1px solid #e6ebf3;border-radius:12px;padding:15px;overflow-wrap:anywhere}
+.answers h3{font-size:14px;margin:0 0 13px;color:#20283c}
+.answers dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:0}
+.answers dl>div:has(dt.longLabel),.answers dl>div:last-child:nth-child(odd){grid-column:1/-1}
+.answers dt{color:#657088;font-size:12px;font-weight:500;line-height:1.4}
+.answers dd{margin:4px 0 0;color:#20283c;line-height:1.45;font-size:14px;font-weight:600;white-space:pre-wrap}
+.staffNotes textarea{resize:vertical;min-height:88px;line-height:1.5}
+.noteIdentity{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+.inbox td.noteCell{white-space:normal;min-width:130px;width:16%}
+.noteCell button{max-width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;padding:6px 8px;border-radius:8px;color:#365b95;background:#f6f9fe;border:1px solid #dce6f7;font-size:12.5px;min-height:32px}
+.noteCell button svg{width:14px;height:14px}
+.noteCell button:has(span){display:block;text-align:left;color:#283149;background:none;border-color:transparent;padding:5px;max-width:185px}
+.noteCell button span{white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.noteCell button small{font-size:11px;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteCell button:hover{background:#edf3fd;border-color:#d8e3f5}
+@media(min-width:961px) and (max-width:1350px){
+  .inbox td,.inbox th{padding-inline:9px}
+  .inbox td:first-child,.inbox th:first-child{padding-left:14px}
+  .inbox td:last-child,.inbox th:last-child{padding-right:14px}
+  .inbox td:nth-child(2),.inbox td:nth-child(3):not(:has(.pill)){max-width:140px;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:960px){
+.inbox table,.inbox tbody{display:block}
+.inbox thead{display:none}
+.inbox tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--line);padding:14px;gap:9px}
+.inbox td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+.inbox tr{grid-template-columns:minmax(0,1fr) auto}
+.inbox td:first-child{grid-column:1;grid-row:1}
+.inbox .person{max-width:100%;padding:0}
+.inbox td:last-child{grid-column:2;grid-row:1;text-align:right;align-self:start}
+.inbox .contactActions>*{width:42px;height:42px;min-height:42px}
+.inbox td:last-child>svg{display:none}
+.inbox td:has(.pill){grid-column:2;grid-row:2;text-align:right}
+.inbox td[title]{grid-column:2;grid-row:3;text-align:right}
+  .inbox td.noteCell{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:10px;width:100%;min-width:0;border-top:1px solid var(--line);padding-top:9px}
+  .noteCell:before{content:"Notes";color:#657088;font-weight:500}
+  .noteCell button{min-height:36px}
+  .noteCell button:has(span){flex:1;min-width:0;max-width:none}
+}
+@media(max-width:390px){.answers dl{grid-template-columns:1fr}}
 
 </style>
 
@@ -705,6 +735,7 @@ async function api(action,b={}){
   if(action==='logout'){closeWorkspace();return loginService.signOut()}
   check(profile,'Sign in again.')
   if(action==='lead')return records.get(String(b.id)).history
+  if(action==='notes')return saveEmployeeNotes(b)
   if(action==='update')return edit(b)
   check(profile.admin,'Administrator required.')
   if(action==='employee')return addEmployee(b)
@@ -745,7 +776,7 @@ function insert(store,items,actor){
     check(!meta||/^\d{1,40}$/.test(meta),'Use the original numeric Meta lead ID.')
     if(meta&&known.has(meta))continue
     if(meta)known.add(meta)
-    const lead={id:store.leads.length+1,name,phone,meta,destination:item.destination.trim()||'Unspecified',source:item.source||'Manual',created:item.created||Date.now(),owner:null,status:'New',notes:'',history:[],times:{New:Date.now()},delivered:[]}
+    const lead={id:store.leads.length+1,name,phone,meta,destination:item.destination.trim()||'Unspecified',source:item.source||'Manual',created:item.created||Date.now(),owner:null,status:'New',notes:item.notes||'',formAnswers:item.formAnswers||[],history:[],times:{New:Date.now()},delivered:[]}
     record(lead,actor,'Lead added')
     store.leads.push(lead)
     enqueue(store,lead)
@@ -785,10 +816,14 @@ function parseCsv(raw){
   check(!quoted&&rows.length>1,'Choose a CSV with a header and at least one lead.')
   const headers=rows.shift().map(h=>h.toLowerCase().replace(/\s+/g,'_'))
   check(headers.some(h=>['name','full_name','first_name'].includes(h)),'Include a full_name column.')
+  const standard=new Set(['name','full_name','first_name','last_name','phone','phone_number','mobile','whatsapp_number','whats_app_number','destination','travel_destination','lead_id','leadgen_id','id','platform','source','created_time','notes','employee_notes','ad_id','adset_id','form_id','campaign_id','ad_name','adset_name','form_name','campaign_name','is_organic','lead_status'])
   return rows.map(values=>{
     const f=Object.fromEntries(headers.map((h,i)=>[h,values[i]||'']))
     const meta=(f.lead_id||f.leadgen_id||f.id||'').replace(/^l:/,'')
-    return {name:f.full_name||f.name||[f.first_name,f.last_name].filter(Boolean).join(' '),phone:(f.phone_number||f.phone||f.whatsapp_number||f.whats_app_number||f.mobile||'').replace(/^p:/,''),destination:f.destination||f.travel_destination||'',meta,source:f.platform||f.source||(meta?'Meta':'CSV'),created:Date.parse(f.created_time)||Date.now()}
+    const formAnswers=headers.flatMap((h,i)=>h&&!standard.has(h)&&values[i]?[{question:h.replaceAll('_',' '),value:values[i]}]:[])
+    const notes=f.employee_notes||f.notes||''
+    check(formAnswers.length<=100&&notes.length<=3000,'Each lead supports up to 100 answers and 3,000 characters of notes.')
+    return {formAnswers,notes,name:f.full_name||f.name||[f.first_name,f.last_name].filter(Boolean).join(' '),phone:(f.phone_number||f.phone||f.whatsapp_number||f.whats_app_number||f.mobile||'').replace(/^p:/,''),destination:f.destination||f.travel_destination||'',meta,source:f.platform||f.source||(meta?'Meta':'CSV'),created:Date.parse(f.created_time)||Date.now()}
   })
 }
 
@@ -1000,7 +1035,7 @@ function inbox(){
   periodBar()+'<div class="metrics">'+metrics.map(([label,n,k,color])=>`<button data-stage="${label==='Total leads'?'':label==='New leads'?'New':label}"><i class="${color}">${icon(k)}</i><span>${label}<strong>${n}</strong></span></button>`).join('')+
   `<div class="contactCard"><i class="contactMetric">${icon('call')}</i><span>Call clicks<strong data-channel="call">—</strong></span></div>
   <div class="contactCard"><i class="contactMetric waMetric">${icon('whatsapp')}</i><span>WhatsApp clicks<strong data-channel="whatsapp">—</strong></span></div></div>
-  <p role="status" id="contactNotice"></p><section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search lead no., name, phone, destination…" value="${esc(search)}"></div>
+  <p role="status" id="contactNotice"></p><section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search leads, answers or notes…" value="${esc(search)}"></div>
   ${choose('stage','All statuses',data.stages.map(s=>[s,s]),stage)}
   ${data.user.admin?choose('agent','All employees',[['none','Unassigned'],...data.team.map(u=>[u.id,u.name])],agent):''}
   ${choose('source','All sources',[...new Set(data.leads.map(l=>l.source))].map(s=>[s,s]),source)}
@@ -1173,15 +1208,16 @@ function renderLeadRows(){
 }
 function rows(){
   closeLeadMenu()
-  const list=receivedLeads().filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&[l.leadNo,l.name,l.phone,l.destination,l.meta].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
+  const list=receivedLeads().filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&[l.leadNo,l.name,l.phone,l.destination,l.meta,l.notes,...(l.formAnswers||[]).map(a=>a?.value)].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
   const pages=Math.max(1,Math.ceil(list.length/10))
   page=Math.min(page,pages-1)
   const start=page*10
-  $('#results').innerHTML=`<table><thead><tr><th>Lead</th><th>Destination</th>${data.user.admin?'<th>Assigned to</th>':''}<th>Status</th><th>Received</th><th>Actions</th></tr></thead><tbody>${list.slice(start,start+10).map(l=>`<tr data-id="${l.id}">
+  $('#results').innerHTML=`<table><thead><tr><th>Lead</th><th>Destination</th>${data.user.admin?'<th>Assigned to</th>':''}<th>Status</th><th>Notes</th><th>Received</th><th>Actions</th></tr></thead><tbody>${list.slice(start,start+10).map(l=>`<tr data-id="${l.id}">
     <td><button class="person">${avatar(l.name,l.id-1)}<span>${esc(l.name)}${l.leadNo?'<span class="leadNo">'+esc(l.leadNo)+'</span>':''}<small>${esc(dialNumber(l.phone)?l.phone:'Phone needed')}</small></span></button></td>
     <td>${icon('pin')}${esc(l.destination)}</td>
     ${data.user.admin?'<td>'+esc(l.agent||'Unassigned')+'</td>':''}
     <td>${statusPicker(l)}</td>
+    ${noteCell(l)}
     <td title="${new Date(l.created).toLocaleString()}">${timestamp(l.created)}</td>
     <td><button type="button" class="actionToggle" data-action="leadMenu" aria-haspopup="menu" aria-controls="leadMenu" aria-expanded="false" aria-label="Actions for ${esc(l.name)}">Actions${icon('down')}</button>${leadActivity(l.id)}</td></tr>`).join('')}</tbody></table>
     ${list.length?'':'<div class="empty">'+(data.leads.length?'No leads match these filters. <button data-action="clear">Clear filters</button>':'Your inbox is empty. New leads will appear here.')+'</div>'}
@@ -1404,13 +1440,89 @@ function modal(name,body,submit,fn){
   }
   dialog.showModal()
 }
+function questionLabel(question){
+  const text=String(question).replaceAll('_',' ').replace(/\s+/g,' ').trim()
+  const labels={
+    'how many person are traveling':'Travellers',
+    'how many people are travelling including you':'Travellers (including you)',
+    'how many travellers are planning to join':'Travellers',
+    'how many travellers are planning to join you':'Travellers',
+    'when are you planning to travel':'Travel dates',
+    'when would you like to visit vietnam':'Vietnam travel dates',
+    'how would you like us to contact':'Preferred contact method',
+    'how should we contact you about your quote':'Preferred contact method',
+    'what is the best time to contact you':'Best time to contact',
+    'when do you plan to book':'Booking timeframe',
+    'email':'Email',
+    'how would you like us to contact you':'Preferred contact method',
+    'how would you like us to contact you about your enquiry':'Preferred contact method',
+    'city':'City'
+  }
+  const key=text.toLowerCase().replace(/\?$/,'')
+  if(Object.hasOwn(labels,key))return labels[key]
+  const label=text.charAt(0).toUpperCase()+text.slice(1)
+  return label+(/^(can |would |how |what |when |which |do |where |are |is )/i.test(text)&&!text.endsWith('?')?'?':'')
+}
+function displayResponse(raw){
+  return String(raw).split(', ').map(part=>{
+    const value=part.trim()
+    if(/^\S+@\S+\.\S+$/.test(value)||/^https?:\/\//i.test(value))return value
+    if(!value.includes('_')&&!/^(whatsapp|yes|no|email|phone|call)$/i.test(value))return value
+    const words=value.replace(/_+/g,' ').replace(/\s+/g,' ').trim()
+      .replace(/\b(\d{1,2}(?::\d\d)?)\s*(am|pm)\b/gi,(_,hour,suffix)=>hour+' '+suffix.toUpperCase())
+      .replace(/\bwhats\s?app\b/gi,'WhatsApp')
+    return words.charAt(0).toUpperCase()+words.slice(1)
+  }).join(', ')
+}
+function leadAnswers(lead){
+  const answers=Array.isArray(lead.formAnswers)?lead.formAnswers:[]
+  const fields=answers.filter(a=>typeof a?.question==='string'&&typeof a.value==='string'&&a.value.trim())
+  if(!fields.length)return ''
+  return `<section class="answers"><h3>Lead information</h3><dl>${fields.map(a=>{
+    const label=questionLabel(a.question)
+    return '<div><dt'+(label.length>30?' class="longLabel"':'')+'>'+esc(label)+'</dt><dd>'+esc(displayResponse(a.value))+'</dd></div>'
+  }).join('')}</dl></section>`
+}
+function noteField(l){
+  return `<label class="staffNotes">Employee notes<textarea name="notes" placeholder="Add a follow-up, request or reminder…" maxlength="3000" rows="4">${esc(l.notes)}</textarea></label>`
+}
+function noteCell(l){
+  const note=(l.notes||'').trim()
+  const edit=note&&l.history?.find(h=>String(h.detail).includes('Updated notes'))
+  const by=note&&edit?'<small>'+esc(edit.actor)+' · '+esc(timestamp(edit.time))+'</small>':''
+  return `<td class="noteCell"><button type="button" data-note="${l.id}" aria-label="${note?'Edit':'Add'} notes for ${esc(l.name)}">${note?'<span>'+esc(note.slice(0,160))+(note.length>160?'…':'')+'</span>'+by:icon('plus')+'Add note'}</button></td>`
+}
+function noteDialog(id){
+  const lead=data.leads.find(l=>l.id===id)
+  check(lead,'Refresh and reopen the lead.')
+  modal(lead.notes.trim()?'Edit note':'Add note',`<div class="noteIdentity"><b>${esc(lead.name)}</b>${lead.leadNo?'<span class="leadNo">'+esc(lead.leadNo)+'</span>':''}</div>
+    ${noteField(lead)}`,'Save notes',b=>save('notes',{id,notes:b.notes,oldNotes:lead.notes,oldOwner:lead.owner},'Notes saved'))
+  const input=dialog.querySelector('[name="notes"]')
+  input.focus()
+  input.setSelectionRange(input.value.length,input.value.length)
+}
+async function saveEmployeeNotes(b){
+  const ref=inboxRef.doc(String(b.id))
+  check(typeof b.notes==='string'&&b.notes.length<=3000,'Keep notes within 3,000 characters.')
+  await db.runTransaction(async tx=>{
+    const l=(await tx.get(ref)).data()
+    check(l&&l.owner===b.oldOwner&&l.notes===b.oldNotes,'Notes or assignment changed. Refresh and reopen this lead.')
+    check(profile.admin||l.owner===profile.id,'This lead is no longer assigned to you.')
+    if(l.notes===b.notes)return
+    l.notes=b.notes
+    record(l,profile.name,'Updated notes')
+    tx.set(ref,l)
+  })
+}
+
 async function details(id,focusPhone=false){
   const l=data.leads.find(l=>l.id===id)
   const history=await api('lead',{id})
   modal(l.name,`${l.leadNo?'<div class="leadReference"><span class="leadNo">'+esc(l.leadNo)+'</span><button type="button" data-action="copyNumber" data-number="'+esc(l.leadNo)+'">Copy lead no.</button></div>':''}${leadContact(l)}<p>${esc(l.destination)} · ${esc(l.source)}<br>${new Date(l.created).toLocaleString()}</p>
+    ${leadAnswers(l)}
     <label>Status<select name="status">${options(data.stages.map(s=>[s,s]),l.status)}</select></label>
     ${data.user.admin?'<label>Assigned to<select name="owner">'+options([...(reps().some(([id])=>id===l.owner)?[]:[[l.owner||'',l.agent||'Unassigned']]),...reps()],l.owner||'')+'</select></label>':''}
-    <label>Notes<textarea name="notes" maxlength="3000" rows="4">${esc(l.notes)}</textarea></label>
+    ${noteField(l)}
     <details><summary>Activity history</summary>${history.map(h=>'<p>'+esc(h.detail)+'<small>'+esc(h.actor)+' · '+new Date(h.time).toLocaleString()+'</small></p>').join('')}</details>`,
     'Save changes',b=>save('update',{...b,id,oldPhone:l.phone,previous:l.status,oldNotes:l.notes,oldOwner:l.owner,owner:Number(b.owner)||l.owner},'Lead updated'))
   const input=dialog.querySelector('input[name="phone"]')
@@ -1470,6 +1582,7 @@ document.addEventListener('click',async e=>{
   try{
     if(d.tab){if(view==='Meta'&&d.tab!=='Meta')stopFormWatch();view=d.tab;await refresh();return}
     if(d.stage!==undefined){const person=agent;clearFilters();agent=person;stage=d.stage;inbox();return}
+    if(d.note)return noteDialog(Number(d.note))
     if(d.away)return availabilityDialog(Number(d.away))
     if(d.reset)return resetLink(data.team.find(u=>u.id===Number(d.reset)).email)
     if(el.closest('tr[data-id]'))return await details(Number(el.closest('tr').dataset.id))
