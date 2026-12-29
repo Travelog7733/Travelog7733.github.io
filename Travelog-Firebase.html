@@ -232,6 +232,8 @@ dialog{max-height:90vh}
 .formItem input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--accent)}
 .formItem[hidden]{display:none}
 #applyForms{justify-self:start}
+.login .rememberDevice{display:flex;gap:10px;min-height:28px;align-items:center;cursor:pointer;font-size:14px;font-weight:500;line-height:1.4;margin:-3px 0}
+.login .rememberDevice input{width:17px;height:17px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
 </style>
 
 </head>
@@ -334,11 +336,40 @@ const access=uid=>db.doc('travelogAccess/'+uid)
 const inboxRef=db.collection('travelogInbox')
 let session=null,connection=null,profile=null,rosterData=null,stopLeads,stopTeam,loaded=false
 let records=new Map()
-const ready=loginService.setPersistence(firebase.auth.Auth.Persistence.SESSION)
+// Keep the original Firebase sign-in time across reloads and ID token refreshes.
+const loginModes=firebase.auth.Auth.Persistence
+const dayMs=24*60*60*1000
+let expiresAt=0,expiryTimer
+const ready=new Promise((resolve,reject)=>{
+  loginService.onAuthStateChanged(account=>{
+    if(session&&(!account||account.uid!==session.uid)){
+      closeWorkspace()
+      auth()
+    }
+    resolve()
+  },reject)
+})
+function checkLoginDeadline(){
+  clearTimeout(expiryTimer)
+  if(!session)return
+  const left=expiresAt-Date.now()
+  if(left<=0){
+    failClosed(Error('Your 24-hour sign-in has expired. Sign in again.'))
+    return
+  }
+  expiryTimer=setTimeout(checkLoginDeadline,Math.min(dayMs,left))
+}
+window.addEventListener('pageshow',checkLoginDeadline)
+window.addEventListener('focus',checkLoginDeadline)
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)checkLoginDeadline()
+})
 function check(ok,message='Invalid data'){
   if(!ok)throw Error(message)
 }
 function closeWorkspace(){
+  clearTimeout(expiryTimer)
+  expiresAt=0
   closeLeadMenu()
   stopFormWatch()
   stopTeam?.()
@@ -381,10 +412,17 @@ function renderChange(){
 }
 async function startWorkspace(account){
   closeWorkspace()
+  const {claims}=await account.getIdTokenResult()
+  const deadline=Number(claims.auth_time)*1000+dayMs
+  check(Number.isFinite(deadline)&&deadline>Date.now(),'Your 24-hour sign-in has expired. Sign in again.')
+  check(loginService.currentUser?.uid===account.uid,'Sign in again.')
   session=account
+  expiresAt=deadline
+  checkLoginDeadline()
   const admin=account.email===ownerEmail && account.emailVerified
   const ref=admin?roster:access(account.uid)
   const info=await ref.get({source:'server'})
+  check(session===account&&Date.now()<expiresAt,'Sign in again.')
   if(admin){
     rosterData=info.data()||{team:[],next:1,revision:0}
     profile={admin:true,name:account.displayName||'Admin',id:1}
@@ -416,6 +454,7 @@ async function startWorkspace(account){
   })
 }
 async function login(b){
+  await loginService.setPersistence(b.remember==='on'?loginModes.LOCAL:loginModes.SESSION)
   const email=b.email.toLowerCase().trim()
   const {user}=await loginService.signInWithEmailAndPassword(email,b.password)
   if(email===ownerEmail&&!user.emailVerified){
@@ -426,6 +465,7 @@ async function login(b){
   catch(e){closeWorkspace();await loginService.signOut();throw e}
 }
 async function registerAdmin(b){
+  await loginService.setPersistence(loginModes.SESSION)
   const {user}=await loginService.createUserWithEmailAndPassword(ownerEmail,b.password)
   try{
     await user.updateProfile({displayName:b.name.trim()})
@@ -578,6 +618,7 @@ async function edit(b){
 }
 async function api(action,b={}){
   await ready
+  if(session&&Date.now()>=expiresAt)checkLoginDeadline()
   if(action==='state')return state()
   if(action==='login')return login(b)
   if(action==='logout'){closeWorkspace();return loginService.signOut()}
@@ -684,7 +725,7 @@ const credentials=(register)=> (register?field('Full name','name'):'')+field('Em
 function auth(){
   app.innerHTML=`<main class="login"><section>${brand}<h1>Sign in</h1>
   <p class="localhint">TG Travel CRM · Shared lead inbox</p>
-  <form id="auth">${field('Email address','email','email')}${field('Password','password','password','','required minlength="12" autocomplete="current-password"')}<button class="primary">Sign in</button></form>
+  <form id="auth">${field('Email address','email','email')}${field('Password','password','password','','required minlength="12" autocomplete="current-password"')}<label class="rememberDevice"><input type="checkbox" id="rememberDevice" name="remember"><span>Remember this device for 1 day</span></label><button class="primary">Sign in</button></form>
   <div class="authlinks"><button data-action="recover">Forgot password?</button><button data-action="admin">Admin setup</button></div></section></main>`
   $('#auth').onsubmit=e=>{
     e.preventDefault()
@@ -710,6 +751,7 @@ function adminSetup(){
 async function verifyAgain(){
   const password=dialog.querySelector('[name=password]').value
   check(password,'Enter your existing admin password above.')
+  await loginService.setPersistence(loginModes.SESSION)
   const {user}=await loginService.signInWithEmailAndPassword(ownerEmail,password)
   try{
     if(!user.emailVerified)await user.sendEmailVerification()
@@ -1127,7 +1169,7 @@ window.addEventListener('offline',()=>notify('Connection lost. Changes may be de
 dialog.addEventListener('close',()=>{if(!dialog.open)dialog.innerHTML=''})
 window.addEventListener('pagehide',()=>{connection=null})
 
-ready.then(async()=>{await new Promise((resolve,reject)=>{const off=loginService.onAuthStateChanged(()=>{off();resolve()},reject)});if(loginService.currentUser)await startWorkspace(loginService.currentUser);await refresh()}).catch(e=>{closeWorkspace();loginService.signOut().catch(()=>{});auth();notify(e.message)})
+ready.then(async()=>{if(loginService.currentUser)await startWorkspace(loginService.currentUser);await refresh()}).catch(e=>{closeWorkspace();loginService.signOut().catch(()=>{});auth();notify(e.message)})
 
 
 
