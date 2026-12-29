@@ -78,9 +78,15 @@ tr[data-id]:hover{background:#fcfcfe}
 .person small{font-variant-numeric:tabular-nums;font-size:12.5px}
 td>svg{height:16px;width:16px;color:#929baa;margin-right:6px}
 td:last-child>svg:last-child{margin:0 0 0 22px}
-.pill{font-size:12px;border:0;min-height:27px;border-radius:20px;padding:0 10px;font-weight:600;gap:6px}
+.pill{position:relative;display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;font-size:12px;border:0;min-height:27px;border-radius:20px;padding:0 10px;font-weight:600;gap:6px}
 .pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pill svg{width:12px;height:12px}
+.pill .leadStatus{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;padding:0;border:0;font-size:14px}
+.pill:has(.leadStatus:focus-visible){outline:2px solid currentColor;outline-offset:3px}
+.pill:hover{box-shadow:inset 0 0 0 1px currentColor}
+.pill:has(:disabled){opacity:.6}
+.pill .leadStatus:disabled{cursor:progress}
+@media(pointer:coarse){.pill{min-height:36px}}
 .s0{background:#eaf2ff;color:#2663cd}
 .s1{background:#f0ebff;color:#774ac4}
 .s2{background:#fff3d9;color:#9b6300}
@@ -424,9 +430,7 @@ function renderChange(){
     $('#rules').oninput()
   }
   if(view==='Leads'&&$('#results')){
-    rows()
-    const values=[data.leads.length,count('New'),count('Qualified'),count('Booked')]
-    document.querySelectorAll('.metrics strong').forEach((el,i)=>el.textContent=values[i])
+    renderLeadRows()
   }else if(view==='Team')team()
   else if(view==='Meta'&&!metaState?.dirty)integration()
 }
@@ -945,6 +949,46 @@ window.addEventListener('scroll',()=>{
   if(box.top!==menuAnchor.top||box.left!==menuAnchor.left)closeLeadMenu()
 },{capture:true,passive:true})
 
+const savingStatus=new Set()
+function statusPicker(lead){
+  const status=lead.status
+  const choices=data.stages.map(s=>[s,s])
+  return `<span class="pill s${data.stages.indexOf(status)}">
+    <span aria-hidden="true">${esc(status)}</span>${icon('down')}
+    <select class="leadStatus" aria-label="Status for ${esc(lead.name)}" ${savingStatus.has(lead.id)?'disabled':''}>${options(choices,status)}</select>
+  </span>`
+}
+document.addEventListener('change',async e=>{
+  const select=e.target
+  if(!select.matches('.leadStatus'))return
+  const id=Number(select.closest('tr').dataset.id)
+  const lead=data.leads.find(l=>l.id===id)
+  const status=select.value
+  if(!lead||status===lead.status||savingStatus.has(id))return
+  const user=profile
+  savingStatus.add(id)
+  select.disabled=true
+  try{
+    await api('update',{id,status,previous:lead.status,owner:lead.owner,oldOwner:lead.owner,notes:lead.notes,oldNotes:lead.notes})
+    if(profile===user&&!dialog.open)notify('Status saved · '+status)
+  }catch(error){
+    if(profile===user&&!dialog.open)notify(error.message)
+  }finally{
+    savingStatus.delete(id)
+    if(profile===user&&view==='Leads'&&$('#results')&&!dialog.open){
+      const restoreFocus=document.activeElement===document.body
+      data=state()
+      renderLeadRows()
+      if(restoreFocus)$('#results tr[data-id="'+id+'"] .leadStatus')?.focus({preventScroll:true})
+    }
+  }
+})
+
+function renderLeadRows(){
+  rows()
+  const values=[data.leads.length,count('New'),count('Qualified'),count('Booked')]
+  document.querySelectorAll('.metrics strong').forEach((el,i)=>el.textContent=values[i])
+}
 function rows(){
   closeLeadMenu()
   const list=data.leads.filter(l=>(!stage||stage===l.status)&&(!source||source===l.source)&&(!agent||agent===String(l.owner||'none'))&&[l.leadNo,l.name,l.phone,l.destination,l.meta].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
@@ -955,7 +999,7 @@ function rows(){
     <td><button class="person">${avatar(l.name,l.id-1)}<span>${esc(l.name)}${l.leadNo?'<span class="leadNo">'+esc(l.leadNo)+'</span>':''}<small>${esc(dialNumber(l.phone)?l.phone:'Phone needed')}</small></span></button></td>
     <td>${icon('pin')}${esc(l.destination)}</td>
     ${data.user.admin?'<td>'+esc(l.agent||'Unassigned')+'</td>':''}
-    <td><button class="pill s${data.stages.indexOf(l.status)}">${l.status}${icon('down')}</button></td>
+    <td>${statusPicker(l)}</td>
     <td title="${new Date(l.created).toLocaleString()}">${timestamp(l.created)}</td>
     <td><button type="button" class="actionToggle" data-action="leadMenu" aria-haspopup="menu" aria-controls="leadMenu" aria-expanded="false" aria-label="Actions for ${esc(l.name)}">Actions${icon('down')}</button></td></tr>`).join('')}</tbody></table>
     ${list.length?'':'<div class="empty">'+(data.leads.length?'No leads match these filters. <button data-action="clear">Clear filters</button>':'Your inbox is empty. New leads will appear here.')+'</div>'}
@@ -1222,7 +1266,7 @@ document.addEventListener('click',async e=>{
   const toggle=e.target.closest('[data-action="leadMenu"]')
   if(toggle){toggleLeadMenu(toggle);return}
   if(menuButton)closeLeadMenu(leadMenu.contains(e.target))
-  if(e.target.closest('a'))return
+  if(e.target.closest('a,.pill'))return
   const contact=e.target.closest('[data-action="contactNumber"]')
   if(contact){
     if(dialog.open)return dialog.querySelector('[name=phone]')?.focus()
