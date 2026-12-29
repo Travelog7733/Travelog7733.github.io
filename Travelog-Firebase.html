@@ -181,7 +181,6 @@ nav{order:3;width:100%;height:48px;justify-content:space-between;margin-top:10px
 nav button{font-size:12px;padding:0 3px;gap:4px}
 nav svg{width:15px}
 .metrics,.grid{grid-template-columns:1fr 1fr}
-.metrics button{font-size:12px;padding:13px 9px}
 strong{font-size:23px}
 i{width:36px;height:36px}
 i svg{width:19px}
@@ -271,7 +270,14 @@ dialog input[type=datetime-local]{min-width:0;box-sizing:border-box}
 }
 @media(min-width:761px) and (max-width:1160px){.metrics{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){
-  .metrics .contactCard{font-size:12px;padding:13px 9px;gap:10px}
+  .metrics{gap:8px;margin-bottom:16px}
+  .metrics button,.metrics .contactCard{font-size:12px;padding:8px 9px;gap:8px;border-radius:12px;min-width:0}
+  .metrics i{width:30px;height:30px;border-radius:10px;flex:none}
+  .metrics i svg,.metrics i.contactMetric svg{width:17px;height:17px}
+  .metrics strong{font-size:20px;margin-top:2px}
+  .inbox table tbody tr[data-id]{padding:10px 12px;gap:6px 8px}
+  .inbox table td.noteCell{padding-top:6px}
+  .inbox .leadActivity{margin-top:3px}
   .staffTable tr{grid-template-columns:repeat(4,1fr)}
   .staffTable td:nth-child(2){grid-column:1/-1}
   .staffTable td[data-label]{font-size:13px}
@@ -328,6 +334,64 @@ dialog input[type=datetime-local]{min-width:0;box-sizing:border-box}
 }
 @media(max-width:390px){.answers dl{grid-template-columns:1fr}}
 
+.tools .iconFilter{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #dfe2e9;border-radius:9px;background:white;color:#637089}
+.tools .iconFilter>svg{width:19px;height:19px;pointer-events:none}
+.tools .iconFilter select{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:none;opacity:0;padding:0;cursor:pointer;font-size:14px}
+.tools .iconFilter:hover{background:#f5f8fc;border-color:#adbed8}
+.tools .iconFilter:focus-within{outline:2px solid #ff9469;outline-offset:2px}
+.tools .iconFilter.isFiltered{color:#245ec4;background:#edf4ff;border-color:#abc7f3}
+.tools .iconFilter.isFiltered:after{content:"";position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:50%;background:currentColor;pointer-events:none}
+@media(max-width:760px){
+ .teamSection{background:transparent;border:0;box-shadow:none;overflow:visible}
+ .staffTable tbody{display:grid;gap:12px}
+ .staffTable tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 2px 4px #1d264005;overflow:hidden}
+ .staffTable td:first-child{grid-column:1/-1;padding-bottom:3px}
+ .staffTable .person{gap:11px;max-width:none;align-items:flex-start;font-size:15px;font-weight:600}
+ .staffTable .person>span:last-child{min-width:0;flex:1}
+ .staffTable .avatar{width:40px;height:40px;font-size:13px}
+ .staffTable .person small{font-size:12px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+ .staffTable td.employeeAccess{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 0 7px;font-size:12px;font-weight:600}
+ .staffTable td.employeeAccess:before{content:"";display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0}
+ .staffTable td.employeeAccess.enabled{color:#07875b}
+ .staffTable td.employeeAccess.disabled{color:#b43649}
+ .staffTable td[data-label]:not(.employeeAccess){background:#f6f8fc;border:1px solid #edf0f6;border-radius:9px;padding:10px 12px;font-size:19px;line-height:1.2;font-weight:650;min-width:0;min-height:63px}
+ .staffTable td[data-label]:not(.employeeAccess):before{font-size:11px;font-weight:500;line-height:1.3;margin-bottom:5px;white-space:nowrap;letter-spacing:0}
+ .staffTable td[data-label="Assigned leads"]{grid-column:1;grid-row:3}
+ .staffTable td[data-label="Bookings"]{grid-column:2;grid-row:3}
+ .staffTable td[data-label="Calls"]{grid-column:1;grid-row:4;background:#f0f5ff;border-color:#e5edfd}
+ .staffTable td[data-label="WhatsApp"]{grid-column:2;grid-row:4;background:#effaf5;border-color:#e1f2e9}
+ .staffTable td:last-child{grid-column:1/-1;padding-top:5px}
+ .staffTable .teamActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .staffTable .teamActions button{width:100%;min-width:0;min-height:42px;padding:8px 5px;font-size:12px;line-height:1.3;justify-content:center}
+ .staffTable .awayStatus{font-size:11px;line-height:1.4;margin-top:5px}
+}
+@media(max-width:960px){
+ .inbox table td:has(.pill){grid-column:2;grid-row:4;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px}
+ .inbox table td.noteCell{grid-column:1;grid-row:4;padding-top:8px;align-self:stretch}
+ .inbox tbody td:nth-child(3):not(:has(.pill)){grid-column:1;grid-row:3}
+ .inbox .noteCell{gap:8px}
+ .inbox .noteCell button{min-width:0}
+}
+@media(max-width:960px){.inbox td.leadDestination{display:none}}
+.noteCell .reminderButton{display:inline-flex;flex:none;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;align-items:center;justify-content:center;border:1px solid #dce6f7;color:#637089;background:#f6f9fe;vertical-align:middle;margin-left:5px}
+.noteCell .reminderButton svg{width:17px;height:17px}
+.noteCell .reminderButton.scheduled{color:#245ec4;background:#edf4ff;border-color:#b9d0f6}
+.noteCell .reminderButton.due{color:#a25a06;background:#fff4dc;border-color:#efd08c}
+.noteCell .callTime{font-size:10.5px;line-height:1.4;color:#8b651e;white-space:normal;margin:4px 0 0}
+.noteCell>button[data-note]{display:inline-flex;vertical-align:middle}
+.noteCell>button[data-note]:has(span){display:inline-block}
+.callReminders{padding:13px 16px;margin:14px 0;border:1px solid #ead39c;background:#fff9eb;box-shadow:none}
+.callReminders[hidden]{display:none}
+.callReminders>b{font-size:13px;display:flex;align-items:center;gap:7px;color:#8e5a0e}
+.callReminders>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.callReminders button{display:block;text-align:left;min-height:44px;padding:8px 11px;background:#fff;font-size:13px}
+.callReminders small{font-size:11px;margin-top:3px}
+@media(max-width:960px){
+ .inbox table td.noteCell{flex-wrap:wrap;gap:6px}
+ .inbox .noteCell .reminderButton{margin-left:0;min-height:36px;height:36px;width:32px;min-width:32px}
+ .inbox .noteCell>button[data-note]{max-width:calc(100% - 78px)}
+ .inbox .noteCell .callTime{flex-basis:100%;margin-top:0}
+}
 </style>
 
 </head>
@@ -393,6 +457,7 @@ This typically indicates that your device does not have a healthy Internet conne
 const app=document.querySelector('#app')
 const dialog=document.querySelector('dialog')
 const paths={
+  clock:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18 M12 7v5l3 2',
   inbox:'M3 13l3-9h12l3 9v7H3z M3 13h5l2 3h4l2-3h5',
   users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4a3.5 3.5 0 0 1 0 7 M17 14q5 1 5 7',
   route:'M12 7v5M5 16v-4h14v4 M9 2h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z',
@@ -462,6 +527,7 @@ function check(ok,message='Invalid data'){
   if(!ok)throw Error(message)
 }
 function closeWorkspace(){
+  clearTimeout(reminderTimer)
   stopContacts?.()
   stopContacts=null
   activityReady=false
@@ -506,6 +572,7 @@ function state(){
 function renderChange(){
   if(!loaded||!session||dialog.open)return
   data=state()
+  paintReminders()
   if(profile.admin&&view==='Distribution'&&$('#rules')){
     watchAvailability()
     $('#rules').oninput()
@@ -735,6 +802,7 @@ async function api(action,b={}){
   if(action==='logout'){closeWorkspace();return loginService.signOut()}
   check(profile,'Sign in again.')
   if(action==='lead')return records.get(String(b.id)).history
+  if(action==='reminder')return saveReminder(b)
   if(action==='notes')return saveEmployeeNotes(b)
   if(action==='update')return edit(b)
   check(profile.admin,'Administrator required.')
@@ -892,14 +960,18 @@ function header(){
   const tabs=user.admin?{Leads:icon('inbox'),Team:icon('users'),Distribution:icon('route'),Meta:meta}:{Leads:icon('inbox')}
   app.innerHTML=`<header><div class="wrap bar">${brand}<nav>${Object.entries(tabs).map(([name,symbol])=>`<button data-tab="${name}" class="${view===name?'active':''}">${symbol}${name}</button>`).join('')}</nav>
   <button class="account" data-action="account">${avatar(user.name,3)}<span>${esc(user.name)}<small>${user.admin?'Admin':'Employee'}</small></span>${icon('down')}</button></div></header>
-  <main class="wrap"><aside><span>TG Travel CRM · Shared inbox</span>${user.admin?'<button data-action="backup">Back up data</button>':''}</aside>
-<div id="content"></div></main>`
+  <main class="wrap"><aside>${user.admin?'<button data-action="backup">Back up data</button>':''}</aside>
+<section id="callReminders" class="callReminders" role="status" hidden></section><div id="content"></div></main>`
 }
 function title(name,subtitle,button=''){
-  return `<div class="heading"><div><h1>${name}</h1><p>${subtitle}</p></div>${button}</div>`
+  return `<div class="heading"><div><h1>${name}</h1>${subtitle?'<p>'+subtitle+'</p>':''}</div>${button}</div>`
 }
 const options=(items,selected)=>items.map(([value,label])=>`<option value="${esc(value)}" ${String(selected)===String(value)?'selected':''}>${esc(label)}</option>`).join('')
-const choose=(id,label,items,value)=>`<select aria-label="${label}" id="${id}">${options([['',label],...items],value)}</select>`
+function choose(id,label,items,value){
+  const selected=items.find(([key])=>String(key)===String(value))?.[1]||label
+  const symbol={stage:'check',agent:'users',source:'inbox'}[id]
+  return `<span class="iconFilter ${value?'isFiltered':''}" title="${esc(selected)}">${icon(symbol)}<select aria-label="${label}" id="${id}">${options([['',label],...items],value)}</select></span>`
+}
 const reps=()=>data.team.filter(u=>u.active&&!isAway(u)).map(u=>[u.id,u.name])
 const dayLength=86400000
 const indiaOffset=330*60000
@@ -928,7 +1000,7 @@ function periodBar(){
       <label>From <input required type="date" name="from" value="${dateFrom||reportDay(Date.now())}"></label>
       <label>To <input required type="date" name="to" value="${dateTo||reportDay(Date.now())}"></label>
       <button class="primary">Apply</button>
-    </form></div><small>India time · Leads by date received · Calls and WhatsApp by click date</small></div>`
+    </form></div></div>`
 }
 function bindPeriod(){
   $('#period').onchange=e=>{
@@ -1031,21 +1103,23 @@ function reportTotals(){
 function inbox(){
   const numbers=reportTotals()
   const metrics=[['Total leads',numbers[0],'users',''],['New leads',numbers[1],'spark','blue'],['Qualified',numbers[2],'check','green'],['Booked',numbers[3],'case','violet']]
-  $('#content').innerHTML=title('Lead inbox',data.user.admin?'Manage enquiries and track your team’s progress.':'Manage your assigned enquiries and update their status.',data.user.admin?'<div class="actions"><button data-action="csv">Import CSV</button><button class="primary" data-action="add">'+icon('plus')+'Add lead</button></div>':'')+
+  $('#content').innerHTML=title('Lead inbox',data.user.admin?'':'Manage your assigned enquiries and update their status.',data.user.admin?'<div class="actions"><button data-action="csv">Import CSV</button><button class="primary" data-action="add">'+icon('plus')+'Add lead</button></div>':'')+
   periodBar()+'<div class="metrics">'+metrics.map(([label,n,k,color])=>`<button data-stage="${label==='Total leads'?'':label==='New leads'?'New':label}"><i class="${color}">${icon(k)}</i><span>${label}<strong>${n}</strong></span></button>`).join('')+
   `<div class="contactCard"><i class="contactMetric">${icon('call')}</i><span>Call clicks<strong data-channel="call">—</strong></span></div>
   <div class="contactCard"><i class="contactMetric waMetric">${icon('whatsapp')}</i><span>WhatsApp clicks<strong data-channel="whatsapp">—</strong></span></div></div>
   <p role="status" id="contactNotice"></p><section class="inbox"><div class="tools"><div class="search">${icon('search')}<input type="search" aria-label="Search leads" placeholder="Search leads, answers or notes…" value="${esc(search)}"></div>
   ${choose('stage','All statuses',data.stages.map(s=>[s,s]),stage)}
   ${data.user.admin?choose('agent','All employees',[['none','Unassigned'],...data.team.map(u=>[u.id,u.name])],agent):''}
-  ${choose('source','All sources',[...new Set(data.leads.map(l=>l.source))].map(s=>[s,s]),source)}
+  ${data.user.admin?choose('source','All sources',[...new Set(data.leads.map(l=>l.source))].map(s=>[s,s]),source):''}
   <button title="Refresh leads" aria-label="Refresh leads" data-action="refresh">${icon('refresh')}</button></div><div id="results"></div></section>`
   bindPeriod()
   $('.tools input').oninput=e=>{search=e.target.value;page=0;rows()}
   for(const el of document.querySelectorAll('.tools select')) el.onchange=()=>{
+    el.parentElement.classList.toggle('isFiltered',!!el.value)
+    el.parentElement.title=el.selectedOptions[0].textContent
     stage=$('#stage').value
     agent=$('#agent')?.value||''
-    source=$('#source').value
+    source=$('#source')?.value||''
     page=0
     renderLeadRows()
   }
@@ -1214,7 +1288,7 @@ function rows(){
   const start=page*10
   $('#results').innerHTML=`<table><thead><tr><th>Lead</th><th>Destination</th>${data.user.admin?'<th>Assigned to</th>':''}<th>Status</th><th>Notes</th><th>Received</th><th>Actions</th></tr></thead><tbody>${list.slice(start,start+10).map(l=>`<tr data-id="${l.id}">
     <td><button class="person">${avatar(l.name,l.id-1)}<span>${esc(l.name)}${l.leadNo?'<span class="leadNo">'+esc(l.leadNo)+'</span>':''}<small>${esc(dialNumber(l.phone)?l.phone:'Phone needed')}</small></span></button></td>
-    <td>${icon('pin')}${esc(l.destination)}</td>
+    <td class="leadDestination">${icon('pin')}${esc(l.destination)}</td>
     ${data.user.admin?'<td>'+esc(l.agent||'Unassigned')+'</td>':''}
     <td>${statusPicker(l)}</td>
     ${noteCell(l)}
@@ -1223,6 +1297,7 @@ function rows(){
     ${list.length?'':'<div class="empty">'+(data.leads.length?'No leads match these filters. <button data-action="clear">Clear filters</button>':'Your inbox is empty. New leads will appear here.')+'</div>'}
     <footer>${list.length?start+1:0}–${Math.min(start+10,list.length)} of ${list.length} leads <button data-action="prev" aria-label="Previous page" ${page?'':'disabled'}>${icon('back')}</button> ${page+1} / ${pages} <button data-action="next" aria-label="Next page" ${page+1>=pages?'disabled':''}>${icon('arrow')}</button></footer>`
   paintActivity()
+  paintReminders()
 }
 
 function isAway(u,now=Date.now()){
@@ -1298,9 +1373,9 @@ function team(){
   const range=activityRange()
   watchAvailability()
   $('#content').innerHTML=title('Team','Manage employee access and review workloads.','<button class="primary" data-action="employee">'+icon('plus')+'Add employee</button>')+
-  periodBar()+'<p role="status" id="contactNotice"></p><section><table class="staffTable"><thead><tr><th>Employee</th><th>Access</th><th>Assigned leads</th><th title="Call button clicks">Calls</th><th title="WhatsApp button clicks">WhatsApp</th><th>Bookings</th><th>Actions</th></tr></thead><tbody>'+data.team.map(u=>{
+  periodBar()+'<p role="status" id="contactNotice"></p><section class="teamSection"><table class="staffTable"><thead><tr><th>Employee</th><th>Access</th><th>Assigned leads</th><th title="Call button clicks">Calls</th><th title="WhatsApp button clicks">WhatsApp</th><th>Bookings</th><th>Actions</th></tr></thead><tbody>'+data.team.map(u=>{
     const assigned=data.leads.filter(l=>l.owner===u.id&&inPeriod(l.created,range))
-    return `<tr><td><div class="person">${avatar(u.name,u.id)}<span>${esc(u.name)}<small>${esc(u.email)}</small>${availabilityLabel(u)}</span></div></td><td data-label="Access">${u.active?'Active':'Disabled'}</td><td data-label="Assigned leads">${assigned.length}</td><td data-label="Calls" data-staff="${u.id}" data-channel="call">—</td><td data-label="WhatsApp" data-staff="${u.id}" data-channel="whatsapp">—</td><td data-label="Bookings">${assigned.filter(l=>l.status==='Booked').length}</td><td><div class="teamActions"><button data-away="${u.id}">${u.awayUntil>Date.now()?'Edit period':'Not available'}</button><button data-reset="${u.id}">Reset password</button></div></td></tr>`
+    return `<tr><td><div class="person">${avatar(u.name,u.id)}<span>${esc(u.name)}<small>${esc(u.email)}</small>${availabilityLabel(u)}</span></div></td><td data-label="Access" class="employeeAccess ${u.active?'enabled':'disabled'}">${u.active?'Active':'Disabled'}</td><td data-label="Assigned leads">${assigned.length}</td><td data-label="Calls" data-staff="${u.id}" data-channel="call">—</td><td data-label="WhatsApp" data-staff="${u.id}" data-channel="whatsapp">—</td><td data-label="Bookings">${assigned.filter(l=>l.status==='Booked').length}</td><td><div class="teamActions"><button data-away="${u.id}">${u.awayUntil>Date.now()?'Edit period':'Not available'}</button><button data-reset="${u.id}">Reset password</button></div></td></tr>`
   }).join('')+'</tbody></table>'+(!data.team.length?'<p class="empty">Add an employee to start assigning leads.</p>':'')+'</section>'
   bindPeriod()
   paintActivity()
@@ -1486,11 +1561,78 @@ function leadAnswers(lead){
 function noteField(l){
   return `<label class="staffNotes">Employee notes<textarea name="notes" placeholder="Add a follow-up, request or reminder…" maxlength="3000" rows="4">${esc(l.notes)}</textarea></label>`
 }
+let reminderTimer
+function reminderTime(time){
+  return new Date(time).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST'
+}
+function reminderMinute(time){
+  return new Date(time+indiaOffset).toISOString().slice(0,16)
+}
+function reminderButton(l){
+  const set=!!l.callbackAt
+  const due=set&&l.callbackAt<=Date.now()
+  return `<button type="button" class="reminderButton ${set?'scheduled':''} ${due?'due':''}" data-reminder="${l.id}" aria-label="${set?'Edit':'Set'} next call reminder for ${esc(l.name)}" title="${set?'Next call · '+esc(reminderTime(l.callbackAt)):'Set next call reminder'}">${icon('clock')}</button>`
+}
+function reminderDialog(id){
+  const l=data.leads.find(lead=>lead.id===id)
+  check(l,'Refresh and reopen the lead.')
+  const previous=l.callbackAt||null
+  modal('Next call reminder',`<div class="noteIdentity"><b>${esc(l.name)}</b>${l.leadNo?'<span class="leadNo">'+esc(l.leadNo)+'</span>':''}</div>
+    ${field('Call date and time (IST)','when','datetime-local',reminderMinute(previous||Date.now()+3600000))}
+    <small>Indian Standard Time (IST, UTC+05:30). A reminder appears while the CRM is open.</small>`,'Save reminder',values=>{
+      const when=Date.parse(values.when+'+05:30')
+      if(!Number.isSafeInteger(when)||when<=Date.now())return notify('Choose a call time in the future.')
+      save('reminder',{id,when,previous,oldOwner:l.owner},'Next call reminder saved')
+    })
+  if(previous){
+    dialog.querySelector('form').insertAdjacentHTML('beforeend','<button type="button" id="removeReminder">'+(previous<=Date.now()?'Mark call reminder done':'Remove reminder')+'</button>')
+    $('#removeReminder').onclick=()=>save('reminder',{id,when:null,previous,oldOwner:l.owner},'Call reminder cleared')
+  }
+}
+async function saveReminder(b){
+  check(b.when===null||(Number.isSafeInteger(b.when)&&b.when>Date.now()),'Choose a call time in the future.')
+  const actor=profile
+  await db.runTransaction(async tx=>{
+    const ref=inboxRef.doc(String(b.id))
+    const l=(await tx.get(ref)).data()
+    check(profile===actor&&l&&l.owner===b.oldOwner&&(l.callbackAt||null)===b.previous,'Reminder or assignment changed. Refresh and reopen this lead.')
+    check(actor.admin||l.owner===actor.id,'This lead is no longer assigned to you.')
+    if((l.callbackAt||null)===b.when)return
+    l.callbackAt=b.when
+    record(l,actor.name,b.when?'Next call set for '+reminderTime(b.when):'Cleared next call reminder')
+    tx.set(ref,l)
+  })
+}
+function paintReminders(){
+  clearTimeout(reminderTimer)
+  if(!profile)return
+  const now=Date.now()
+  const leads=[...records.values()].filter(l=>l.callbackAt&&!['Booked','Lost'].includes(l.status)&&(profile.admin||l.owner===profile.id)).sort((a,b)=>a.callbackAt-b.callbackAt)
+  for(const el of document.querySelectorAll('.reminderButton')){
+    const l=records.get(el.dataset.reminder)
+    if(!l)continue
+    el.classList.toggle('scheduled',!!l.callbackAt)
+    el.classList.toggle('due',!!l.callbackAt&&l.callbackAt<=now)
+  }
+  const panel=$('#callReminders')
+  const due=leads.filter(l=>l.callbackAt<=now)
+  if(panel){
+    panel.hidden=!due.length
+    panel.innerHTML=due.length?'<b>'+icon('clock')+' Calls due · '+due.length+'</b><div>'+due.map(l=>'<button type="button" data-reminder="'+l.id+'">'+esc(l.name)+'<small>'+esc(reminderTime(l.callbackAt))+(profile.admin?' · '+esc(data.team.find(u=>u.id===l.owner)?.name||'Unassigned'):'')+'</small></button>').join('')+'</div>':''
+  }
+  if(leads.length){
+    const next=leads.find(l=>l.callbackAt>now)
+    reminderTimer=setTimeout(paintReminders,next?Math.min(60000,Math.max(100,next.callbackAt-now)):60000)
+  }
+}
+window.addEventListener('focus',paintReminders)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintReminders()})
+
 function noteCell(l){
   const note=(l.notes||'').trim()
   const edit=note&&l.history?.find(h=>String(h.detail).includes('Updated notes'))
   const by=note&&edit?'<small>'+esc(edit.actor)+' · '+esc(timestamp(edit.time))+'</small>':''
-  return `<td class="noteCell"><button type="button" data-note="${l.id}" aria-label="${note?'Edit':'Add'} notes for ${esc(l.name)}">${note?'<span>'+esc(note.slice(0,160))+(note.length>160?'…':'')+'</span>'+by:icon('plus')+'Add note'}</button></td>`
+  return `<td class="noteCell"><button type="button" data-note="${l.id}" aria-label="${note?'Edit':'Add'} notes for ${esc(l.name)}">${note?'<span>'+esc(note.slice(0,160))+(note.length>160?'…':'')+'</span>'+by:icon('plus')+'Add note'}</button>${reminderButton(l)}${l.callbackAt?'<small class="callTime">Next call · '+esc(reminderTime(l.callbackAt))+'</small>':''}</td>`
 }
 function noteDialog(id){
   const lead=data.leads.find(l=>l.id===id)
@@ -1582,6 +1724,7 @@ document.addEventListener('click',async e=>{
   try{
     if(d.tab){if(view==='Meta'&&d.tab!=='Meta')stopFormWatch();view=d.tab;await refresh();return}
     if(d.stage!==undefined){const person=agent;clearFilters();agent=person;stage=d.stage;inbox();return}
+    if(d.reminder)return reminderDialog(Number(d.reminder))
     if(d.note)return noteDialog(Number(d.note))
     if(d.away)return availabilityDialog(Number(d.away))
     if(d.reset)return resetLink(data.team.find(u=>u.id===Number(d.reset)).email)
