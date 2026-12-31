@@ -1714,6 +1714,11 @@
       box-shadow: 0 18px 60px rgba(11, 61, 92, 0.16);
     }
 
+    /* Anchor the capture to the same origin in the preview and export viewports. */
+    .html2pdf__container {
+      margin: 0 !important;
+    }
+
     .direct-pdf-export {
       position: fixed;
       top: 0;
@@ -2967,9 +2972,60 @@
       font-weight: 400;
     }
 
-    /* ── Last page lock (Terms, Offices, Footer stay grouped together) ── */
+    /* Keep visa requirements and closing details together on A4. */
     .pdf-last-page-lock {
-      display: block;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .pdf-visa {
+      margin-top: 20px;
+      border: 1px solid #bddfec;
+      border-radius: 12px;
+      background: white;
+      color: #294e63;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    .pdf-visa h3 {
+      margin: 0;
+      padding: 10px 16px;
+      background: var(--brand-dark);
+      color: white;
+      font-size: 16px;
+    }
+
+    .pdf-visa h4 {
+      margin: 0 16px;
+      padding-top: 10px;
+      border-top: 1px solid #dae9ee;
+      color: var(--brand-dark);
+      font-size: 14px;
+    }
+
+    .pdf-visa ol {
+      margin: 10px 16px 13px;
+      padding-left: 19px;
+    }
+
+    .pdf-visa li + li {
+      margin-top: 5px;
+    }
+
+    .b2c-premium .pdf-visa {
+      border-color: var(--b2c-line);
+      color: var(--b2c-ink);
+    }
+
+    .b2c-premium .pdf-visa h3 {
+      background: var(--b2c-dark);
+    }
+
+    .b2c-premium .pdf-visa h4 {
+      border-color: var(--b2c-line);
+      color: var(--b2c-dark);
     }
 
     .pdf-last-page-lock .pdf-footer {
@@ -4103,7 +4159,6 @@
         <p class="pdf-notes" id="pdfImportantNotes"></p>
       </section>
 
-      <div class="pdf-last-page-lock">
       <section class="pdf-section pdf-terms-page">
         <h3>Inclusions & Exclusions</h3>
         <div class="pdf-inc-exc-card">
@@ -4167,36 +4222,54 @@
         </ul>
       </section>
 
-      <section class="pdf-section pdf-locations">
-        <h3>Our Offices</h3>
-        <div class="pdf-locations-grid">
-          <div class="pdf-location-col">
-            <h4><svg class="pdf-location-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>India</h4>
-            <ul>
-              <li>Thrissur, Kerala – 680614</li>
-              <li>MG Road, Kochi, Kerala</li>
-            </ul>
-          </div>
-          <div class="pdf-location-col">
-            <h4><svg class="pdf-location-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>Vietnam</h4>
-            <ul>
-              <li>District 2, Ho Chi Minh City</li>
-              <li>Hoan Kiem, Hanoi</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <div class="pdf-last-page-lock">
+        <section class="pdf-visa" aria-label="Visa Document Requirements">
+          <h3>Visa Document Requirements</h3>
+          <ol>
+            <li>A passport-size photo with a white background. Remove your glasses and keep both ears visible.</li>
+            <li>Clear scans of the front and back pages of your passport.</li>
+            <li>Flight tickets.</li>
+          </ol>
+          <h4>Important Notes</h4>
+          <ol>
+            <li><strong>Passport validity.</strong> You are solely responsible for checking and confirming that your passport is valid for at least six months beyond your final scheduled departure from Vietnam. We are not liable for visa rejection or denied travel due to insufficient passport validity.</li>
+            <li><strong>Visa fees and changes.</strong> Visa payments are non-refundable. Once submitted, applications cannot be amended through us. If you need a change, you must reapply and pay the visa fee again.</li>
+            <li><strong>Corrections.</strong> Review the visa application form as soon as we share it with you. Report any errors that same day, before we submit your visa application. We cannot accept last-minute correction requests.</li>
+            <li><strong>Immigration decisions.</strong> Vietnam’s immigration authorities alone decide whether to approve a visa or accept a correction. Their decision is final, including any refusal to amend an application.</li>
+            <li><strong>Overstays.</strong> You alone are responsible for any overstay and must pay any fines directly to the authorities. We accept no liability for overstays.</li>
+          </ol>
+        </section>
 
-      <footer class="pdf-footer" id="pdfFooterEl">
-        <div class="pdf-footer-contact">
-          <span>sales@travelogdrop.online</span>
-          <span>+91 7994256121</span>
-          <span>+91 9995338422</span>
-          <span>+84 703814809</span>
-          <span>www.travelogdrop.online</span>
-        </div>
-        <span id="pdfPreparedDate">Generated on</span>
-      </footer>
+        <section class="pdf-section pdf-locations">
+          <h3>Our Offices</h3>
+          <div class="pdf-locations-grid">
+            <div class="pdf-location-col">
+              <h4><svg class="pdf-location-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>India</h4>
+              <ul>
+                <li>Thrissur, Kerala – 680614</li>
+                <li>MG Road, Kochi, Kerala</li>
+              </ul>
+            </div>
+            <div class="pdf-location-col">
+              <h4><svg class="pdf-location-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>Vietnam</h4>
+              <ul>
+                <li>District 2, Ho Chi Minh City</li>
+                <li>Hoan Kiem, Hanoi</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+  
+        <footer class="pdf-footer" id="pdfFooterEl">
+          <div class="pdf-footer-contact">
+            <span>sales@travelogdrop.online</span>
+            <span>+91 7994256121</span>
+            <span>+91 9995338422</span>
+            <span>+84 703814809</span>
+            <span>www.travelogdrop.online</span>
+          </div>
+          <span id="pdfPreparedDate">Generated on</span>
+        </footer>
       </div>
     </div>
   </section>
@@ -4890,7 +4963,8 @@
       delete cacheSource.shareInvalidatedAt;
       delete cacheSource.shareSnapshots;
       let hash = 2166136261;
-      const serialized = JSON.stringify(cacheSource);
+      // Refresh cached PDFs when the customer template changes.
+      const serialized = "visa-v1:" + JSON.stringify(cacheSource);
       for (let index = 0; index < serialized.length; index += 1) {
         hash ^= serialized.charCodeAt(index);
         hash = Math.imul(hash, 16777619);
