@@ -141,6 +141,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
 .incentive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px}
 .incentive-fields label{margin:0 0 5px}
 .incentive-fields input{min-height:42px}
+.incentive-fields>div:last-child:nth-child(odd){grid-column:1/-1}
 .incentive-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:19px;flex-wrap:wrap}
 @media(max-width:560px){.incentive-fields{grid-template-columns:1fr}.incentive-dialog{padding:16px}}
 .payroll-table td:nth-child(1){font-weight:600}
@@ -820,7 +821,7 @@ tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
       <div class="section-head"><div><h3 id="incentiveModalTitle" style="margin-bottom:3px">Employee Incentives</h3><div id="incentiveEmployeeLabel" class="muted small"></div></div>
         <button type="button" class="btn ghost" onclick="closeIncentiveModal()" aria-label="Close">✕</button></div>
       <div class="incentive-fields" id="incentiveFields"></div>
-      <div class="employee-help"><strong>Total Incentives: <span id="incentiveModalTotal">₹0.00</span></strong><div class="muted small">Saved separately for each employee and payroll month; added to net payable salary.</div></div>
+      <div class="employee-help"><strong>Total incentives &amp; allowances: <span id="incentiveModalTotal">₹0</span></strong><div class="muted small">Saved separately for each employee and payroll month; added to net payable salary.</div></div>
       <div id="incentiveSaveError" class="hidden" role="alert" style="margin-top:12px;padding:10px 12px;background:#fff1f2;color:#991b1b;border:1px solid #fecdd3;border-radius:10px;font-size:12px"></div>
       <div class="incentive-modal-actions"><button type="button" class="btn ghost" onclick="closeIncentiveModal()">Cancel</button><button id="saveIncentivesBtn" type="button" class="btn primary" onclick="saveIncentives()">Save Incentives</button></div>
     </div>
@@ -933,7 +934,8 @@ const INCENTIVE_FIELDS = [
   ["topSales","Top Sales Bonus"],
   ["targetAchievement","Target Achievement Bonus"],
   ["flightBooking","Flight Booking Incentive"],
-  ["visa","Visa Incentive"]
+  ["visa","Visa Incentive"],
+  ["transportationAllowance","Transportation Allowance"]
 ];
 let incentiveRecords = new Map();
 let activeIncentive = null;
@@ -2525,7 +2527,7 @@ function renderPayrollTab(){
     const incActions=document.createElement("div");incActions.className="payroll-incentive-actions";
     const amount=document.createElement("span");amount.textContent=payrollMoney(data.incentives);
     const plus=document.createElement("button");plus.type="button";plus.className="btn incentive-plus";
-    plus.textContent="+";plus.title="Add or edit incentives";plus.setAttribute("aria-label",`Add incentives for ${emp.name||emp.code}`);
+    plus.textContent="+";plus.title="Add or edit incentives and allowances";plus.setAttribute("aria-label",`Add incentives for ${emp.name||emp.code}`);
     plus.addEventListener("click",()=>showIncentiveModal(emp.code));incActions.append(amount,plus);incCell.append(incActions);
     const netCell=cell(payrollMoney(data.net));netCell.style.fontWeight="800";netCell.style.color="#047857";
     if(data.credit||data.debit){
@@ -2681,7 +2683,7 @@ async function downloadEmployeePayrollPDF(code,selectedMonth){
   moneyTable(14,"Earnings",[
     ["Basic salary",data.salary],
     ["Sunday compensation (80%)",data.sundayPay],
-    ["Incentives & bonuses",data.incentives],
+    ["Incentives & allowances",data.incentives],
     ...(data.credit?[["Additional pay",data.credit]]:[])
   ],"Total earnings",gross);
   moneyTable(109,"Deductions",[
@@ -2715,7 +2717,7 @@ async function downloadEmployeePayrollPDF(code,selectedMonth){
   for(const [label,dates] of payrollDateRows(data,true)){
     write(label,14,dateY,9,navy,true);
     write(dates,51,dateY,9,navy,false,{},145);
-    dateY+=5.2;
+    dateY+=4.6;
   }
   if(data.absences.length||data.beforePolicy){
     write(leaveExplanation(data),14,dateY,8.5,muted);
@@ -2724,11 +2726,11 @@ async function downloadEmployeePayrollPDF(code,selectedMonth){
   const details=INCENTIVE_FIELDS.filter(([key])=>data.incentiveDetail[key]>0);
   if(details.length){
     const top=dateY+2;
-    write("Incentive breakdown",14,top,12,navy,true);
+    write("Incentives and allowances",14,top,12,navy,true);
     write("Included in earnings",196,top,9,muted,false,right);
     rule(14,top+3,182,blue);
     details.forEach(([key,label],i)=>{
-      const x=14+(i%2)*95,y=top+8+Math.floor(i/2)*5;
+      const x=14+(i%2)*95,y=top+7.5+Math.floor(i/2)*4.6;
       write(label,x,y,9,navy,false,{},48);
       write(rupees(data.incentiveDetail[key]),x+87,y,9,navy,true,right,37);
     });
