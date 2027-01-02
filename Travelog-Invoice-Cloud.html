@@ -513,6 +513,8 @@ body.sidebar-collapsed #sidebar-toggle svg{transform:rotate(180deg)}
 #editor-view .sales-item-insert:hover{background:#edf4fc}
 #editor-view .sales-item-insert:focus-visible{outline:2px solid #1460c5;outline-offset:2px}
 #editor-view .sales-item-insert:disabled{opacity:.5;cursor:default}
+
+.tax-report-table{min-width:1100px}
 </style></head><body>
 <header class="topbar"><button type="button" id="mobile-menu-toggle" aria-label="Open menu" aria-controls="sidebar-nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="#editor"><img id="header-logo" class="header-logo" alt="Travelog Holidays" width="3000" height="896"><small>ACCOUNTS PLATFORM</small></a><div class="top-actions"><button id="save-invoice" class="quiet">Save invoice</button><button id="new" class="quiet">New invoice</button><button id="print" class="primary">Print / Save PDF</button></div></header>
 <aside class="sidebar" id="app-sidebar"><div class="sidebar-menu"><button type="button" id="sidebar-toggle" aria-label="Collapse menu" aria-controls="sidebar-nav" aria-expanded="true" title="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button></div><nav id="sidebar-nav" aria-label="Workspace"><div class="sidebar-group"><button type="button" id="sales-nav-toggle" class="sidebar-link sidebar-parent active" aria-controls="sales-nav-children" aria-expanded="true" title="Sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6ZM5 10v10h14V10M9 20v-6h6v6M7 10v2m5-2v2m5-2v2"/></svg><span class="sidebar-label">Sales</span><svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="sales-nav-children" class="sidebar-submenu"><button type="button" data-tab="editor" class="sidebar-child active">Create invoice</button><button type="button" data-tab="customers" class="sidebar-child">Customers</button><button type="button" data-tab="invoices" class="sidebar-child"><span>Invoices</span><span id="invoice-count"></span></button><button type="button" data-tab="catalog" class="sidebar-child">Item list</button><button type="button" data-tab="receipts" class="sidebar-child">Receipts</button></div></div><div class="sidebar-group"><button type="button" id="purchase-nav-toggle" class="sidebar-link sidebar-parent" aria-controls="purchase-nav-children" aria-expanded="true" title="Purchase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="sidebar-label">Purchase</span><svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="purchase-nav-children" class="sidebar-submenu"><button type="button" data-tab="createPurchase" class="sidebar-child">Create purchase bill</button><button type="button" data-tab="suppliers" class="sidebar-child">Suppliers</button><button type="button" data-tab="purchase" class="sidebar-child">Purchase bills</button><button type="button" data-tab="purchaseCatalog" class="sidebar-child">Item list</button><button type="button" data-tab="outgoing" class="sidebar-child">Payments</button></div></div><button type="button" data-tab="expenses" class="sidebar-link sidebar-parent" title="Expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM7 7l1-4h8l1 4M8 12h8M8 16h5"/></svg><span class="sidebar-label">Expenses</span></button><button type="button" data-tab="bank" class="sidebar-link sidebar-parent" title="Bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6M4 9h16M6 10v8m4-8v8m4-8v8m4-8v8M3 20h18"/></svg><span class="sidebar-label">Bank</span></button><button type="button" data-tab="reports" class="sidebar-link sidebar-parent" title="Reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V5m5 11v-8"/></svg><span class="sidebar-label">Reports</span></button><button type="button" data-tab="taxes" class="sidebar-link sidebar-parent" title="Tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><path d="m15 8-6 8"/></svg><span class="sidebar-label">Tax codes</span></button></nav><div class="storage-note"><button id="cloud-account" class="quiet">Cloud sync</button><p id="cloud-status" role="status">Connecting automatically · local saving active.</p><p id="cloud-backup-status" role="status">Live backup will start after cloud sync.</p><button id="cloud-backup" class="quiet" disabled>Back up now</button><button id="backup" class="quiet">Export backup</button><button id="previous-draft" class="quiet">Export previous draft</button><button id="invalid-local-export" class="quiet" hidden>Export preserved local data</button><label class="import quiet">Restore backup<input id="restore" type="file" accept=".json,application/json"></label><p id="storage-status" role="status">Saved in this browser.</p></div></aside><div id="sidebar-backdrop" hidden></div>
@@ -1859,12 +1861,14 @@ function tcsReportRows(range){
  const invoices=db.invoices.filter(invoice=>invoiceTitle(invoice)==='SALES INVOICE'&&invoice.date>=range.start&&invoice.date<=range.end);
  invoices.sort((a,b)=>a.date.localeCompare(b.date)||a.number.localeCompare(b.number));
  for(const invoice of invoices){
-  const {tcs}=invoiceTotals(invoice);
-  if(tcs<=0)continue;
-  if(!groups.has(invoice.currency))groups.set(invoice.currency,{rows:[],total:0});
+  const {tcs,cgst,sgst,igst}=invoiceTotals(invoice);
+  const gst=round(cgst+sgst+igst);
+  if(tcs<=0&&gst<=0)continue;
+  if(!groups.has(invoice.currency))groups.set(invoice.currency,{rows:[],total:0,gstTotal:0});
   const group=groups.get(invoice.currency);
-  group.rows.push({invoice,tcs});
+  group.rows.push({invoice,tcs,cgst,sgst,igst,gst});
   group.total=round(group.total+tcs);
+  group.gstTotal=round(group.gstTotal+gst);
  }
  return groups;
 }
@@ -1881,30 +1885,31 @@ function tcsReportPdfPages(groups,range){
  const text=(value,x,baseline,size=3.2,bold=false,color=ink,width,align='left')=>
   page.commands.push({type:'text',text:String(value),x,y:baseline,size,bold,color,width,align});
  const rect=(x,top,width,height,color)=>page.commands.push({type:'rect',x,y:top,width,height,color});
- for(const [currency,{rows,total}] of groups){
+ for(const [currency,{rows,total,gstTotal}] of groups){
   function startPage(){
    page={commands:[]};
    pages.push(page);
    page.commands.push({type:'logo',x:12,y:11,width:45,height:45*COMPANY_LOGO.pixelHeight/COMPANY_LOGO.pixelWidth});
-   text('TCS Report',198,20,6,true,ink,130,'right');
+   text('Tax Report',198,20,6,true,ink,130,'right');
    text(range.label,198,29,3.3,false,muted,130,'right');
    rect(12,35,186,.5,blue);
    text(currency+' · '+rows.length+' invoices',12,45,3.5,true);
-   text('Total TCS '+paymentMoney(total,currency),198,45,4,true,blue,120,'right');
+   text('GST '+paymentMoney(gstTotal,currency)+' · TCS '+paymentMoney(total,currency),198,45,3.4,true,blue,125,'right');
    rect(12,52,186,11,ink);
    text('Invoice date',15,59,3,true,'#ffffff');
    text('Invoice number',43,59,3,true,'#ffffff');
-   text('Customer',90,59,3,true,'#ffffff');
+   text('Customer',84,59,3,true,'#ffffff');
+   text('GST amount',143,59,3,true,'#ffffff',26,'right');
    text('TCS rate',163,59,3,true,'#ffffff',20,'right');
    text('TCS amount',195,59,3,true,'#ffffff',30,'right');
    y=63;
   }
   startPage();
-  for(const [index,{invoice,tcs}] of rows.entries()){
+  for(const [index,{invoice,tcs,gst}] of rows.entries()){
    const columns=[
     wrapPdfText(date(invoice.date),25,2.9),
-    wrapPdfText(invoice.number,43,3),
-    wrapPdfText(invoice.customer,49,3)
+    wrapPdfText(invoice.number,37,3),
+    wrapPdfText(invoice.customer,30,3)
    ];
    const lineCount=Math.max(...columns.map(lines=>lines.length));
    if(y+lineCount*4.4+7>265)startPage();
@@ -1914,9 +1919,10 @@ function tcsReportPdfPages(groups,range){
     const height=count*4.4+7;
     if(index%2===0)rect(12,y,186,height,'#f3f7fc');
     columns.forEach((lines,col)=>{
-     lines.slice(offset,offset+count).forEach((line,i)=>text(line,[15,43,90][col],y+6+i*4.4,col===0?2.9:3));
+     lines.slice(offset,offset+count).forEach((line,i)=>text(line,[15,43,84][col],y+6+i*4.4,col===0?2.9:3));
     });
     if(offset===0){
+     text(paymentMoney(gst,currency),143,y+6,3.1,true,ink,26,'right');
      text(num(invoice.tcs)+'%',163,y+6,3,false,ink,20,'right');
      text(paymentMoney(tcs,currency),195,y+6,3.1,true,ink,30,'right');
     }
@@ -1927,13 +1933,14 @@ function tcsReportPdfPages(groups,range){
    }
   }
   rect(12,y,186,12,'#edf4fc');
-  text('Total TCS invoiced ('+currency+')',15,y+8,3.4,true,blue,130);
+  text('Tax totals ('+currency+')',15,y+8,3.4,true,blue,90);
+  text(paymentMoney(gstTotal,currency),143,y+8,3.5,true,blue,32,'right');
   text(paymentMoney(total,currency),195,y+8,3.5,true,blue,45,'right');
  }
  pages.forEach((item,index)=>{
   page=item;
   rect(12,282,186,.3,'#d9e4ef');
-  text('TCS on saved sales invoices by invoice date',12,289,2.8,false,muted,145);
+  text('GST and TCS on saved sales invoices by invoice date',12,289,2.8,false,muted,145);
   text('Page '+(index+1)+' of '+pages.length,198,289,2.8,false,muted,35,'right');
  });
  return pages;
@@ -2013,7 +2020,7 @@ function tcsReportExcel(groups,range){
   for(const col of amountColumns)totalsRow[col]=round(details.reduce((sum,row)=>sum+row[col],0));
   totalsRow[15]=total;
   const data=[
-   ['TCS Report'],[range.label],['Currency',currency],[],
+   ['Tax Report'],[range.label],['Currency',currency],[],
    ['Invoice date','Invoice number','Customer','PAN card number','Address','Customer GSTIN',
     'Amount before GST','CGST rate','CGST amount','SGST rate','SGST amount','IGST rate','IGST amount',
     'Total GST','TCS rate','TCS amount','Round-off','Invoice amount (incl. GST and TCS)','Service charge (before GST)'],
@@ -2044,8 +2051,8 @@ async function exportTcsReport(format,groups,range,button){
  button.disabled=true;
  button.textContent='Preparing…';
  try{
-  const blob=format==='pdf'?await receiptPdfFile(tcsReportPdfPages(groups,range),'TCS Report - '+range.label):tcsReportExcel(groups,range);
-  downloadReportBlob(blob,'TCS Report - '+range.start+' to '+range.end+'.'+format);
+  const blob=format==='pdf'?await receiptPdfFile(tcsReportPdfPages(groups,range),'Tax Report - '+range.label):tcsReportExcel(groups,range);
+  downloadReportBlob(blob,'Tax Report - '+range.start+' to '+range.end+'.'+format);
  }catch(error){
   $('tcs-report-error').textContent='Export failed. '+error.message;
  }finally{
@@ -2057,10 +2064,10 @@ async function exportTcsReport(format,groups,range,button){
 function tcsReportView(){
  const {period,month,year,start,end}=tcsFilter;
  const groups=tcsReportRows(tcsReportRange),exportRange={...tcsReportRange};
- const cards=[...groups].map(([currency,{rows,total}])=>
-  `<section class="report-currency"><div class="report-currency-heading"><h2>${esc(currency)}</h2><span>${rows.length} invoices</span></div><div class="statement-scroll"><table class="customer-statement-table"><thead><tr><th scope="col">Invoice date</th><th scope="col">Invoice number</th><th scope="col">Customer</th><th scope="col">TCS rate</th><th scope="col">TCS amount</th></tr></thead><tbody>${rows.map(({invoice,tcs})=>`<tr><td>${date(invoice.date)}</td><td>${esc(invoice.number)}</td><td>${esc(invoice.customer)}</td><td>${num(invoice.tcs)}%</td><td>${paymentMoney(tcs,currency)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="4">Total TCS invoiced</th><td>${paymentMoney(total,currency)}</td></tr></tfoot></table></div></section>`).join('');
+ const cards=[...groups].map(([currency,{rows,total,gstTotal}])=>
+  `<section class="report-currency"><div class="report-currency-heading"><h2>${esc(currency)}</h2><span>${rows.length} invoices</span></div><div class="statement-scroll"><table class="customer-statement-table tax-report-table"><thead><tr><th scope="col">Invoice date</th><th scope="col">Invoice number</th><th scope="col">Customer</th><th scope="col">CGST</th><th scope="col">SGST</th><th scope="col">IGST</th><th scope="col">Total GST</th><th scope="col">TCS rate</th><th scope="col">TCS amount</th></tr></thead><tbody>${rows.map(({invoice,tcs,cgst,sgst,igst,gst})=>`<tr><td>${date(invoice.date)}</td><td>${esc(invoice.number)}</td><td>${esc(invoice.customer)}</td><td>${paymentMoney(cgst,currency)}</td><td>${paymentMoney(sgst,currency)}</td><td>${paymentMoney(igst,currency)}</td><td>${paymentMoney(gst,currency)}</td><td>${num(invoice.tcs)}%</td><td>${paymentMoney(tcs,currency)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="3">Total tax invoiced</th>${['cgst','sgst','igst'].map(key=>`<td>${paymentMoney(round(rows.reduce((sum,row)=>sum+row[key],0)),currency)}</td>`).join('')}<td>${paymentMoney(gstTotal,currency)}</td><td></td><td>${paymentMoney(total,currency)}</td></tr></tfoot></table></div></section>`).join('');
  $('records-view').innerHTML=`
-  <div class="records-heading"><div><span class="eyebrow">REPORTS</span><h1>TCS Report</h1><p>TCS on saved sales invoices by invoice date · ${esc(tcsReportRange.label)}</p></div><div class="payment-heading-actions"><button type="button" class="primary" id="tcs-export-pdf" ${groups.size?"":"disabled"}>Export PDF</button><button type="button" class="quiet" id="tcs-export-excel" ${groups.size?"":"disabled"}>Export Excel</button><button type="button" class="quiet" id="tcs-report-back">Back to reports</button></div></div>
+  <div class="records-heading"><div><span class="eyebrow">REPORTS</span><h1>Tax Report</h1><p>GST and TCS on saved sales invoices by invoice date · ${esc(tcsReportRange.label)}</p></div><div class="payment-heading-actions"><button type="button" class="primary" id="tcs-export-pdf" ${groups.size?"":"disabled"}>Export PDF</button><button type="button" class="quiet" id="tcs-export-excel" ${groups.size?"":"disabled"}>Export Excel</button><button type="button" class="quiet" id="tcs-report-back">Back to reports</button></div></div>
   <form id="tcs-report-filter" class="pl-filter">
    <label>View by<select name="period">
     <option value="month" ${period==='month'?'selected':''}>Month</option>
@@ -2073,7 +2080,7 @@ function tcsReportView(){
    <label data-tcs-period="custom">To<input type="date" name="end" value="${esc(end)}" required></label>
    <button type="submit" class="primary">View report</button><p id="tcs-report-error" role="alert"></p>
   </form>
-  ${cards||'<div class="empty">No sales invoices with TCS in this period.</div>'}`;
+  ${cards||'<div class="empty">No sales invoices with GST or TCS in this period.</div>'}`;
  $('tcs-export-pdf').onclick=e=>exportTcsReport('pdf',groups,exportRange,e.currentTarget);
  $('tcs-export-excel').onclick=e=>exportTcsReport('xlsx',groups,exportRange,e.currentTarget);
  $('tcs-report-back').onclick=()=>{reportMode='overview';reportsView()};
@@ -2113,7 +2120,7 @@ function reportsView(){
  const count=(label,value)=>`<div class="report-count"><span>${label}</span><strong>${value}</strong></div>`;
  const amount=(label,value,currency)=>`<div class="report-amount"><span>${label}</span><strong>${paymentMoney(value,currency)}</strong></div>`;
  const cards=currencies.map(row=>`<section class="report-currency" aria-label="${esc(row.currency)} report"><div class="report-currency-heading"><h2>${esc(row.currency)}</h2><span>Amounts in ${esc(row.currency)}</span></div><div class="report-sections"><div class="report-section"><h3>Sales</h3><div class="report-amounts">${amount('Sales invoiced',row.sales,row.currency)}${amount('Applied to sales invoices',row.received,row.currency)}${amount('Balance receivable',row.receivable,row.currency)}${amount('Draft invoices',row.drafts,row.currency)}</div></div><div class="report-section"><h3>Purchases</h3><div class="report-amounts">${amount('Supplier bills',row.purchases,row.currency)}${amount('Paid to suppliers',row.paid,row.currency)}${amount('Balance payable',row.payable,row.currency)}</div></div><div class="report-section"><h3>Expenses</h3><div class="report-amounts">${amount('Recorded expenses',row.expenses,row.currency)}</div></div><div class="report-section"><h3>Recorded cash movement</h3><div class="report-amounts">${amount('Customer receipts',row.receipts,row.currency)}${amount('Supplier payments',row.outgoing,row.currency)}${amount('Net recorded',round(row.receipts-row.outgoing),row.currency)}</div></div></div></section>`).join('');
- $('records-view').innerHTML=`<div class="records-heading"><div><span class="eyebrow">WORKSPACE</span><h1>Reports</h1><p>All-time overview of saved accounts records.</p></div><div class="payment-heading-actions"><span class="record-count">Live workspace totals</span><button type="button" id="report-supplier-statement" class="quiet">Supplier Statement</button><button type="button" id="report-customer-statement" class="quiet">Customer Statement</button><button type="button" id="report-tcs" class="quiet">TCS Report</button><button type="button" id="report-profit-loss" class="primary">View Profit &amp; Loss</button></div></div><div class="report-counts">${count('Sales invoices',counts.sales)}${count('Draft invoices',counts.drafts)}${count('Purchases',counts.purchases)}${count('Expenses',counts.expenses)}${count('Receipts',counts.receipts)}${count('Payments',counts.payments)}</div>${cards||'<div class="empty">No saved transactions yet. Create an invoice, add a purchase or record an expense to see reports.</div>'}<p class="report-note">Amounts are grouped by currency without conversion. Drafts are excluded from sales totals. Recorded customer receipts exclude deleted entries; older paid invoices may have no receipt history.</p>`;
+ $('records-view').innerHTML=`<div class="records-heading"><div><span class="eyebrow">WORKSPACE</span><h1>Reports</h1><p>All-time overview of saved accounts records.</p></div><div class="payment-heading-actions"><span class="record-count">Live workspace totals</span><button type="button" id="report-supplier-statement" class="quiet">Supplier Statement</button><button type="button" id="report-customer-statement" class="quiet">Customer Statement</button><button type="button" id="report-tcs" class="quiet">Tax Report</button><button type="button" id="report-profit-loss" class="primary">View Profit &amp; Loss</button></div></div><div class="report-counts">${count('Sales invoices',counts.sales)}${count('Draft invoices',counts.drafts)}${count('Purchases',counts.purchases)}${count('Expenses',counts.expenses)}${count('Receipts',counts.receipts)}${count('Payments',counts.payments)}</div>${cards||'<div class="empty">No saved transactions yet. Create an invoice, add a purchase or record an expense to see reports.</div>'}<p class="report-note">Amounts are grouped by currency without conversion. Drafts are excluded from sales totals. Recorded customer receipts exclude deleted entries; older paid invoices may have no receipt history.</p>`;
  $('report-supplier-statement').onclick=()=>{reportMode='supplier-statement';reportsView()};
  $('report-customer-statement').onclick=()=>{reportMode='statement';reportsView()};
  $('report-tcs').onclick=()=>{reportMode='tcs';reportsView()};
