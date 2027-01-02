@@ -474,6 +474,45 @@ body.sidebar-collapsed #sidebar-toggle svg{transform:rotate(180deg)}
 /* Footer cells span columns, so align by class rather than child index. */
 #records-view .purchase-bill-table tfoot td.purchase-bill-money{text-align:right;padding-left:16px;padding-right:16px;white-space:nowrap}
 #records-view .purchase-bill-table tfoot th{text-align:left;padding-left:16px;padding-right:16px}
+
+#payment-dialog:has(#receipt-allocation-rows){width:min(860px,96vw);max-width:96vw}
+#receipt-allocation-rows input[type="checkbox"]{width:18px;height:18px;margin:0}
+#payment-dialog:has(#receipt-allocation-rows) .customer-statement-table td:first-child{text-align:left}
+
+.receipt-selector-label{display:block;margin-bottom:5px;font-weight:500;color:#506781}
+.receipt-invoice-selector{position:relative;margin:0;padding:0;border:0}
+.receipt-invoice-selector summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #d9e4ef;border-radius:7px;background:#fafcff;color:#142d48;cursor:pointer;font-size:14px}
+.receipt-invoice-selector summary::-webkit-details-marker{display:none}
+.receipt-invoice-selector summary:focus-visible{outline:2px solid #1460c5;outline-offset:2px}
+.receipt-invoice-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:5;max-height:280px;overflow:auto;padding:4px;background:#fff;border:1px solid #d9e4ef;border-radius:8px;box-shadow:0 8px 24px #142d4826}
+#payment-dialog .receipt-invoice-option{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:4px;cursor:pointer;font-size:12px;line-height:18px}
+#payment-dialog .receipt-invoice-option:hover,#payment-dialog .receipt-invoice-option:focus-within{background:#edf4fc}
+#payment-dialog .receipt-invoice-option input{width:16px;height:16px;margin:0;flex-shrink:0}
+.receipt-invoice-option>span:nth-child(2){display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.receipt-invoice-option strong{flex-shrink:0;white-space:nowrap}
+.receipt-invoice-option small{display:block;min-width:0;color:#64758a;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.receipt-invoice-option>span:last-child{white-space:nowrap}
+
+#payment-dialog:has(#receipt-invoice-selector) .statement-scroll{margin-top:10px}
+#payment-dialog:has(#receipt-invoice-selector) .customer-statement-table th,
+#payment-dialog:has(#receipt-invoice-selector) .customer-statement-table td{padding:6px 8px;vertical-align:middle}
+#receipt-allocation-rows input[type="number"]{height:32px;padding:5px 8px;font-size:12px}
+#receipt-allocation-summary{margin:8px 0 0;font-size:12px}
+@media(max-width:560px){
+.receipt-invoice-option>span:nth-child(2){display:block}
+.receipt-invoice-option small{font-size:10px;line-height:14px}
+}
+
+.receipt-search-row{margin-bottom:16px;max-width:720px}
+.receipt-search-row label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#506781}
+.receipt-search-row>div{display:flex;align-items:center;gap:8px}
+.receipt-search-row input{flex:1;min-width:0;padding:11px 14px}
+.receipt-search-row button{white-space:nowrap}
+
+#editor-view .sales-item-insert{display:block;width:100%;margin-top:10px;padding:7px 10px;border:1px dashed #b9d2ef;border-radius:6px;background:transparent;color:#1460c5;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+#editor-view .sales-item-insert:hover{background:#edf4fc}
+#editor-view .sales-item-insert:focus-visible{outline:2px solid #1460c5;outline-offset:2px}
+#editor-view .sales-item-insert:disabled{opacity:.5;cursor:default}
 </style></head><body>
 <header class="topbar"><button type="button" id="mobile-menu-toggle" aria-label="Open menu" aria-controls="sidebar-nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="#editor"><img id="header-logo" class="header-logo" alt="Travelog Holidays" width="3000" height="896"><small>ACCOUNTS PLATFORM</small></a><div class="top-actions"><button id="save-invoice" class="quiet">Save invoice</button><button id="new" class="quiet">New invoice</button><button id="print" class="primary">Print / Save PDF</button></div></header>
 <aside class="sidebar" id="app-sidebar"><div class="sidebar-menu"><button type="button" id="sidebar-toggle" aria-label="Collapse menu" aria-controls="sidebar-nav" aria-expanded="true" title="Collapse menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button></div><nav id="sidebar-nav" aria-label="Workspace"><div class="sidebar-group"><button type="button" id="sales-nav-toggle" class="sidebar-link sidebar-parent active" aria-controls="sales-nav-children" aria-expanded="true" title="Sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6ZM5 10v10h14V10M9 20v-6h6v6M7 10v2m5-2v2m5-2v2"/></svg><span class="sidebar-label">Sales</span><svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="sales-nav-children" class="sidebar-submenu"><button type="button" data-tab="editor" class="sidebar-child active">Create invoice</button><button type="button" data-tab="customers" class="sidebar-child">Customers</button><button type="button" data-tab="invoices" class="sidebar-child"><span>Invoices</span><span id="invoice-count"></span></button><button type="button" data-tab="catalog" class="sidebar-child">Item list</button><button type="button" data-tab="receipts" class="sidebar-child">Receipts</button></div></div><div class="sidebar-group"><button type="button" id="purchase-nav-toggle" class="sidebar-link sidebar-parent" aria-controls="purchase-nav-children" aria-expanded="true" title="Purchase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8ZM8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="sidebar-label">Purchase</span><svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="purchase-nav-children" class="sidebar-submenu"><button type="button" data-tab="createPurchase" class="sidebar-child">Create purchase bill</button><button type="button" data-tab="suppliers" class="sidebar-child">Suppliers</button><button type="button" data-tab="purchase" class="sidebar-child">Purchase bills</button><button type="button" data-tab="purchaseCatalog" class="sidebar-child">Item list</button><button type="button" data-tab="outgoing" class="sidebar-child">Payments</button></div></div><button type="button" data-tab="expenses" class="sidebar-link sidebar-parent" title="Expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM7 7l1-4h8l1 4M8 12h8M8 16h5"/></svg><span class="sidebar-label">Expenses</span></button><button type="button" data-tab="bank" class="sidebar-link sidebar-parent" title="Bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-6 9 6M4 9h16M6 10v8m4-8v8m4-8v8m4-8v8M3 20h18"/></svg><span class="sidebar-label">Bank</span></button><button type="button" data-tab="reports" class="sidebar-link sidebar-parent" title="Reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V5m5 11v-8"/></svg><span class="sidebar-label">Reports</span></button><button type="button" data-tab="taxes" class="sidebar-link sidebar-parent" title="Tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><path d="m15 8-6 8"/></svg><span class="sidebar-label">Tax codes</span></button></nav><div class="storage-note"><button id="cloud-account" class="quiet">Cloud sync</button><p id="cloud-status" role="status">Connecting automatically · local saving active.</p><p id="cloud-backup-status" role="status">Live backup will start after cloud sync.</p><button id="cloud-backup" class="quiet" disabled>Back up now</button><button id="backup" class="quiet">Export backup</button><button id="previous-draft" class="quiet">Export previous draft</button><button id="invalid-local-export" class="quiet" hidden>Export preserved local data</button><label class="import quiet">Restore backup<input id="restore" type="file" accept=".json,application/json"></label><p id="storage-status" role="status">Saved in this browser.</p></div></aside><div id="sidebar-backdrop" hidden></div>
@@ -624,7 +663,16 @@ function taxCodeLabel(tax,includeTcs=true){const gst=Number(itemTaxKeys.reduce((
 function taxSummary(item){const t=lineTax(item);return esc(t.taxTreatment)+(t.taxCodeName?' · '+esc(taxCodeLabel({...t,name:t.taxCodeName},false)):'')+`<br>CGST ${num(t.cgst)}% · ${localGstLabel()} ${num(t.sgst)}% · IGST ${num(t.igst)}%`}
 function taxCodeOptions(selected=''){return (typeof db==='undefined'?[]:db.taxes).map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(taxCodeLabel(c))}</option>`).join('')}
 function salesItemCatalog(){try{return db.catalog||[]}catch{return []}}
-function items(){$('items').innerHTML=data.items.map((i,index)=>`<div class="item"><div class="item-head"><span>ITEM ${String(index+1).padStart(2,'0')}</span><div class="item-head-actions"><button type="button" class="item-tax-button" data-item-tax-open="${index}" aria-label="Select tax code for item ${index+1}" aria-haspopup="dialog" title="Select tax code">%</button><button type="button" class="remove sales-item-remove" data-remove="${index}" aria-label="Remove item ${index+1}" title="Remove item">×</button></div></div><div class="sales-item-row"><label>Select item<select data-sales-item="${index}"><option value="" disabled ${i.description?'':'selected'}>Choose an item</option>${i.description&&!salesItemCatalog().some(c=>c.id===i.catalogItemId&&c.currency===data.currency)?`<option value="__saved__" selected>${esc(i.description)}</option>`:''}${salesItemCatalog().filter(c=>c.currency===data.currency).map(c=>`<option value="${esc(c.id)}" ${c.id===i.catalogItemId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Quantity<input type="number" min="0" step="0.01" data-index="${index}" data-prop="qty" value="${i.qty}"></label><label>Rate per unit<input type="number" min="0" step="0.01" data-index="${index}" data-prop="rate" value="${i.rate}"></label><label>Total<input data-sales-total="${index}" value="${esc(money(round(i.qty*i.rate)))}" readonly aria-label="Item ${index+1} total before tax"></label></div><details class="sales-item-more"><summary>Description &amp; HSN/SAC</summary><div class="fields"><label class="full">Description (optional)<textarea class="invoice-item-details-input" data-index="${index}" data-prop="details" rows="2" maxlength="10000" placeholder="Add dates, destinations or other details">${esc(i.details||'')}</textarea></label><label>HSN / SAC<input class="invoice-item-hsn-input" value="${esc(i.hsn)}" readonly></label></div></details></div>`).join('')}
+function insertSalesItem(index){
+ if(!db.catalog.length){showTab('catalog');return}
+ if(data.items.length>=200)return;
+ data.items.splice(index,0,{description:'',hsn:'',qty:1,rate:0});
+ items();
+ render();
+ const picker=$('items').querySelector('[data-sales-item="'+index+'"]');
+ picker?.focus();
+}
+function items(){$('items').innerHTML=data.items.map((i,index)=>`<div class="item"><div class="item-head"><span>ITEM ${String(index+1).padStart(2,'0')}</span><div class="item-head-actions"><button type="button" class="item-tax-button" data-item-tax-open="${index}" aria-label="Select tax code for item ${index+1}" aria-haspopup="dialog" title="Select tax code">%</button><button type="button" class="remove sales-item-remove" data-remove="${index}" aria-label="Remove item ${index+1}" title="Remove item">×</button></div></div><div class="sales-item-row"><label>Select item<select data-sales-item="${index}"><option value="" disabled ${i.description?'':'selected'}>Choose an item</option>${i.description&&!salesItemCatalog().some(c=>c.id===i.catalogItemId&&c.currency===data.currency)?`<option value="__saved__" selected>${esc(i.description)}</option>`:''}${salesItemCatalog().filter(c=>c.currency===data.currency).map(c=>`<option value="${esc(c.id)}" ${c.id===i.catalogItemId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Quantity<input type="number" min="0" step="0.01" data-index="${index}" data-prop="qty" value="${i.qty}"></label><label>Rate per unit<input type="number" min="0" step="0.01" data-index="${index}" data-prop="rate" value="${i.rate}"></label><label>Total<input data-sales-total="${index}" value="${esc(money(round(i.qty*i.rate)))}" readonly aria-label="Item ${index+1} total before tax"></label></div><details class="sales-item-more"><summary>Description &amp; HSN/SAC</summary><div class="fields"><label class="full">Description (optional)<textarea class="invoice-item-details-input" data-index="${index}" data-prop="details" rows="2" maxlength="10000" placeholder="Add dates, destinations or other details">${esc(i.details||'')}</textarea></label><label>HSN / SAC<input class="invoice-item-hsn-input" value="${esc(i.hsn)}" readonly></label></div></details><button type="button" class="sales-item-insert" data-insert-after="${index}" aria-label="Add item below item ${index+1}" ${data.items.length>=200?'disabled':''}>+ Add item below</button></div>`).join('')}
 $('items').addEventListener('change',e=>{const index=e.target.dataset.salesItem;if(index===undefined)return;const c=db.catalog.find(c=>c.id===e.target.value&&c.currency===data.currency);if(!c)return;const previous=data.items[Number(index)];data.items[Number(index)]=routeGst({description:c.name,hsn:c.hsn,qty:previous.qty,rate:c.rate,catalogItemId:c.id,...lineTax(c),...(previous.details!==undefined?{details:previous.details}:{})});items();render();});
 
 function legacyCalculate(){const subtotal=round(data.items.reduce((s,i)=>s+round(i.qty*i.rate),0));const cgst=round(subtotal*data.cgst/100),sgst=round(subtotal*data.sgst/100),igst=round(subtotal*data.igst/100);const tcs=round((subtotal+cgst+sgst+igst)*data.tcs/100);const total=round(subtotal+cgst+sgst+igst+tcs);return{subtotal,cgst,sgst,igst,tcs,total,balance:round(Math.max(0,total-data.paid)),credit:round(Math.max(0,data.paid-total))}}
@@ -633,7 +681,7 @@ function amountWords(amount){const units={INR:['Indian Rupees','Paise'],USD:['US
 function invoiceTitle(invoice){return invoice.invoiceType==='sales'||invoice.paid>0?'SALES INVOICE':'DRAFT INVOICE'}
 function invoiceGeneratedLabel(invoice){if(!invoice.generatedAt)return '';return 'Generated: '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(invoice.generatedAt||Date.now()))+' (IST)'}
 function render(){document.querySelectorAll('[data-sales-total]').forEach(el=>{const item=data.items[Number(el.dataset.salesTotal)];if(item)el.value=money(round(item.qty*item.rate));});const t=calculate();$('invoice-type').textContent=invoiceTitle(data);$('balance-top').textContent=money(t.balance);$('invoice-top').textContent=data.number;const row=(label,value,cls='')=>`<div class="totals-row ${cls}"><span>${label}</span><span>${money(value)}</span></div>`;$('sales-form-totals').innerHTML=row('Subtotal',t.subtotal)+(t.cgst?row(taxTotalLabel('cgst','CGST'),t.cgst):'')+(t.sgst?row(taxTotalLabel('sgst',localGstLabel()),t.sgst):'')+(t.igst?row(taxTotalLabel('igst','IGST'),t.igst):'')+(t.tcs?row('Total after GST',round(t.subtotal+t.cgst+t.sgst+t.igst))+row('TCS ('+data.tcs+'%)',t.tcs):'')+row('Round off',t.roundOff)+row('Total',t.total,'major')+(data.paid?row('Amount paid',data.paid):'')+row('Balance due',t.balance,'balance')+(t.credit?row('Overpayment credit',t.credit):'');$('invoice').innerHTML=`<div class="invoice-header"><div class="invoice-business"><img class="company-logo" src="${PREVIEW_LOGO_URL}" alt="${esc(data.name)} company logo" width="${COMPANY_LOGO.pixelWidth}" height="${COMPANY_LOGO.pixelHeight}"><div class="business-copy">${esc(data.address)}\nGSTIN ${esc(data.gstin)}\n${esc(data.phone)}\n${esc(data.email)}\n${esc(data.website)}</div></div><div class="doc-title"><h2>${invoiceTitle(data)}</h2><span>${esc(data.number)}</span><div class="invoice-customer"><div class="caption">Bill to · ${data.customerType==='B2B'?'B2B':'B2C'}</div><div class="customer-name">${esc(data.customer)||'Customer name'}</div><div class="customer-copy">${esc(data.customerAddress)}${data.customerAddress?'\n':''}Place of supply: ${esc(data.place)}\n${data.pan?'PAN: '+esc(data.pan):''}${data.customerType==='B2B'&&data.customerGstin?'\nGSTIN: '+esc(data.customerGstin):''}</div></div><div class="dates"><b>Invoice date</b><span>${date(data.date)}</span><b>Due date</b><span>${date(data.due)}</span></div></div></div>${data.subject?`<div class="subject">${esc(data.subject)}</div>`:''}<table><thead><tr><th>#</th><th>Item & description</th><th>HSN/SAC</th><th>Qty</th><th>Rate</th><th>Tax</th><th>Amount</th></tr></thead><tbody>${data.items.map((i,index)=>`<tr><td>${index+1}</td><td><span class="invoice-item-name">${esc(i.description)||'Item name'}</span>${typeof i.details==='string'&&i.details.trim()?`<small class="invoice-item-description">${esc(i.details)}</small>`:''}</td><td>${esc(i.hsn)}</td><td>${num(i.qty)}</td><td>${num(i.rate)}</td><td>${itemTaxLabel(i)}<small>${num(lineAmounts(i).gst)}</small></td><td>${num(round(i.qty*i.rate))}</td></tr>`).join('')||'<tr><td colspan="7">Add an item to begin.</td></tr>'}</tbody></table><div class="invoice-bottom"><div><div class="caption">Payment details</div><div class="payment">Account name: ${esc(data.accountName)}\nAccount no: ${esc(data.account)}\nIFSC: ${esc(data.ifsc)}\nBank: ${esc(data.bank)}\nBranch: ${esc(data.branch)}</div><figure class="payment-qr"><img src="${PREVIEW_QR_URL}" alt="Payment QR code" width="132" height="129"><figcaption>Scan to pay</figcaption></figure></div><div>${row('Subtotal',t.subtotal)}${t.cgst?row(taxTotalLabel('cgst','CGST'),t.cgst):''}${t.sgst?row(taxTotalLabel('sgst',localGstLabel()),t.sgst):''}${t.igst?row(taxTotalLabel('igst','IGST'),t.igst):''}${t.tcs?row('Total after GST',round(t.subtotal+t.cgst+t.sgst+t.igst))+row(`TCS (${data.tcs}%)`,t.tcs):''}${row('Round off',t.roundOff)}${row('Total',t.total,'major')}${data.paid?row('Amount paid',data.paid):''}${row('Balance due',t.balance,'balance')}${t.credit?row('Overpayment credit',t.credit):''}<div class="words">${amountWords(t.total)}</div></div></div>${data.notes?`<div class="invoice-notes"><div class="caption">Notes</div>${esc(data.notes)}</div>`:''}<div class="document-notice">${esc(DOCUMENT_NOTICE)}</div><div class="paper-footer"><span>${esc(data.name)} · ${esc(data.number)}</span><span class="invoice-generated-at">${esc(invoiceGeneratedLabel(data))}</span><span>Thank you for choosing us.</span></div>`}
-document.querySelector('.editor').addEventListener('focusout',e=>{const el=e.target;if(el.dataset?.key==='date'||el.dataset?.key==='due')el.value=date(data[el.dataset.key])});document.querySelector('.editor').addEventListener('input',e=>{const el=e.target;if(el.dataset.key){if(el.dataset.key==='date'||el.dataset.key==='due'){const iso=parseDisplayDate(el.value);if(!iso)return;const yearChanged=invoiceSeriesYear(data.date)!==invoiceSeriesYear(iso);data[el.dataset.key]=iso;if(el.dataset.key==='date'&&yearChanged)suggestInvoiceNumber(true)}else data[el.dataset.key]=numeric.includes(el.dataset.key)?editorNumber(el,data[el.dataset.key],el.dataset.key==='paid'?1e12:100):el.value;if(el.dataset.key==='gstin'){data.gstin=el.value.toUpperCase();el.value=data.gstin;applyInvoiceGst();customerFields();taxFields();items()}if(el.dataset.key==='customerGstin'){data.customerGstin=el.value.toUpperCase();el.value=data.customerGstin}if(el.dataset.key==='customerType'){if(data.customerType==='B2C')data.customerGstin='';customerFields()}}else if(el.dataset.itemTax){const item=data.items[Number(el.dataset.index)];Object.assign(item,lineTax(item));delete item.catalogItemId;if(el.dataset.itemTax==='taxTreatment'){item.taxTreatment=el.value;if(item.taxTreatment!=='Taxable')for(const key of ['cgst','sgst','igst'])item[key]=0;item.taxCodeId='';item.taxCodeName='';items()}else{item[el.dataset.itemTax]=Math.min(100,Math.max(0,Number(el.value)||0));item.taxCodeId='';item.taxCodeName='';const picker=document.querySelector(`[data-item-tax-code="${el.dataset.index}"]`);if(picker)picker.value=''}render();return}else if(el.dataset.prop){data.items[Number(el.dataset.index)][el.dataset.prop]=['qty','rate'].includes(el.dataset.prop)?editorItemNumber(el,data.items[Number(el.dataset.index)],el.dataset.prop):el.value}else return;render()});$('items').addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){data.items.splice(Number(e.target.dataset.remove),1);items();render()}});$('add').onclick=()=>{if(!db.catalog.length){showTab('catalog');return}if(data.items.length>=200)return;data.items.push({description:'',hsn:'',qty:1,rate:0});items();render();const picker=$('items').querySelector('[data-sales-item="'+(data.items.length-1)+'"]');picker?.focus();};$('print').onclick=()=>{if(billingError(data.customerType,data.customerGstin)){$('message').textContent=billingError(data.customerType,data.customerGstin);$('message').scrollIntoView({block:'center'});return}if(!data.customer.trim()||!data.number.trim()||!data.items.length){$('message').textContent='Add an invoice number, customer, and at least one item before printing.';$('message').scrollIntoView({block:'center'});return}document.title=data.number+' - '+data.name;window.print()};$('new').onclick=()=>{if(!confirm('Start a new invoice? Export the current data first if you want to keep it.'))return;const businessKeys=['name','address','gstin','phone','email','website','bank','accountName','account','ifsc','branch'];const saved=Object.fromEntries(businessKeys.map(k=>[k,data[k]]));const match=data.number.match(/^(.*?)(\d+)$/);data={...structuredClone(initial),...saved,number:match?match[1]+String(Number(match[2])+1).padStart(match[2].length,'0'):'INV-000001',date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),customer:'',customerAddress:'',customerType:'B2C',customerGstin:'',pan:'',subject:'',paid:0,items:[{description:'',hsn:'',qty:1,rate:0}]};data.due=data.date;form();$('message').textContent='New invoice ready.'};$('download').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(data.number||'invoice').replace(/[^a-zA-Z0-9_-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('message').textContent='Invoice data exported. Import it here to edit later.'};$('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error();const value=JSON.parse(await file.text());if(!value||!Array.isArray(value.items)||value.items.length>200||!['INR','USD','EUR','GBP','AED','THB','VND'].includes(value.currency))throw Error();const clean=structuredClone(initial);for(const k of Object.keys(clean)){if(k==='items')continue;if(numeric.includes(k)){if(!Number.isFinite(value[k])||value[k]<0||value[k]>(k==='paid'?1e12:100))throw Error();clean[k]=value[k]}else{if(typeof value[k]!=='string'||value[k].length>10000)throw Error();clean[k]=value[k]}}clean.items=value.items.map(i=>{if(!validItemDetails(i)||!validItemTax(i)||typeof i.description!=='string'||typeof i.hsn!=='string'||!Number.isFinite(i.qty)||!Number.isFinite(i.rate)||i.qty<0||i.rate<0||i.qty*i.rate>1e12)throw Error();return{description:i.description,hsn:i.hsn,qty:i.qty,rate:i.rate,...(i.details!==undefined?{details:i.details}:{}),...(i.catalogItemId!==undefined?{catalogItemId:i.catalogItemId}:{}),...(i.taxOverrideCodeId!==undefined?{taxOverrideCodeId:i.taxOverrideCodeId}:{}),...(hasItemTax(i)?lineTax(i,value):{})}});if(value.invoiceType!==undefined&&!['draft','sales'].includes(value.invoiceType))throw Error();if(!validBillingShape(value.customerType,value.customerGstin))throw Error();normalizeBilling(value);if(value.roundOffEnabled!==undefined&&typeof value.roundOffEnabled!=='boolean')throw Error();clean.roundOffEnabled=value.roundOffEnabled===true;clean.customerType=value.customerType;clean.customerGstin=value.customerGstin;clean.invoiceType=clean.paid>0||value.invoiceType==='sales'?'sales':'draft';data=clean;form();$('message').textContent='Invoice imported.'}catch{$('message').textContent='Could not import. Choose a valid invoice JSON exported from this app.'}e.target.value=''};form();
+document.querySelector('.editor').addEventListener('focusout',e=>{const el=e.target;if(el.dataset?.key==='date'||el.dataset?.key==='due')el.value=date(data[el.dataset.key])});document.querySelector('.editor').addEventListener('input',e=>{const el=e.target;if(el.dataset.key){if(el.dataset.key==='date'||el.dataset.key==='due'){const iso=parseDisplayDate(el.value);if(!iso)return;const yearChanged=invoiceSeriesYear(data.date)!==invoiceSeriesYear(iso);data[el.dataset.key]=iso;if(el.dataset.key==='date'&&yearChanged)suggestInvoiceNumber(true)}else data[el.dataset.key]=numeric.includes(el.dataset.key)?editorNumber(el,data[el.dataset.key],el.dataset.key==='paid'?1e12:100):el.value;if(el.dataset.key==='gstin'){data.gstin=el.value.toUpperCase();el.value=data.gstin;applyInvoiceGst();customerFields();taxFields();items()}if(el.dataset.key==='customerGstin'){data.customerGstin=el.value.toUpperCase();el.value=data.customerGstin}if(el.dataset.key==='customerType'){if(data.customerType==='B2C')data.customerGstin='';customerFields()}}else if(el.dataset.itemTax){const item=data.items[Number(el.dataset.index)];Object.assign(item,lineTax(item));delete item.catalogItemId;if(el.dataset.itemTax==='taxTreatment'){item.taxTreatment=el.value;if(item.taxTreatment!=='Taxable')for(const key of ['cgst','sgst','igst'])item[key]=0;item.taxCodeId='';item.taxCodeName='';items()}else{item[el.dataset.itemTax]=Math.min(100,Math.max(0,Number(el.value)||0));item.taxCodeId='';item.taxCodeName='';const picker=document.querySelector(`[data-item-tax-code="${el.dataset.index}"]`);if(picker)picker.value=''}render();return}else if(el.dataset.prop){data.items[Number(el.dataset.index)][el.dataset.prop]=['qty','rate'].includes(el.dataset.prop)?editorItemNumber(el,data.items[Number(el.dataset.index)],el.dataset.prop):el.value}else return;render()});$('items').addEventListener('click',e=>{const insert=e.target.closest('[data-insert-after]');if(insert){insertSalesItem(Number(insert.dataset.insertAfter)+1);return}if(e.target.dataset.remove!==undefined){data.items.splice(Number(e.target.dataset.remove),1);items();render()}});$('add').onclick=()=>insertSalesItem(data.items.length);$('print').onclick=()=>{if(billingError(data.customerType,data.customerGstin)){$('message').textContent=billingError(data.customerType,data.customerGstin);$('message').scrollIntoView({block:'center'});return}if(!data.customer.trim()||!data.number.trim()||!data.items.length){$('message').textContent='Add an invoice number, customer, and at least one item before printing.';$('message').scrollIntoView({block:'center'});return}document.title=data.number+' - '+data.name;window.print()};$('new').onclick=()=>{if(!confirm('Start a new invoice? Export the current data first if you want to keep it.'))return;const businessKeys=['name','address','gstin','phone','email','website','bank','accountName','account','ifsc','branch'];const saved=Object.fromEntries(businessKeys.map(k=>[k,data[k]]));const match=data.number.match(/^(.*?)(\d+)$/);data={...structuredClone(initial),...saved,number:match?match[1]+String(Number(match[2])+1).padStart(match[2].length,'0'):'INV-000001',date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),customer:'',customerAddress:'',customerType:'B2C',customerGstin:'',pan:'',subject:'',paid:0,items:[{description:'',hsn:'',qty:1,rate:0}]};data.due=data.date;form();$('message').textContent='New invoice ready.'};$('download').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(data.number||'invoice').replace(/[^a-zA-Z0-9_-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('message').textContent='Invoice data exported. Import it here to edit later.'};$('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error();const value=JSON.parse(await file.text());if(!value||!Array.isArray(value.items)||value.items.length>200||!['INR','USD','EUR','GBP','AED','THB','VND'].includes(value.currency))throw Error();const clean=structuredClone(initial);for(const k of Object.keys(clean)){if(k==='items')continue;if(numeric.includes(k)){if(!Number.isFinite(value[k])||value[k]<0||value[k]>(k==='paid'?1e12:100))throw Error();clean[k]=value[k]}else{if(typeof value[k]!=='string'||value[k].length>10000)throw Error();clean[k]=value[k]}}clean.items=value.items.map(i=>{if(!validItemDetails(i)||!validItemTax(i)||typeof i.description!=='string'||typeof i.hsn!=='string'||!Number.isFinite(i.qty)||!Number.isFinite(i.rate)||i.qty<0||i.rate<0||i.qty*i.rate>1e12)throw Error();return{description:i.description,hsn:i.hsn,qty:i.qty,rate:i.rate,...(i.details!==undefined?{details:i.details}:{}),...(i.catalogItemId!==undefined?{catalogItemId:i.catalogItemId}:{}),...(i.taxOverrideCodeId!==undefined?{taxOverrideCodeId:i.taxOverrideCodeId}:{}),...(hasItemTax(i)?lineTax(i,value):{})}});if(value.invoiceType!==undefined&&!['draft','sales'].includes(value.invoiceType))throw Error();if(!validBillingShape(value.customerType,value.customerGstin))throw Error();normalizeBilling(value);if(value.roundOffEnabled!==undefined&&typeof value.roundOffEnabled!=='boolean')throw Error();clean.roundOffEnabled=value.roundOffEnabled===true;clean.customerType=value.customerType;clean.customerGstin=value.customerGstin;clean.invoiceType=clean.paid>0||value.invoiceType==='sales'?'sales':'draft';data=clean;form();$('message').textContent='Invoice imported.'}catch{$('message').textContent='Could not import. Choose a valid invoice JSON exported from this app.'}e.target.value=''};form();
 </script><script>const STORE='travelog-invoice-cloud-fresh-v1';
 function repairLegacyCatalogTax(workspace){
  if(workspace.taxLinksVersion===1)return;
@@ -654,7 +702,7 @@ function syncWorkspaceTaxes(workspace,workingDraft){
  for(const item of workspace.catalog)syncItem(item);
  for(const item of workspace.purchaseCatalog||[])syncItem(item);
  for(const invoice of new Set([workspace.draft,...workspace.invoices,workingDraft].filter(Boolean))){
-  if(invoiceTitle(invoice)!=='DRAFT INVOICE'||workspace.payments?.some(p=>p.invoiceNumber===invoice.number))continue;
+  if(invoiceTitle(invoice)!=='DRAFT INVOICE'||workspace.payments?.some(p=>receiptAllocations(p).some(a=>a.invoiceNumber===invoice.number)))continue;
   for(const item of invoice.items){
    let catalogItem=workspace.catalog.find(c=>c.id===item.catalogItemId);
    if(!catalogItem&&!hasItemTax(item)){
@@ -745,8 +793,8 @@ function migrateLedgerSeries(records,key,prefix){
 }
 function nextReceiptSequence(payments){return Number(nextDatedLedgerNumber(payments,'receiptNumber','TG-RCT-','').slice(7))}
 function paymentReceiptNumber(payment){return payment.receiptNumber||receiptSequence(db.payments.findIndex(p=>p.id===payment.id)+1)}
-function validPayment(p){return p&&['id','invoiceNumber','date','currency','method','reference','notes'].every(k=>typeof p[k]==='string'&&p[k].length<=10000)&&p.id.length>0&&(p.bankId===undefined||typeof p.bankId==='string'&&p.bankId.length<=200)&&(p.receiptNumber===undefined||validLedgerSeries(p.receiptNumber,'TG-RCT-'))&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&!Number.isNaN(Date.parse(p.date))&&new Date(p.date).toISOString().slice(0,10)===p.date&&Number.isFinite(p.amount)&&p.amount>0&&p.amount<=1e12&&p.amount===round(p.amount)&&paymentMethods.includes(p.method)&&validPaymentDeletion(p.deletedAt)}
-function validPayments(v){if(v.payments===undefined)return true;if(!Array.isArray(v.payments)||v.payments.length>10000||!v.payments.every(validPayment)||new Set(v.payments.map(p=>p.id)).size!==v.payments.length)return false;const numbered=v.payments.filter(p=>p.receiptNumber!==undefined);if(new Set(numbered.map(p=>p.receiptNumber)).size!==numbered.length)return false;const totals=new Map(),invoices=new Map(v.invoices.map(i=>[i.number,i])),bankIds=new Set((v.banks??[]).map(bank=>bank.id));for(const p of v.payments){const i=invoices.get(p.invoiceNumber);if(!i||i.currency!==p.currency||p.bankId&&!bankIds.has(p.bankId))return false;if(!p.deletedAt)totals.set(i.number,round((totals.get(i.number)||0)+p.amount))}return v.invoices.every(i=>(totals.get(i.number)||0)<=round(i.paid))}
+function validPayment(p){return p&&['id','invoiceNumber','date','currency','method','reference','notes'].every(k=>typeof p[k]==='string'&&p[k].length<=10000)&&p.id.length>0&&(p.allocations===undefined||Array.isArray(p.allocations)&&p.allocations.length>0&&p.allocations.length<=10000&&p.allocations.every(a=>a&&typeof a.invoiceNumber==='string')&&p.allocations[0].invoiceNumber===p.invoiceNumber&&new Set(p.allocations.map(a=>a.invoiceNumber)).size===p.allocations.length&&p.allocations.every(a=>a&&typeof a.invoiceNumber==='string'&&Number.isFinite(a.amount)&&a.amount>0&&a.amount===round(a.amount))&&round(p.allocations.reduce((sum,a)=>sum+a.amount,0))===p.amount)&&(p.bankId===undefined||typeof p.bankId==='string'&&p.bankId.length<=200)&&(p.receiptNumber===undefined||validLedgerSeries(p.receiptNumber,'TG-RCT-'))&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&!Number.isNaN(Date.parse(p.date))&&new Date(p.date).toISOString().slice(0,10)===p.date&&Number.isFinite(p.amount)&&p.amount>0&&p.amount<=1e12&&p.amount===round(p.amount)&&paymentMethods.includes(p.method)&&validPaymentDeletion(p.deletedAt)}
+function validPayments(v){if(v.payments===undefined)return true;if(!Array.isArray(v.payments)||v.payments.length>10000||!v.payments.every(validPayment)||new Set(v.payments.map(p=>p.id)).size!==v.payments.length)return false;const numbered=v.payments.filter(p=>p.receiptNumber!==undefined);if(new Set(numbered.map(p=>p.receiptNumber)).size!==numbered.length)return false;const totals=new Map(),invoices=new Map(v.invoices.map(i=>[i.number,i])),bankIds=new Set((v.banks??[]).map(bank=>bank.id));for(const p of incomingAllocationRows(v.payments)){const i=invoices.get(p.invoiceNumber);if(!i||i.currency!==p.currency||p.bankId&&!bankIds.has(p.bankId))return false;if(!p.deletedAt)totals.set(i.number,round((totals.get(i.number)||0)+p.amount))}return v.invoices.every(i=>(totals.get(i.number)||0)<=round(i.paid))}
 function validSuppliers(list){return list===undefined||Array.isArray(list)&&list.length<=10000&&new Set(list.map(r=>r?.id)).size===list.length&&list.every(r=>r&&['id','name','gstin','phone','email','address','currency'].every(k=>typeof r[k]==='string'&&r[k].length<=10000)&&r.id&&r.name.trim()&&['INR','USD','EUR','GBP','AED','THB','VND'].includes(r.currency));}
 function validPurchaseItems(items){return items===undefined||Array.isArray(items)&&items.length<=200&&items.every(i=>i&&typeof i.description==='string'&&i.description.trim()&&i.description.length<=500&&typeof i.hsn==='string'&&i.hsn.length<=100&&Number.isFinite(i.qty)&&i.qty>0&&i.qty<=1e9&&Number.isFinite(i.rate)&&i.rate>=0&&i.rate<=1e12&&Number.isFinite(i.taxPercent)&&i.taxPercent>=0&&i.taxPercent<=100&&i.qty*i.rate*(1+i.taxPercent/100)<=1e12);}
 function purchaseItemsTotal(items){return round(items.reduce((sum,i)=>sum+round(i.qty*i.rate*(1+i.taxPercent/100)),0));}
@@ -843,7 +891,7 @@ function migrateInvoiceSeries(workspace,activeDraft){
   invoice.previousInvoiceNumber??=invoice.number;
   invoice.number=number;
  }
- for(const payment of workspace.payments)payment.invoiceNumber=renamed.get(payment.invoiceNumber)||payment.invoiceNumber;
+ for(const payment of workspace.payments){payment.invoiceNumber=renamed.get(payment.invoiceNumber)||payment.invoiceNumber;if(payment.allocations)for(const allocation of payment.allocations)allocation.invoiceNumber=renamed.get(allocation.invoiceNumber)||allocation.invoiceNumber;}
  const source=workspace.draftSourceNumber;
  const migratedSource=source&&(renamed.get(source)||workspace.invoices.find(invoice=>invoice.previousInvoiceNumber===source)?.number);
  if(migratedSource&&!workspace.invoices.some(invoice=>invoice.number===source)){
@@ -995,7 +1043,7 @@ async function newInvoice(currentAlreadySaved=false){
 }
 
 $('new').onclick=async()=>{if($('new').disabled)return;$('new').disabled=true;try{await newInvoice(false)}finally{$('new').disabled=false}};
-function saveInvoice(notify=true){if(storageBlocked){$('message').textContent=loadWarning;return false}suggestInvoiceNumber();const numberIssue=invoiceNumberIssue();if(numberIssue){$('message').textContent=numberIssue;showTab('editor');$('message').scrollIntoView({block:'center'});return false}if(!validIsoDate(data.date)||!validIsoDate(data.due)){$('message').textContent='Enter valid invoice and due dates before saving.';showTab('editor');return false}data.number=canonicalInvoiceNumber(data.number);normalizeBilling(data);const billingIssue=billingError(data.customerType,data.customerGstin);if(billingIssue){showTab('editor');$('message').textContent=billingIssue;$('message').scrollIntoView({block:'center'});return false}if(!validInvoice(data)||!data.customer.trim()||!data.items.length||data.items.some(i=>!i.description.trim()||i.qty<=0)){$('message').textContent='Choose a customer and saved items with quantities greater than zero.';showTab('editor');$('message').scrollIntoView({block:'center'});return false}const source=db.draftSourceNumber||'',existing=source?db.invoices.findIndex(i=>i.number===source):-1;if(existing>=0&&db.payments.some(p=>p.invoiceNumber===source)){data.paid=db.invoices[existing].paid;data.currency=db.invoices[existing].currency;data.invoiceType='sales'}else data.invoiceType=invoiceTitle(data)==='SALES INVOICE'?'sales':'draft';data.generatedAt=new Date().toISOString();data.createdAt=existing<0?data.generatedAt:db.invoices[existing].createdAt;if(existing>=0&&db.invoices[existing].previousInvoiceNumber)data.previousInvoiceNumber=db.invoices[existing].previousInvoiceNumber;if(existing<0)db.invoices.push(structuredClone(data));else db.invoices[existing]=structuredClone(data);db.draftSourceNumber=data.number;syncSequence();originalRender();const ok=persist();pickers();if(notify){showTab('editor');$('draft-status').textContent=ok?data.number+' saved.':'Invoice kept in memory. Export a backup now.'}return ok}
+function saveInvoice(notify=true){if(storageBlocked){$('message').textContent=loadWarning;return false}suggestInvoiceNumber();const numberIssue=invoiceNumberIssue();if(numberIssue){$('message').textContent=numberIssue;showTab('editor');$('message').scrollIntoView({block:'center'});return false}if(!validIsoDate(data.date)||!validIsoDate(data.due)){$('message').textContent='Enter valid invoice and due dates before saving.';showTab('editor');return false}data.number=canonicalInvoiceNumber(data.number);normalizeBilling(data);const billingIssue=billingError(data.customerType,data.customerGstin);if(billingIssue){showTab('editor');$('message').textContent=billingIssue;$('message').scrollIntoView({block:'center'});return false}if(!validInvoice(data)||!data.customer.trim()||!data.items.length||data.items.some(i=>!i.description.trim()||i.qty<=0)){$('message').textContent='Choose a customer and saved items with quantities greater than zero.';showTab('editor');$('message').scrollIntoView({block:'center'});return false}const source=db.draftSourceNumber||'',existing=source?db.invoices.findIndex(i=>i.number===source):-1;if(existing>=0&&db.payments.some(p=>receiptAllocations(p).some(a=>a.invoiceNumber===source))){data.paid=db.invoices[existing].paid;data.currency=db.invoices[existing].currency;data.invoiceType='sales'}else data.invoiceType=invoiceTitle(data)==='SALES INVOICE'?'sales':'draft';data.generatedAt=new Date().toISOString();data.createdAt=existing<0?data.generatedAt:db.invoices[existing].createdAt;if(existing>=0&&db.invoices[existing].previousInvoiceNumber)data.previousInvoiceNumber=db.invoices[existing].previousInvoiceNumber;if(existing<0)db.invoices.push(structuredClone(data));else db.invoices[existing]=structuredClone(data);db.draftSourceNumber=data.number;syncSequence();originalRender();const ok=persist();pickers();if(notify){showTab('editor');$('draft-status').textContent=ok?data.number+' saved.':'Invoice kept in memory. Export a backup now.'}return ok}
 $('save-invoice').onclick=async()=>{showTab('editor');const button=$('save-invoice'),newButton=$('new');if(button.disabled||newButton.disabled)return;button.disabled=true;newButton.disabled=true;try{if(!saveInvoice(false))return;const savedNumber=data.number;$('message').textContent=savedNumber+' saved. Preparing a new invoice…';const nextNumber=await newInvoice(true);if(nextNumber){const notice=savedNumber+' saved. New invoice '+nextNumber+' ready.';$('message').textContent=notice;$('draft-status').textContent=notice}else $('message').textContent=savedNumber+' was saved, but a new invoice could not be opened. '+$('message').textContent}finally{button.disabled=false;newButton.disabled=false}};const originalNewInvoiceClick=$('new').onclick;$('new').onclick=event=>{showTab('editor');return originalNewInvoiceClick?.call($('new'),event)};const originalPrint=$('print').onclick;$('print').onclick=()=>{suggestInvoiceNumber();const issue=invoiceNumberIssue();if(issue){showTab('editor');$('message').textContent=issue;return}if(!validIsoDate(data.date)||!validIsoDate(data.due)){showTab('editor');$('message').textContent='Enter valid invoice and due dates before printing.';return}data.number=canonicalInvoiceNumber(data.number);showTab('editor');originalPrint()};
 const invoiceCustomerPicker=$('invoice-customer-picker');
 const invoiceCustomerSearch=$('invoice-customer-search');
@@ -1081,35 +1129,158 @@ function syncPaymentInvoice(invoice){
  invoice.invoiceType=invoice.paid>0?'sales':'draft';
  if(data.number===invoice.number){data.paid=invoice.paid;data.currency=invoice.currency;data.invoiceType=invoice.invoiceType;form();persist()}else persist();
 }
+function receiptAllocations(payment){
+ return payment.allocations||[{invoiceNumber:payment.invoiceNumber,amount:payment.amount}];
+}
+function incomingAllocationRows(payments=db.payments){
+ return payments.flatMap(payment=>receiptAllocations(payment).map(allocation=>({...payment,...allocation})));
+}
+function receiptInvoiceNumbers(payment){
+ return receiptAllocations(payment).map(allocation=>allocation.invoiceNumber).join(', ');
+}
+function applyReceiptBalances(previous,next){
+ const changes=new Map();
+ for(const [payment,sign] of [[previous,-1],[next,1]]){
+  if(!payment||payment.deletedAt)continue;
+  for(const allocation of receiptAllocations(payment)){
+   changes.set(allocation.invoiceNumber,round((changes.get(allocation.invoiceNumber)||0)+sign*allocation.amount));
+  }
+ }
+ const affected=[...changes].map(([number,amount])=>{
+  const invoice=db.invoices.find(item=>item.number===number);
+  if(!invoice)throw Error('The receipt invoice '+number+' could not be found.');
+  return {invoice,paid:round(Math.max(0,invoice.paid+amount))};
+ });
+ for(const {invoice,paid} of affected){
+  invoice.paid=paid;
+  invoice.invoiceType=paid>0?'sales':'draft';
+ }
+ return affected.map(item=>item.invoice);
+}
+function saveAllocatedReceipt(values,id,editing=false){
+ const current=db.payments.find(payment=>payment.id===id);
+ if(editing&&(!current||current.deletedAt))throw Error('This receipt is no longer available for editing.');
+ if(!editing&&current)return current;
+ const allocations=values.allocations||[{invoiceNumber:values.invoiceNumber,amount:Number(values.amount)}];
+ if(!Array.isArray(allocations)||!allocations.length)throw Error('Select at least one invoice.');
+ const seen=new Set(),old=new Map(current?receiptAllocations(current).map(a=>[a.invoiceNumber,a.amount]):[]);
+ let currency,sum=0;
+ for(const allocation of allocations){
+  const invoice=db.invoices.find(item=>item.number===allocation.invoiceNumber);
+  if(!invoice||seen.has(invoice.number))throw Error('Choose each saved invoice once.');
+  seen.add(invoice.number);
+  if(currency!==undefined&&currency!==invoice.currency||current&&invoice.currency!==current.currency)throw Error('All selected invoices must use the receipt currency.');
+  currency=invoice.currency;
+  if(!Number.isFinite(allocation.amount)||allocation.amount<=0||allocation.amount!==round(allocation.amount))throw Error('Enter a positive amount with up to two decimals for each invoice.');
+  const available=round(Math.max(0,invoiceTotals(invoice).total-invoice.paid+(old.get(invoice.number)||0)));
+  if(allocation.amount>available)throw Error('The amount against '+invoice.number+' cannot exceed '+paymentMoney(available,currency)+'.');
+  sum=round(sum+allocation.amount);
+ }
+ if(sum!==Number(values.amount))throw Error('Amounts allocated to invoices must equal the total amount received.');
+ const numbering=editing?datedLedgerEdit(current,db.payments,'receiptNumber','TG-RCT-',values.date):
+  {receiptNumber:nextDatedLedgerNumber(db.payments,'receiptNumber','TG-RCT-',values.date),recordedAt:new Date().toISOString()};
+ const payment={...current,id,...numbering,invoiceNumber:allocations[0].invoiceNumber,
+  allocations:allocations.map(a=>({...a})),date:values.date,amount:Number(values.amount),currency,
+  method:values.method,bankId:selectedBankId(values),reference:String(values.reference||'').trim(),notes:String(values.notes||'').trim()};
+ if(!validPayment(payment))throw Error('Enter a valid date and receipt amount.');
+ if(!editing&&db.payments.length>=10000)throw Error('Payment history is full.');
+ const affected=applyReceiptBalances(current,payment);
+ if(editing)Object.assign(current,payment);else db.payments.push(payment);
+ syncPaymentInvoice(affected.find(invoice=>invoice.number===data.number)||affected[0]);
+ return editing?current:payment;
+}
 function recordPayment(values,id=crypto.randomUUID()){
- const duplicate=db.payments.find(p=>p.id===id);if(duplicate)return duplicate;
- const invoice=db.invoices.find(i=>i.number===values.invoiceNumber);if(!invoice)throw Error('Choose a saved invoice.');
- const payment={id,receiptNumber:nextDatedLedgerNumber(db.payments,'receiptNumber','TG-RCT-',values.date),invoiceNumber:invoice.number,date:values.date,amount:Number(values.amount),currency:invoice.currency,method:values.method,bankId:selectedBankId(values),reference:String(values.reference||'').trim(),notes:String(values.notes||'').trim()};
- if(!validPayment(payment))throw Error('Enter a valid date and a payment amount with up to two decimal places.');
- if(payment.amount>invoiceTotals(invoice).balance)throw Error('The payment cannot exceed the remaining balance of '+paymentMoney(invoiceTotals(invoice).balance,invoice.currency)+'.');
- if(db.payments.length>=10000)throw Error('Payment history is full. Export a backup before continuing.');
- invoice.paid=round(invoice.paid+payment.amount);db.payments.push(payment);syncPaymentInvoice(invoice);return payment;
+ return saveAllocatedReceipt(values,id);
 }
 function editPayment(id,values){
- const current=db.payments.find(p=>p.id===id&&!p.deletedAt);if(!current)throw Error('This payment is no longer available for editing.');
- const invoice=db.invoices.find(i=>i.number===current.invoiceNumber);if(!invoice)throw Error('The payment invoice could not be found.');
- if(values.invoiceNumber&&values.invoiceNumber!==current.invoiceNumber)throw Error('A payment must remain linked to its original invoice.');
- const updated={...current,...datedLedgerEdit(current,db.payments,'receiptNumber','TG-RCT-',values.date),date:values.date,amount:Number(values.amount),method:values.method,bankId:selectedBankId(values),reference:String(values.reference||'').trim(),notes:String(values.notes||'').trim()};
- if(!validPayment(updated))throw Error('Enter a valid date and a payment amount with up to two decimal places.');
- const available=round(invoiceTotals(invoice).balance+current.amount);if(updated.amount>available)throw Error('The payment cannot exceed '+paymentMoney(available,invoice.currency)+'.');
- invoice.paid=round(invoice.paid-current.amount+updated.amount);Object.assign(current,updated);syncPaymentInvoice(invoice);return current;
+ return saveAllocatedReceipt(values,id,true);
 }
 function deletePayment(id){
- const payment=db.payments.find(p=>p.id===id&&!p.deletedAt);if(!payment)throw Error('This payment has already been deleted.');
- const invoice=db.invoices.find(i=>i.number===payment.invoiceNumber);if(!invoice)throw Error('The payment invoice could not be found.');
- payment.deletedAt=new Date().toISOString();invoice.paid=round(Math.max(0,invoice.paid-payment.amount));syncPaymentInvoice(invoice);return payment;
+ const payment=db.payments.find(item=>item.id===id&&!item.deletedAt);
+ if(!payment)throw Error('This receipt has already been deleted.');
+ const deleted={...payment,deletedAt:new Date().toISOString()};
+ const affected=applyReceiptBalances(payment,deleted);
+ Object.assign(payment,deleted);
+ syncPaymentInvoice(affected.find(invoice=>invoice.number===data.number)||affected[0]);
+ return payment;
 }
 function restorePayment(id){
- const payment=db.payments.find(p=>p.id===id&&p.deletedAt);if(!payment)throw Error('This payment is no longer in deleted payments.');
- const invoice=db.invoices.find(i=>i.number===payment.invoiceNumber);if(!invoice)throw Error('The payment invoice could not be found.');
- if(payment.amount>invoiceTotals(invoice).balance)throw Error('This payment cannot be restored because it would exceed the invoice balance.');
- delete payment.deletedAt;invoice.paid=round(invoice.paid+payment.amount);syncPaymentInvoice(invoice);return payment;
+ const payment=db.payments.find(item=>item.id===id&&item.deletedAt);
+ if(!payment)throw Error('This receipt is no longer in deleted payments.');
+ for(const allocation of receiptAllocations(payment)){
+  const invoice=db.invoices.find(item=>item.number===allocation.invoiceNumber);
+  if(!invoice||allocation.amount>invoiceTotals(invoice).balance)throw Error('This receipt cannot be restored because an invoice has insufficient balance.');
+ }
+ const restored={...payment};
+ delete restored.deletedAt;
+ const affected=applyReceiptBalances(payment,restored);
+ delete payment.deletedAt;
+ syncPaymentInvoice(affected.find(invoice=>invoice.number===data.number)||affected[0]);
+ return payment;
 }
+function setupReceiptAllocations(editing,eligible,selected){
+ const form=$('payment-form'),currency=$('receipt-currency');
+ let chosen=new Map(editing?receiptAllocations(editing).map(a=>[a.invoiceNumber,a.amount]):selected?[[selected.number,invoiceTotals(selected).balance]]:[]);
+ const old=new Map(editing?receiptAllocations(editing).map(a=>[a.invoiceNumber,a.amount]):[]);
+ currency.value=editing?.currency||selected?.currency||currency.options[0]?.value||'INR';
+ const available=invoice=>round(Math.max(0,invoiceTotals(invoice).total-invoice.paid+(old.get(invoice.number)||0)));
+ function autoAllocate(){
+  const amount=Number($('payment-amount').value);
+  let remaining=Number.isFinite(amount)?Math.max(0,Math.round(amount*100)):0;
+  for(const number of chosen.keys()){
+   const invoice=eligible.find(item=>item.number===number);
+   const allocated=Math.min(remaining,Math.round(available(invoice)*100));
+   chosen.set(number,allocated/100);
+   remaining-=allocated;
+  }
+ }
+ function summary(){
+  const allocated=round([...chosen.values()].reduce((sum,amount)=>sum+amount,0));
+  $('receipt-allocation-summary').textContent='Allocated '+paymentMoney(allocated,currency.value)+' · Remaining '+paymentMoney(round(Number($('payment-amount').value||0)-allocated),currency.value);
+ }
+ function render(){
+  const invoices=eligible.filter(invoice=>invoice.currency===currency.value);
+  const selectedInvoices=invoices.filter(invoice=>chosen.has(invoice.number));
+  const selector=$('receipt-invoice-selector');
+  $('receipt-invoice-selection').textContent=selectedInvoices.length===1?selectedInvoices[0].number:selectedInvoices.length?selectedInvoices.length+' invoices selected':'Select invoices';
+  selector.querySelector('summary').title=selectedInvoices.map(invoice=>invoice.number).join(', ');
+  $('receipt-invoice-options').innerHTML=invoices.map(invoice=>'<label class="receipt-invoice-option"><input type="checkbox" data-receipt-select="'+esc(invoice.number)+'" '+(chosen.has(invoice.number)?'checked':'')+'><span><strong>'+esc(invoice.number)+'</strong><small>'+esc(invoice.customer)+'</small></span><span>'+esc(paymentMoney(available(invoice),invoice.currency))+'</span></label>').join('');
+  $('receipt-allocation-rows').innerHTML=selectedInvoices.map(invoice=>'<tr><td>'+esc(invoice.number)+'<small style="display:block">'+esc(invoice.customer)+'</small></td><td>'+esc(paymentMoney(available(invoice),invoice.currency))+'</td><td><input type="number" data-receipt-amount="'+esc(invoice.number)+'" aria-label="Amount against '+esc(invoice.number)+'" min="0" step="0.01" max="'+available(invoice)+'" value="'+(chosen.get(invoice.number)??0)+'" required style="min-width:110px;width:140px"></td></tr>').join('')||'<tr><td colspan="3">Select invoices from the dropdown above.</td></tr>';
+  for(const checkbox of form.querySelectorAll('[data-receipt-select]')){
+   checkbox.onchange=()=>{
+    const number=checkbox.dataset.receiptSelect;
+    if(checkbox.checked)chosen.set(number,0);else chosen.delete(number);
+    autoAllocate();
+    render();
+    [...form.querySelectorAll('[data-receipt-select]')].find(input=>input.dataset.receiptSelect===number)?.focus();
+   };
+  }
+  for(const input of form.querySelectorAll('[data-receipt-amount]')){
+   input.oninput=()=>{chosen.set(input.dataset.receiptAmount,Number(input.value));summary();};
+  }
+  summary();
+ }
+ const selector=$('receipt-invoice-selector');
+ $('payment-dialog').addEventListener('click',event=>{
+  if(!event.composedPath().includes(selector))selector.open=false;
+ });
+ selector.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&selector.open){
+   event.preventDefault();
+   event.stopPropagation();
+   selector.open=false;
+   selector.querySelector('summary').focus();
+  }
+ });
+
+ $('payment-amount').removeAttribute('max');
+ $('payment-amount').value=editing?.amount??(selected?available(selected):0);
+ $('payment-amount').oninput=()=>{autoAllocate();render();};
+ currency.onchange=()=>{chosen=new Map();render();};
+ form.receiptAllocations=()=>[...chosen].filter(([,amount])=>amount>0).map(([invoiceNumber,amount])=>({invoiceNumber,amount}));
+ render();
+}
+
 const actionIcons={view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',open:'<path d="M14 3h7v7M21 3l-10 10"/><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/>',edit:'<path d="m16 3 5 5-12 12-6 1 1-6L16 3Z"/><path d="m14 5 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',restore:'<path d="M3 10a9 9 0 1 1 1 8M3 3v7h7"/>'};
 actionIcons.whatsapp='<path d="M20.6 11.6a8.6 8.6 0 0 1-12.7 7.6L3 20.5l1.3-4.8A8.6 8.6 0 1 1 20.6 11.6Z"/><path d="M8 7.5c-.5 1-.4 2.2.8 4 1.1 1.6 2.5 2.8 4.2 3.3 1.4.4 2.3-.1 2.7-1l-2.1-1.3-.9 1c-1.4-.5-2.4-1.5-3-2.8l.8-.9L9.3 7.5H8Z"/>';
 function iconAction(icon,label,attribute){return `<button type="button" class="icon-button ${icon==='delete'?'danger':''} ${icon==='whatsapp'?'whatsapp-share-button':''}" title="${esc(label)}" aria-label="${esc(label)}" ${attribute}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${actionIcons[icon]}</svg></button>`}
@@ -1121,33 +1292,56 @@ function paymentCard(payment,deleted=false){
  iconAction('download','Download A4 payment receipt '+context,`data-payment-pdf="${esc(payment.id)}"`)+
  iconAction('whatsapp','Share payment receipt '+paymentReceiptNumber(payment)+' via WhatsApp',`data-receipt-share="${esc(payment.id)}"`)+
  iconAction('delete','Delete payment '+context,`data-payment-delete="${esc(payment.id)}"`);
- return `<div class="record-card payment-card"><div><h2>${esc(paymentReceiptNumber(payment))}</h2><p>${esc(invoice.customer)} · ${date(payment.date)}</p><small>Invoice ${esc(payment.invoiceNumber)} · ${esc(payment.method)}${payment.bankId?' · '+esc(bankLabel(payment.bankId)):''}${payment.reference?' · '+esc(payment.reference):''}</small>${payment.notes?`<p>${esc(payment.notes)}</p>`:''}</div><div class="record-actions"><strong>${paymentMoney(payment.amount,payment.currency)}</strong><div class="icon-actions">${actions}</div></div></div>`;
+ return `<div class="record-card payment-card"><div><h2>${esc(paymentReceiptNumber(payment))}</h2><p>${esc([...new Set(receiptAllocations(payment).map(a=>db.invoices.find(i=>i.number===a.invoiceNumber)?.customer||'Customer'))].join(', '))} · ${date(payment.date)}</p><small>Invoice ${esc(receiptInvoiceNumbers(payment))} · ${esc(payment.method)}${payment.bankId?' · '+esc(bankLabel(payment.bankId)):''}${payment.reference?' · '+esc(payment.reference):''}</small>${payment.notes?`<p>${esc(payment.notes)}</p>`:''}</div><div class="record-actions"><strong>${paymentMoney(payment.amount,payment.currency)}</strong><div class="icon-actions">${actions}</div></div></div>`;
 }
 function paymentNotice(message,error=false){const notice=$('payment-notice');if(!notice)return;notice.textContent=message;notice.classList.toggle('error',error)}
+let receiptSearchQuery='';
 function receiptsView(){
- const active=db.payments.filter(p=>!p.deletedAt).sort((a,b)=>b.date.localeCompare(a.date)||Number(paymentReceiptNumber(b).slice(7))-Number(paymentReceiptNumber(a).slice(7)));
- const rows=active.map(p=>{const invoice=db.invoices.find(i=>i.number===p.invoiceNumber);return '<tr><td>'+esc(p.date.split('-').reverse().join('/'))+'</td><td><button type="button" class="receipt-number-link" data-payment-edit="'+esc(p.id)+'">'+esc(paymentReceiptNumber(p))+'</button></td><td>'+esc(invoice?.customer||'Customer')+'</td><td>'+esc(p.invoiceNumber)+'</td><td>'+esc(invoice?.subject||'—')+'</td><td>'+esc(p.method)+'</td><td>'+esc(p.bankId?bankLabel(p.bankId):'—')+'</td><td>'+esc(p.reference||'—')+'</td><td class="receipt-amount">'+esc(paymentMoney(p.amount,p.currency))+'</td><td><div class="icon-actions">'+(invoice?iconAction('view','View invoice '+p.invoiceNumber,'data-invoice-preview="'+esc(p.invoiceNumber)+'"'):'')+iconAction('open','Open invoice '+p.invoiceNumber,'data-open="'+esc(p.invoiceNumber)+'"')+iconAction('edit','Edit receipt '+paymentReceiptNumber(p),'data-payment-edit="'+esc(p.id)+'"')+iconAction('download','Download receipt '+paymentReceiptNumber(p),'data-payment-pdf="'+esc(p.id)+'"')+iconAction('whatsapp','Share receipt '+paymentReceiptNumber(p),'data-receipt-share="'+esc(p.id)+'"')+'</div></td></tr>';}).join('');
- $('records-view').innerHTML='<div class="records-heading"><div><span class="eyebrow">WORKSPACE</span><h1>Receipts</h1><p>Money received against sales invoices.</p></div><div class="payment-heading-actions"><span class="record-count">'+active.length+' receipt'+(active.length===1?'':'s')+'</span><button type="button" id="receipt-add" class="primary">+ Record receipt</button></div></div><p id="payment-notice" role="status"></p><div class="receipt-table-scroll"><table class="receipt-list-table" aria-label="Receipts"><thead><tr><th scope="col" aria-sort="descending">DATE</th><th scope="col">RECEIPT#</th><th scope="col">CUSTOMER NAME</th><th scope="col">INVOICE#</th><th scope="col">ORDER CODE</th><th scope="col">METHOD</th><th scope="col">BANK ACCOUNT</th><th scope="col">REFERENCE</th><th scope="col">AMOUNT</th><th scope="col">ACTIONS</th></tr></thead><tbody>'+(rows||'<tr><td colspan="10">No receipts yet. Record money received against a saved invoice.</td></tr>')+'</tbody></table></div>';
+ const active=db.payments.filter(p=>!p.deletedAt).sort((a,b)=>
+  (Date.parse(b.recordedAt)||Date.parse(b.date))-(Date.parse(a.recordedAt)||Date.parse(a.date))||
+  paymentReceiptNumber(b).localeCompare(paymentReceiptNumber(a),'en',{numeric:true})||b.id.localeCompare(a.id));
+ const rows=visible=>visible.map(p=>{const invoice=db.invoices.find(i=>i.number===p.invoiceNumber);return '<tr><td>'+esc(p.date.split('-').reverse().join('/'))+'</td><td><button type="button" class="receipt-number-link" data-payment-edit="'+esc(p.id)+'">'+esc(paymentReceiptNumber(p))+'</button></td><td>'+esc([...new Set(receiptAllocations(p).map(a=>db.invoices.find(i=>i.number===a.invoiceNumber)?.customer||'Customer'))].join(', '))+'</td><td>'+esc(receiptInvoiceNumbers(p))+'</td><td>'+esc(receiptAllocations(p).map(a=>db.invoices.find(i=>i.number===a.invoiceNumber)?.subject).filter(Boolean).join(', ')||'—')+'</td><td>'+esc(p.method)+'</td><td>'+esc(p.bankId?bankLabel(p.bankId):'—')+'</td><td>'+esc(p.reference||'—')+'</td><td class="receipt-amount">'+esc(paymentMoney(p.amount,p.currency))+'</td><td><div class="icon-actions">'+(invoice?iconAction('view','View invoice '+p.invoiceNumber,'data-invoice-preview="'+esc(p.invoiceNumber)+'"'):'')+iconAction('open','Open invoice '+p.invoiceNumber,'data-open="'+esc(p.invoiceNumber)+'"')+iconAction('edit','Edit receipt '+paymentReceiptNumber(p),'data-payment-edit="'+esc(p.id)+'"')+iconAction('download','Download receipt '+paymentReceiptNumber(p),'data-payment-pdf="'+esc(p.id)+'"')+iconAction('whatsapp','Share receipt '+paymentReceiptNumber(p),'data-receipt-share="'+esc(p.id)+'"')+'</div></td></tr>';}).join('');
+ $('records-view').innerHTML='<div class="records-heading"><div><span class="eyebrow">WORKSPACE</span><h1>Receipts</h1><p>Money received against sales invoices.</p></div><div class="payment-heading-actions"><span class="record-count" id="receipt-result-count" role="status">'+active.length+' receipt'+(active.length===1?'':'s')+'</span><button type="button" id="receipt-add" class="primary">+ Record receipt</button></div></div><p id="payment-notice" role="status"></p><div class="receipt-search-row"><label for="receipt-search">Search receipts</label><div><input type="search" id="receipt-search" placeholder="Receipt, invoice, customer, order code or reference" autocomplete="off"><button type="button" class="quiet" id="receipt-clear-search">Clear</button></div></div><div class="receipt-table-scroll"><table class="receipt-list-table" aria-label="Receipts"><thead><tr><th scope="col">DATE</th><th scope="col">RECEIPT#</th><th scope="col">CUSTOMER NAME</th><th scope="col">INVOICE#</th><th scope="col">ORDER CODE</th><th scope="col">METHOD</th><th scope="col">BANK ACCOUNT</th><th scope="col">REFERENCE</th><th scope="col">AMOUNT</th><th scope="col">ACTIONS</th></tr></thead><tbody>'+(rows(active)||'<tr><td colspan="10">No receipts yet. Record money received against a saved invoice.</td></tr>')+'</tbody></table></div>';
+ const search=$('receipt-search'),clear=$('receipt-clear-search');
+ const invoiceByNumber=new Map(db.invoices.map(invoice=>[invoice.number,invoice]));
+ const searchable=active.map(payment=>{
+  const invoices=receiptAllocations(payment).map(allocation=>invoiceByNumber.get(allocation.invoiceNumber));
+  const text=[paymentReceiptNumber(payment),receiptInvoiceNumbers(payment),payment.date,
+   payment.date.split('-').reverse().join('/'),date(payment.date),payment.reference,payment.notes,
+   payment.method,payment.bankId?bankLabel(payment.bankId):'',payment.amount,payment.currency,paymentMoney(payment.amount,payment.currency),
+   ...invoices.flatMap(invoice=>[invoice?.customer,invoice?.subject])].filter(value=>value!==undefined).join(' ').toLocaleLowerCase();
+  return {payment,text};
+ });
+ function renderResults(){
+  const words=receiptSearchQuery.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const visible=searchable.filter(row=>words.every(word=>row.text.includes(word))).map(row=>row.payment);
+  document.querySelector('.receipt-list-table tbody').innerHTML=rows(visible)||'<tr><td colspan="10">'+(active.length?'No receipts match your search.':'No receipts yet. Record money received against a saved invoice.')+'</td></tr>';
+  $('receipt-result-count').textContent=(words.length?visible.length+' of '+active.length:active.length)+' receipt'+(active.length===1?'':'s');
+  clear.disabled=!receiptSearchQuery;
+ }
+ search.value=receiptSearchQuery;
+ search.oninput=()=>{receiptSearchQuery=search.value;renderResults();};
+ clear.onclick=()=>{receiptSearchQuery='';search.value='';renderResults();search.focus();};
+ renderResults();
  $('receipt-add').onclick=()=>{showTab('payments');paymentsView('','','',true)};
 }
 
 function paymentsView(selectedNumber='',notice='',editingId='',openForm=false){
  const editing=db.payments.find(p=>p.id===editingId&&!p.deletedAt),activePayments=db.payments.filter(p=>!p.deletedAt),deletedPayments=db.payments.filter(p=>p.deletedAt);
- const eligible=db.invoices.filter(i=>invoiceTotals(i).balance>0||i.number===editing?.invoiceNumber),selected=eligible.find(i=>i.number===(editing?.invoiceNumber||selectedNumber))||eligible[0];
+ const eligible=db.invoices.filter(i=>(!editing||i.currency===editing.currency)&&(invoiceTotals(i).balance>0||editing&&receiptAllocations(editing).some(a=>a.invoiceNumber===i.number))),selected=eligible.find(i=>i.number===(editing?.invoiceNumber||selectedNumber))||eligible[0];
  const today=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const history=activePayments.slice().sort((a,b)=>Number(paymentReceiptNumber(b).slice(7))-Number(paymentReceiptNumber(a).slice(7))).map(p=>paymentCard(p)).join('');
  const deleted=deletedPayments.length?`<details class="deleted-payments"><summary>Deleted payments (${deletedPayments.length})</summary>${deletedPayments.slice().sort((a,b)=>Number(paymentReceiptNumber(b).slice(7))-Number(paymentReceiptNumber(a).slice(7))).map(p=>paymentCard(p,true)).join('')}</details>`:'';
- const formContent=eligible.length?`<div class="fields"><label class="full">Invoice<select name="invoiceNumber" id="payment-invoice" required ${editing?'disabled':''}>${eligible.map(i=>`<option value="${esc(i.number)}" ${i===selected?'selected':''}>${esc(i.number)} · ${esc(i.customer)} · ${esc(i.currency)}</option>`).join('')}</select></label>${editing?`<input type="hidden" name="invoiceNumber" value="${esc(editing.invoiceNumber)}">`:''}<div id="payment-balance" class="payment-breakdown full"></div><label>Amount received<input name="amount" id="payment-amount" type="number" min="0.01" step="0.01" required></label>${inputField('date','Payment date','date',true,editing?.date||today)}<label>Payment method<select name="method">${paymentMethods.map(m=>`<option ${m===(editing?.method||'UPI')?'selected':''}>${m}</option>`).join('')}</select></label>${bankSelectField(editing?.bankId||(editing?.method==='Cash'?'cash':''))}${inputField('reference','Transaction / receipt reference','text',false,editing?.reference||'')}${inputField('notes','Payment notes','textarea',false,editing?.notes||'')}</div><div class="record-form-actions"><button class="primary" type="submit">${editing?'Save payment changes':'Record received payment'}</button><button class="quiet" type="button" id="payment-cancel">Cancel</button></div><p id="payment-message" role="alert"></p>`:
+ const formContent=eligible.length?`<div class="fields"><label class="full">Receipt currency<select id="receipt-currency" ${editing?'disabled':''}>${[...new Set(eligible.map(i=>i.currency))].map(currency=>`<option value="${esc(currency)}">${esc(currency)}</option>`).join('')}</select></label><div class="full"><span class="receipt-selector-label">Invoices</span><details id="receipt-invoice-selector" class="receipt-invoice-selector"><summary><span id="receipt-invoice-selection">Select invoices</span><span aria-hidden="true">⌄</span></summary><div class="receipt-invoice-menu" id="receipt-invoice-options" role="group" aria-label="Select invoices"></div></details><div class="statement-scroll"><table class="customer-statement-table"><thead><tr><th>Invoice / customer</th><th>Available balance</th><th>Amount allocated</th></tr></thead><tbody id="receipt-allocation-rows"></tbody></table></div><p id="receipt-allocation-summary" role="status"></p></div><label>Amount received<input name="amount" id="payment-amount" type="number" min="0.01" step="0.01" required></label>${inputField('date','Payment date','date',true,editing?.date||today)}<label>Payment method<select name="method">${paymentMethods.map(m=>`<option ${m===(editing?.method||'UPI')?'selected':''}>${m}</option>`).join('')}</select></label>${bankSelectField(editing?.bankId||(editing?.method==='Cash'?'cash':''))}${inputField('reference','Transaction / receipt reference','text',false,editing?.reference||'')}${inputField('notes','Payment notes','textarea',false,editing?.notes||'')}</div><div class="record-form-actions"><button class="primary" type="submit">${editing?'Save payment changes':'Record received payment'}</button><button class="quiet" type="button" id="payment-cancel">Cancel</button></div><p id="payment-message" role="alert"></p>`:
  `<p class="hint">${db.invoices.length?'All saved invoices are paid.':'Save a draft invoice to record a payment against it.'}</p><button type="button" id="payment-create" class="quiet">Go to invoice editor</button>`;
- const legacyPaid=db.invoices.some(i=>i.paid>round(activePayments.filter(p=>p.invoiceNumber===i.number).reduce((sum,p)=>sum+p.amount,0)));
+ const legacyPaid=db.invoices.some(i=>i.paid>round(incomingAllocationRows(activePayments).filter(p=>p.invoiceNumber===i.number).reduce((sum,p)=>sum+p.amount,0)));
  $('records-view').innerHTML=`<div class="records-heading"><div><span class="eyebrow">WORKSPACE</span><h1>Record receipt</h1><p>Record money received. The first receipt changes a draft to a sales invoice.</p></div><div class="payment-heading-actions"><span class="record-count">${activePayments.length} payment${activePayments.length===1?'':'s'}</span><button class="primary payment-add-button" id="payment-add" type="button"><span aria-hidden="true">+</span> Record receipt</button></div></div><p id="payment-notice" role="status">${esc(notice)}</p><div class="record-list payment-history"><h2>Receipt history</h2>${history||'<div class="empty">No payments recorded yet.</div>'}${deleted}${legacyPaid?'<p class="hint">Existing amounts paid from older invoices remain included in their balances. Payment history lists payments recorded in this tab.</p>':''}</div><dialog id="payment-dialog" class="payment-dialog" aria-labelledby="payment-form-title"><form id="payment-form" class="record-form"><div class="payment-dialog-heading"><h2 id="payment-form-title">${editing?'Edit receipt':'Record receipt'}</h2><button class="icon-button" type="button" id="payment-close" aria-label="Close payment form" title="Close payment form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>${formContent}</form></dialog>`;
  const dialog=$('payment-dialog');$('payment-add').onclick=()=>paymentsView(selectedNumber,'','',true);$('payment-close').onclick=()=>dialog.close();dialog.onclose=()=>$('payment-add')?.focus();
  if(openForm||editing)dialog.showModal();
  if(!eligible.length){$('payment-create').onclick=()=>{dialog.close();showTab('editor')};return}
- function updateBalance(){const invoice=db.invoices.find(i=>i.number===$('payment-invoice').value),t=invoiceTotals(invoice);$('payment-balance').innerHTML=`<span>${invoiceTitle(invoice)}</span><span>Total <b>${paymentMoney(t.total,invoice.currency)}</b></span><span>Received <b>${paymentMoney(invoice.paid,invoice.currency)}</b></span><span>Balance due <b>${paymentMoney(t.balance,invoice.currency)}</b></span>`;$('payment-amount').max=round(t.balance+(editing?.amount||0));$('payment-amount').value=editing?.amount??round(t.balance)}
- $('payment-invoice').onchange=updateBalance;updateBalance();
+ setupReceiptAllocations(editing,eligible,selected);
  $('payment-cancel').onclick=()=>dialog.close();
- $('payment-form').onsubmit=e=>{e.preventDefault();const submit=e.target.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;try{const values=Object.fromEntries(new FormData(e.target));values.date=parseDisplayDate(values.date);if(!values.date)throw Error('Enter payment date as DD - MM - YYYY.');const payment=editing?editPayment(editing.id,values):recordPayment(values);paymentsView(payment.invoiceNumber,editing?'Payment updated. Invoice balance recalculated.':'Payment of '+paymentMoney(payment.amount,payment.currency)+' recorded against '+payment.invoiceNumber+'. Invoice is now a Sales Invoice.');$('payment-add').focus()}catch(error){$('payment-message').textContent=error.message;submit.disabled=false}};
+ $('payment-form').onsubmit=e=>{e.preventDefault();const submit=e.target.querySelector('[type="submit"]');if(submit.disabled)return;submit.disabled=true;try{const values=Object.fromEntries(new FormData(e.target));values.allocations=e.target.receiptAllocations();values.invoiceNumber=values.allocations[0]?.invoiceNumber;values.date=parseDisplayDate(values.date);if(!values.date)throw Error('Enter payment date as DD - MM - YYYY.');const payment=editing?editPayment(editing.id,values):recordPayment(values);paymentsView(payment.invoiceNumber,editing?'Payment updated. Invoice balance recalculated.':'Payment of '+paymentMoney(payment.amount,payment.currency)+' recorded against '+payment.invoiceNumber+'. Invoice is now a Sales Invoice.');$('payment-add').focus()}catch(error){$('payment-message').textContent=error.message;submit.disabled=false}};
 }
 $('records-view').addEventListener('click',async event=>{
  const button=event.target.closest('button');if(!button)return;
@@ -1298,8 +1492,8 @@ $('records-view').addEventListener('toggle',e=>{
  if(card.open)expandedCustomerIds.add(card.dataset.customerId);
  else expandedCustomerIds.delete(card.dataset.customerId);
 },true);
-$('records-view').addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;if(target.dataset.recordPayment){const invoice=db.invoices.find(i=>i.number===target.dataset.recordPayment);if(invoice&&invoiceTotals(invoice).balance>0)showTab('payments',invoice.number)}else if(target.dataset.open){const invoice=db.invoices.find(i=>i.number===target.dataset.open);if(!invoice)return;db.draftSourceNumber=invoice.number;data=structuredClone(invoice);persist();showTab('editor')}else if(target.dataset.invoiceDelete){const number=target.dataset.invoiceDelete;if(db.payments.some(p=>p.invoiceNumber===number)){$('invoice-notice').textContent=number+' has payment history and cannot be deleted.';return}$('invoice-delete-number').textContent=number;$('invoice-delete-dialog').dataset.number=number;$('invoice-delete-dialog').showModal()}else if(target.dataset.edit){editId=target.dataset.edit;if(activeTab==='customers')customerFormOpen=true;records()}else if(target.dataset.delete){if(!confirm('Delete this '+configs[activeTab].singular+'? Existing invoices will keep their details.'))return;db[activeTab]=db[activeTab].filter(c=>c.id!==target.dataset.delete);editId=null;persist();form();records()}});
-function deleteSavedInvoice(number){if(!db.invoices.some(i=>i.number===number))return false;if(db.payments.some(p=>p.invoiceNumber===number))return false;db.invoices=db.invoices.filter(i=>i.number!==number);if(db.draftSourceNumber===number)db.draftSourceNumber='';if(data.number===number){data={...structuredClone(data),number:'',customerId:'',customer:'',customerAddress:'',customerType:'B2C',customerGstin:'',place:'',pan:'',subject:'',paid:0,invoiceType:'draft',items:[{description:'',hsn:'',qty:1,rate:0,...defaultItemTax()}]}}persist();form();records();$('invoice-notice').textContent=number+' deleted.';return true}$('invoice-delete-no').onclick=()=>$('invoice-delete-dialog').close();$('invoice-delete-yes').onclick=()=>{const number=$('invoice-delete-dialog').dataset.number;$('invoice-delete-dialog').close();deleteSavedInvoice(number)};function downloadJSON(value,filename){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function downloadRawData(value,filename){const url=URL.createObjectURL(new Blob([value],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('previous-draft').onclick=()=>{let previous=window.previousInvoiceDraft;try{previous||=JSON.parse(localStorage.getItem(STORE+'-previous-draft')||'null')}catch{}if(previous)downloadJSON(previous,'travelog-previous-draft.json');else $('message').textContent='No previous draft has been preserved yet.'};$('backup').onclick=()=>{if(storageBlocked){downloadRawData(invalidLocalRaw,'travelog-unreadable-local-data.txt');return}persist();downloadJSON(db,'travelog-workspace-backup.json')};$('invalid-local-export').onclick=()=>{let raw=invalidLocalRaw;try{raw||=localStorage.getItem(STORE+'-invalid-recovery')}catch{}if(raw)downloadRawData(raw,'travelog-preserved-local-data.txt')};
+$('records-view').addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;if(target.dataset.recordPayment){const invoice=db.invoices.find(i=>i.number===target.dataset.recordPayment);if(invoice&&invoiceTotals(invoice).balance>0)showTab('payments',invoice.number)}else if(target.dataset.open){const invoice=db.invoices.find(i=>i.number===target.dataset.open);if(!invoice)return;db.draftSourceNumber=invoice.number;data=structuredClone(invoice);persist();showTab('editor')}else if(target.dataset.invoiceDelete){const number=target.dataset.invoiceDelete;if(db.payments.some(p=>receiptAllocations(p).some(a=>a.invoiceNumber===number))){$('invoice-notice').textContent=number+' has payment history and cannot be deleted.';return}$('invoice-delete-number').textContent=number;$('invoice-delete-dialog').dataset.number=number;$('invoice-delete-dialog').showModal()}else if(target.dataset.edit){editId=target.dataset.edit;if(activeTab==='customers')customerFormOpen=true;records()}else if(target.dataset.delete){if(!confirm('Delete this '+configs[activeTab].singular+'? Existing invoices will keep their details.'))return;db[activeTab]=db[activeTab].filter(c=>c.id!==target.dataset.delete);editId=null;persist();form();records()}});
+function deleteSavedInvoice(number){if(!db.invoices.some(i=>i.number===number))return false;if(db.payments.some(p=>receiptAllocations(p).some(a=>a.invoiceNumber===number)))return false;db.invoices=db.invoices.filter(i=>i.number!==number);if(db.draftSourceNumber===number)db.draftSourceNumber='';if(data.number===number){data={...structuredClone(data),number:'',customerId:'',customer:'',customerAddress:'',customerType:'B2C',customerGstin:'',place:'',pan:'',subject:'',paid:0,invoiceType:'draft',items:[{description:'',hsn:'',qty:1,rate:0,...defaultItemTax()}]}}persist();form();records();$('invoice-notice').textContent=number+' deleted.';return true}$('invoice-delete-no').onclick=()=>$('invoice-delete-dialog').close();$('invoice-delete-yes').onclick=()=>{const number=$('invoice-delete-dialog').dataset.number;$('invoice-delete-dialog').close();deleteSavedInvoice(number)};function downloadJSON(value,filename){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}function downloadRawData(value,filename){const url=URL.createObjectURL(new Blob([value],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('previous-draft').onclick=()=>{let previous=window.previousInvoiceDraft;try{previous||=JSON.parse(localStorage.getItem(STORE+'-previous-draft')||'null')}catch{}if(previous)downloadJSON(previous,'travelog-previous-draft.json');else $('message').textContent='No previous draft has been preserved yet.'};$('backup').onclick=()=>{if(storageBlocked){downloadRawData(invalidLocalRaw,'travelog-unreadable-local-data.txt');return}persist();downloadJSON(db,'travelog-workspace-backup.json')};$('invalid-local-export').onclick=()=>{let raw=invalidLocalRaw;try{raw||=localStorage.getItem(STORE+'-invalid-recovery')}catch{}if(raw)downloadRawData(raw,'travelog-preserved-local-data.txt')};
 $('restore').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>20000000)throw Error();const value=JSON.parse(await file.text());if(!validDB(value))throw Error();const normalized=normalizeDB(value);if(!confirm('Replace this browser’s workspace with the backup? Export your current backup first if you want to keep it.'))return;const oldNext=db.next;prepareWorkspaceReplacement();db=normalized;db.next=Math.max(db.next,oldNext);migrateInvoiceSeries(db);syncSequence();data=structuredClone(db.draft);suggestInvoiceNumber();persist();showTab('editor');$('storage-status').textContent='Workspace restored.'}catch(error){$('storage-status').textContent=error?.message==='cloud-recovery-unavailable'?'Could not preserve the unreadable local data. Export it before restoring.':'Could not restore. Choose a valid workspace backup.'}finally{e.target.value=''}};
 const originalImport=$('import').onchange;$('import').onchange=async e=>{const before=structuredClone(data),beforeSource=db.draftSourceNumber;await originalImport(e);if($('message').textContent==='Invoice imported.'){if(!validIsoDate(data.date)||!validIsoDate(data.due)){data=before;db.draftSourceNumber=beforeSource;form();$('message').textContent='Invoice import has an invalid date. Use YYYY-MM-DD in the JSON file.';return}const existing=db.invoices.find(i=>[i.number,i.previousInvoiceNumber].some(number=>number&&invoiceNumberKey(number)===invoiceNumberKey(data.number)));if(existing&&!confirm('This number matches a saved invoice. Import it for editing?')){data=before;db.draftSourceNumber=beforeSource;form();return}db.draftSourceNumber=existing?.number||'';data.number=existing?.number||canonicalInvoiceNumber(data.number)||nextInvoiceNumber(data.date);suggestInvoiceNumber();syncSequence();form()}};
 form();updateInvalidExport();if(loadWarning){$('storage-status').textContent=loadWarning;$('draft-status').textContent=loadWarning;if(storageBlocked)$('backup').textContent='Export unreadable data'}
@@ -1621,7 +1815,7 @@ function profitLossView(){
 let statementCustomer='';
 function customerStatementData(customer){
  const invoices=db.invoices.filter(i=>i.customer===customer&&invoiceTitle(i)==='SALES INVOICE'),groups=new Map();
- for(const invoice of invoices){if(!groups.has(invoice.currency))groups.set(invoice.currency,[]);const rows=groups.get(invoice.currency),total=invoiceTotals(invoice);rows.push({date:invoice.date,reference:invoice.number,description:invoice.subject?'Invoice · '+invoice.subject:'Sales invoice',debit:total.total,credit:0,rank:0});const receipts=db.payments.filter(r=>!r.deletedAt&&r.invoiceNumber===invoice.number);let recorded=0;for(const r of receipts){recorded=round(recorded+r.amount);rows.push({date:r.date,reference:paymentReceiptNumber(r),description:'Receipt against '+invoice.number,debit:0,credit:r.amount,rank:1});}const legacy=round(invoice.paid-recorded);if(legacy)rows.push({date:invoice.date,reference:invoice.number,description:'Previously recorded payment (receipt date unavailable)',debit:legacy<0?-legacy:0,credit:legacy>0?legacy:0,rank:2});}
+ for(const invoice of invoices){if(!groups.has(invoice.currency))groups.set(invoice.currency,[]);const rows=groups.get(invoice.currency),total=invoiceTotals(invoice);rows.push({date:invoice.date,reference:invoice.number,description:invoice.subject?'Invoice · '+invoice.subject:'Sales invoice',debit:total.total,credit:0,rank:0});const receipts=incomingAllocationRows().filter(r=>!r.deletedAt&&r.invoiceNumber===invoice.number);let recorded=0;for(const r of receipts){recorded=round(recorded+r.amount);rows.push({date:r.date,reference:paymentReceiptNumber(r),description:'Receipt against '+invoice.number,debit:0,credit:r.amount,rank:1});}const legacy=round(invoice.paid-recorded);if(legacy)rows.push({date:invoice.date,reference:invoice.number,description:'Previously recorded payment (receipt date unavailable)',debit:legacy<0?-legacy:0,credit:legacy>0?legacy:0,rank:2});}
  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([currency,rows])=>{rows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank||a.reference.localeCompare(b.reference));let balance=0,debits=0,credits=0;for(const row of rows){debits=round(debits+row.debit);credits=round(credits+row.credit);balance=round(balance+row.debit-row.credit);row.balance=balance;}return{currency,rows,debits,credits,balance};});
 }
 function customerStatementView(){
@@ -1674,12 +1868,199 @@ function tcsReportRows(range){
  }
  return groups;
 }
+function downloadReportBlob(blob,filename){
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;
+ link.download=filename;
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function tcsReportPdfPages(groups,range){
+ const pages=[],ink='#142d48',blue='#1460c5',muted='#506781';
+ let page,y;
+ const text=(value,x,baseline,size=3.2,bold=false,color=ink,width,align='left')=>
+  page.commands.push({type:'text',text:String(value),x,y:baseline,size,bold,color,width,align});
+ const rect=(x,top,width,height,color)=>page.commands.push({type:'rect',x,y:top,width,height,color});
+ for(const [currency,{rows,total}] of groups){
+  function startPage(){
+   page={commands:[]};
+   pages.push(page);
+   page.commands.push({type:'logo',x:12,y:11,width:45,height:45*COMPANY_LOGO.pixelHeight/COMPANY_LOGO.pixelWidth});
+   text('TCS Report',198,20,6,true,ink,130,'right');
+   text(range.label,198,29,3.3,false,muted,130,'right');
+   rect(12,35,186,.5,blue);
+   text(currency+' · '+rows.length+' invoices',12,45,3.5,true);
+   text('Total TCS '+paymentMoney(total,currency),198,45,4,true,blue,120,'right');
+   rect(12,52,186,11,ink);
+   text('Invoice date',15,59,3,true,'#ffffff');
+   text('Invoice number',43,59,3,true,'#ffffff');
+   text('Customer',90,59,3,true,'#ffffff');
+   text('TCS rate',163,59,3,true,'#ffffff',20,'right');
+   text('TCS amount',195,59,3,true,'#ffffff',30,'right');
+   y=63;
+  }
+  startPage();
+  for(const [index,{invoice,tcs}] of rows.entries()){
+   const columns=[
+    wrapPdfText(date(invoice.date),25,2.9),
+    wrapPdfText(invoice.number,43,3),
+    wrapPdfText(invoice.customer,49,3)
+   ];
+   const lineCount=Math.max(...columns.map(lines=>lines.length));
+   if(y+lineCount*4.4+7>265)startPage();
+   let offset=0;
+   while(offset<lineCount){
+    const count=Math.min(lineCount-offset,Math.floor((265-y-7)/4.4));
+    const height=count*4.4+7;
+    if(index%2===0)rect(12,y,186,height,'#f3f7fc');
+    columns.forEach((lines,col)=>{
+     lines.slice(offset,offset+count).forEach((line,i)=>text(line,[15,43,90][col],y+6+i*4.4,col===0?2.9:3));
+    });
+    if(offset===0){
+     text(num(invoice.tcs)+'%',163,y+6,3,false,ink,20,'right');
+     text(paymentMoney(tcs,currency),195,y+6,3.1,true,ink,30,'right');
+    }
+    y+=height;
+    rect(12,y,186,.2,'#d9e4ef');
+    offset+=count;
+    if(offset<lineCount)startPage();
+   }
+  }
+  rect(12,y,186,12,'#edf4fc');
+  text('Total TCS invoiced ('+currency+')',15,y+8,3.4,true,blue,130);
+  text(paymentMoney(total,currency),195,y+8,3.5,true,blue,45,'right');
+ }
+ pages.forEach((item,index)=>{
+  page=item;
+  rect(12,282,186,.3,'#d9e4ef');
+  text('TCS on saved sales invoices by invoice date',12,289,2.8,false,muted,145);
+  text('Page '+(index+1)+' of '+pages.length,198,289,2.8,false,muted,35,'right');
+ });
+ return pages;
+}
+// Store the Open XML parts in a ZIP archive using the uncompressed ZIP method.
+function reportZip(files){
+ const encoder=new TextEncoder(),parts=[],directory=[];
+ let offset=0;
+ for(const [name,content] of Object.entries(files)){
+  const filename=encoder.encode(name),bytes=encoder.encode(content);
+  let crc=0xffffffff;
+  for(const byte of bytes){
+   crc^=byte;
+   for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  crc=(crc^0xffffffff)>>>0;
+  const local=new Uint8Array(30+filename.length),header=new DataView(local.buffer);
+  header.setUint32(0,0x04034b50,true);
+  header.setUint16(4,20,true);
+  header.setUint16(12,33,true);
+  header.setUint32(14,crc,true);
+  header.setUint32(18,bytes.length,true);
+  header.setUint32(22,bytes.length,true);
+  header.setUint16(26,filename.length,true);
+  local.set(filename,30);
+  const central=new Uint8Array(46+filename.length),entry=new DataView(central.buffer);
+  entry.setUint32(0,0x02014b50,true);
+  entry.setUint16(4,20,true);
+  entry.setUint16(6,20,true);
+  entry.setUint16(14,33,true);
+  entry.setUint32(16,crc,true);
+  entry.setUint32(20,bytes.length,true);
+  entry.setUint32(24,bytes.length,true);
+  entry.setUint16(28,filename.length,true);
+  entry.setUint32(42,offset,true);
+  central.set(filename,46);
+  parts.push(local,bytes);
+  directory.push(central);
+  offset+=local.length+bytes.length;
+ }
+ const size=directory.reduce((sum,part)=>sum+part.length,0);
+ const end=new Uint8Array(22),view=new DataView(end.buffer);
+ view.setUint32(0,0x06054b50,true);
+ view.setUint16(8,directory.length,true);
+ view.setUint16(10,directory.length,true);
+ view.setUint32(12,size,true);
+ view.setUint32(16,offset,true);
+ return new Blob([...parts,...directory,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function tcsReportExcel(groups,range){
+ const xml=value=>String(value??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ const files={},sheets=[];
+ for(const [currency,{rows,total}] of groups){
+  const index=sheets.length+1;
+  sheets.push('<sheet name="'+xml(currency)+'" sheetId="'+index+'" r:id="rId'+index+'"/>');
+  function cell(value,col,row,style=0){
+   const address=String.fromCharCode(65+col)+row;
+   return typeof value==='number'?'<c r="'+address+'" s="'+style+'"><v>'+value+'</v></c>':
+    '<c r="'+address+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xml(value)+'</t></is></c>';
+  }
+  const amountColumns=[6,8,10,12,13,15,16,17,18],rateColumns=[7,9,11,14];
+  const details=rows.map(({invoice,tcs})=>{
+   const totals=invoiceTotals(invoice);
+   const serviceCharge=round(invoice.items.filter(item=>/^service[\s-]*charges?$/i.test(item.description.trim()))
+    .reduce((sum,item)=>sum+round(item.qty*item.rate),0));
+   const rate=key=>{
+    const rates=[...new Set(invoice.items.map(item=>lineTax(item,invoice)[key]))].sort((a,b)=>a-b);
+    return rates.length<=1?(rates[0]||0)/100:rates.map(value=>value+'%').join(', ');
+   };
+   return [date(invoice.date),invoice.number,invoice.customer,invoice.pan||'',invoice.customerAddress||'',
+    invoice.customerGstin||'',totals.subtotal,rate('cgst'),totals.cgst,rate('sgst'),totals.sgst,
+    rate('igst'),totals.igst,round(totals.cgst+totals.sgst+totals.igst),invoice.tcs/100,tcs,totals.roundOff,totals.total,serviceCharge];
+  });
+  const totalsRow=Array(19).fill('');
+  totalsRow[0]='Totals';
+  for(const col of amountColumns)totalsRow[col]=round(details.reduce((sum,row)=>sum+row[col],0));
+  totalsRow[15]=total;
+  const data=[
+   ['TCS Report'],[range.label],['Currency',currency],[],
+   ['Invoice date','Invoice number','Customer','PAN card number','Address','Customer GSTIN',
+    'Amount before GST','CGST rate','CGST amount','SGST rate','SGST amount','IGST rate','IGST amount',
+    'Total GST','TCS rate','TCS amount','Round-off','Invoice amount (incl. GST and TCS)','Service charge (before GST)'],
+   ...details,totalsRow
+  ];
+  const body=data.map((values,i)=>{
+   const row=i+1,last=i===data.length-1;
+   const addressLines=String(values[4]||'').split(/\r?\n/).reduce((sum,line)=>sum+Math.max(1,Math.ceil(line.length/55)),0);
+   const height=i===0?30:i===4?26:Math.max(32,addressLines*16);
+   return '<row r="'+row+'" ht="'+height+'" customHeight="1">'+
+    values.map((value,col)=>cell(value,col,row,i===0?1:i===4?2:last?(amountColumns.includes(col)?6:2):i>=5?(rateColumns.includes(col)?4:amountColumns.includes(col)?5:3):0)).join('')+'</row>';
+  }).join('');
+  const last=data.length-1;
+  files['xl/worksheets/sheet'+index+'.xml']='<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="2" width="30" customWidth="1"/><col min="3" max="3" width="52" customWidth="1"/><col min="4" max="4" width="24" customWidth="1"/><col min="5" max="5" width="60" customWidth="1"/><col min="6" max="6" width="25" customWidth="1"/><col min="7" max="19" width="24" customWidth="1"/></cols><sheetData>'+body+'</sheetData><autoFilter ref="A5:S'+last+'"/><mergeCells count="2"><mergeCell ref="A1:S1"/><mergeCell ref="A2:S2"/></mergeCells><pageSetup paperSize="9" orientation="landscape"/></worksheet>';
+ }
+ const count=sheets.length;
+ files['[Content_Types].xml']='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+Array.from({length:count},(_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
+ files['_rels/.rels']='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+ files['xl/workbook.xml']='<workbook xmlns="'+ns+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.join('')+'</sheets></workbook>';
+ files['xl/_rels/workbook.xml.rels']='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+Array.from({length:count},(_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(count+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+ const alignment='<alignment vertical="center" wrapText="1"/>';
+ files['xl/styles.xml']='<styleSheet xmlns="'+ns+'"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="20"/><color rgb="FF1460C5"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF142D48"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" applyAlignment="1">'+alignment+'</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1">'+alignment+'</xf><xf numFmtId="10" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="2" fillId="2" borderId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ return reportZip(files);
+}
+async function exportTcsReport(format,groups,range,button){
+ if(!groups.size||button.disabled)return;
+ const label=button.textContent;
+ button.disabled=true;
+ button.textContent='Preparing…';
+ try{
+  const blob=format==='pdf'?await receiptPdfFile(tcsReportPdfPages(groups,range),'TCS Report - '+range.label):tcsReportExcel(groups,range);
+  downloadReportBlob(blob,'TCS Report - '+range.start+' to '+range.end+'.'+format);
+ }catch(error){
+  $('tcs-report-error').textContent='Export failed. '+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent=label;
+ }
+}
+
 function tcsReportView(){
  const {period,month,year,start,end}=tcsFilter;
- const cards=[...tcsReportRows(tcsReportRange)].map(([currency,{rows,total}])=>
+ const groups=tcsReportRows(tcsReportRange),exportRange={...tcsReportRange};
+ const cards=[...groups].map(([currency,{rows,total}])=>
   `<section class="report-currency"><div class="report-currency-heading"><h2>${esc(currency)}</h2><span>${rows.length} invoices</span></div><div class="statement-scroll"><table class="customer-statement-table"><thead><tr><th scope="col">Invoice date</th><th scope="col">Invoice number</th><th scope="col">Customer</th><th scope="col">TCS rate</th><th scope="col">TCS amount</th></tr></thead><tbody>${rows.map(({invoice,tcs})=>`<tr><td>${date(invoice.date)}</td><td>${esc(invoice.number)}</td><td>${esc(invoice.customer)}</td><td>${num(invoice.tcs)}%</td><td>${paymentMoney(tcs,currency)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="4">Total TCS invoiced</th><td>${paymentMoney(total,currency)}</td></tr></tfoot></table></div></section>`).join('');
  $('records-view').innerHTML=`
-  <div class="records-heading"><div><span class="eyebrow">REPORTS</span><h1>TCS Report</h1><p>TCS on saved sales invoices by invoice date · ${esc(tcsReportRange.label)}</p></div><button type="button" class="quiet" id="tcs-report-back">Back to reports</button></div>
+  <div class="records-heading"><div><span class="eyebrow">REPORTS</span><h1>TCS Report</h1><p>TCS on saved sales invoices by invoice date · ${esc(tcsReportRange.label)}</p></div><div class="payment-heading-actions"><button type="button" class="primary" id="tcs-export-pdf" ${groups.size?"":"disabled"}>Export PDF</button><button type="button" class="quiet" id="tcs-export-excel" ${groups.size?"":"disabled"}>Export Excel</button><button type="button" class="quiet" id="tcs-report-back">Back to reports</button></div></div>
   <form id="tcs-report-filter" class="pl-filter">
    <label>View by<select name="period">
     <option value="month" ${period==='month'?'selected':''}>Month</option>
@@ -1693,6 +2074,8 @@ function tcsReportView(){
    <button type="submit" class="primary">View report</button><p id="tcs-report-error" role="alert"></p>
   </form>
   ${cards||'<div class="empty">No sales invoices with TCS in this period.</div>'}`;
+ $('tcs-export-pdf').onclick=e=>exportTcsReport('pdf',groups,exportRange,e.currentTarget);
+ $('tcs-export-excel').onclick=e=>exportTcsReport('xlsx',groups,exportRange,e.currentTarget);
  $('tcs-report-back').onclick=()=>{reportMode='overview';reportsView()};
  const form=$('tcs-report-filter'),fields=form.elements;
  const updateFields=()=>{
@@ -2065,8 +2448,22 @@ async function downloadSupplierStatement(supplier,groups,button){
   button.textContent='Export PDF';
  }
 }
+function receiptCombinedTotals(payment){
+ const invoices=receiptAllocations(payment).map(a=>db.invoices.find(i=>i.number===a.invoiceNumber));
+ if(invoices.some(i=>!i))throw Error('A receipt invoice could not be found.');
+ return invoices.reduce((sum,invoice)=>{
+  const totals=invoiceTotals(invoice);
+  return {total:round(sum.total+totals.total),balance:round(sum.balance+totals.balance),paid:round(sum.paid+invoice.paid)};
+ },{total:0,balance:0,paid:0});
+}
 function paymentReceiptPages(payment,invoice){
- const pages=[],blue='#1460c5',ink='#21364f',muted='#64758a',line='#dfe6ee',receiptNumber=paymentReceiptNumber(payment),invoiceSummary=invoiceTotals(invoice);let current,y;
+ const allocationDetails=receiptAllocations(payment);
+ const combined=receiptCombinedTotals(payment);
+ const linked=allocationDetails.map(a=>db.invoices.find(i=>i.number===a.invoiceNumber));
+ const customers=[...new Set(linked.map(i=>i.customer))];
+ invoice={...invoice,paid:combined.paid,customer:customers.join(', '),...(customers.length>1?{customerAddress:'',place:'',customerGstin:'',subject:''}:{})};
+
+ const pages=[],blue='#1460c5',ink='#21364f',muted='#64758a',line='#dfe6ee',receiptNumber=paymentReceiptNumber(payment),invoiceSummary=combined;let current,y;
  const text=(value,x,baseline,{size=3.2,bold=false,color=ink,align='left',width}={})=>current.commands.push({type:'text',text:String(value??''),x,y:baseline,size,bold,color,align,width});
  const rect=(x,y,width,height,color)=>current.commands.push({type:'rect',x,y,width,height,color});
  const stroke=(x1,y1,x2,y2,color=line,width=.25)=>current.commands.push({type:'line',x1,y1,x2,y2,color,width});
@@ -2085,14 +2482,22 @@ function paymentReceiptPages(payment,invoice){
   const rows=wrap(value,120,3.1);let first=true;
   for(const row of rows){const oldPage=pages.length;ensure(5);if(first||pages.length!==oldPage)text(label+(first?'':' (cont.)'),15,y,{size:3,color:muted,width:52});text(row,72,y,{size:3.1});y+=4.5;first=false}y+=3.5;
  }
+ if(allocationDetails.length>1){
+  ensure(15);copy('INVOICE ALLOCATIONS',{bold:true,color:blue});y+=3;
+  for(const allocation of allocationDetails){
+   const saved=linked.find(i=>i.number===allocation.invoiceNumber);
+   copy(allocation.invoiceNumber+' · '+saved.customer+' · '+paymentMoney(allocation.amount,payment.currency),{size:3.1});
+   y+=2;
+  }
+ }
  y+=6;ensure(47);rect(15,y,180,46,'#edf4fc');text('AMOUNT RECEIVED',22,y+10,{size:2.8,bold:true,color:blue});text(paymentMoney(payment.amount,payment.currency),22,y+31,{size:8,bold:true,color:blue,width:80});
- stroke(109,y+7,109,y+40,'#cddff5');text('CURRENT INVOICE SUMMARY',118,y+8,{size:2.35,bold:true,color:muted});text(payment.invoiceNumber,118,y+15,{size:3.2,bold:true,color:blue,width:70});
+ stroke(109,y+7,109,y+40,'#cddff5');text(allocationDetails.length>1?'SELECTED INVOICES SUMMARY':'CURRENT INVOICE SUMMARY',118,y+8,{size:2.35,bold:true,color:muted});text(allocationDetails.length>1?allocationDetails.length+' invoices':payment.invoiceNumber,118,y+15,{size:3.2,bold:true,color:blue,width:70});
  for(const [index,[label,value]] of [['Invoice total',invoiceSummary.total],['Total received',invoice.paid],['Balance receivable',invoiceSummary.balance]].entries()){const balance=index===2,at=y+23+index*8;text(label,118,at,{size:2.8,bold:balance,color:balance?blue:ink,width:40});text(paymentMoney(value,invoice.currency),188,at,{size:2.8,bold:balance,color:balance?blue:ink,align:'right',width:28})}
  y+=52;
  const previous=data;let wordsCopy;try{data={...invoice,currency:payment.currency};wordsCopy=amountWords(payment.amount)}finally{data=previous}
  copy(wordsCopy,{size:3.1,color:muted});y+=6;
  if(payment.notes){ensure(14);rule(y-2);text('PAYMENT NOTES',15,y+5,{size:2.6,color:muted});y+=12;copy(payment.notes,{size:3.1});y+=6}
- ensure(10);copy('Payment received against the invoice above.',{size:3,color:muted});y+=3;
+ ensure(10);copy('Payment received against the selected invoice(s).',{size:3,color:muted});y+=3;
  ensure(12);y+=6;text(DOCUMENT_NOTICE,105,y,{size:2.8,color:muted,align:'center',width:180});y+=5;
  pages.forEach((p,i)=>{current=p;rule(284);text(invoice.name+' · '+receiptNumber,15,290,{size:2.5,color:muted,width:140});text(`${i+1} / ${pages.length}`,195,290,{size:2.5,color:muted,align:'right'})});
  return pages;
@@ -2235,12 +2640,12 @@ async function savedDocumentFile(kind,id){
  if(kind==='receipt'&&(!payment||!validPayment(payment)))throw Error('This payment receipt is no longer available.');
  const invoice=db.invoices.find(i=>i.number===(payment?payment.invoiceNumber:id));
  if(!invoice||!validInvoice(invoice))throw Error('The saved invoice could not be found.');
- const snapshot=structuredClone(invoice),receipt=payment?structuredClone(payment):null,total=invoiceTotals(snapshot);
+ const snapshot=structuredClone(invoice),receipt=payment?structuredClone(payment):null,total=payment?receiptCombinedTotals(payment):invoiceTotals(snapshot);
  const number=receipt?paymentReceiptNumber(receipt):snapshot.number,title=receipt?'Payment receipt':invoiceTitle(snapshot)==='SALES INVOICE'?'Sales invoice':'Draft invoice';
  const filename=number.replace(/[^a-zA-Z0-9_-]/g,'_')+(receipt?'-payment-receipt':'-invoice')+'.pdf';
  const pages=receipt?paymentReceiptPages(receipt,snapshot):invoicePdfPages(snapshot);
  const blob=await receiptPdfFile(pages,title+' - '+number),file=new File([blob],filename,{type:'application/pdf'});
- const message=receipt?`${snapshot.name}\nPayment receipt ${number}\nInvoice: ${snapshot.number}\nAmount received: ${paymentMoney(receipt.amount,receipt.currency)}\nBalance receivable: ${paymentMoney(total.balance,snapshot.currency)}`:`${snapshot.name}\n${title} ${number}\nTotal: ${paymentMoney(total.total,snapshot.currency)}\nBalance due: ${paymentMoney(total.balance,snapshot.currency)}`;
+ const message=receipt?`${snapshot.name}\nPayment receipt ${number}\nInvoices: ${receiptInvoiceNumbers(receipt)}\nAmount received: ${paymentMoney(receipt.amount,receipt.currency)}\nBalance receivable: ${paymentMoney(total.balance,snapshot.currency)}`:`${snapshot.name}\n${title} ${number}\nTotal: ${paymentMoney(total.total,snapshot.currency)}\nBalance due: ${paymentMoney(total.balance,snapshot.currency)}`;
  return {file,title,number,customer:snapshot.customer,message};
 }
 function canSharePdf(file){try{return typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})}catch{return false}}
@@ -2354,7 +2759,7 @@ const FIREBASE_CONFIG={apiKey:'AIzaSyALSpB73XK5DiR2Ut59NSkKmalPkUGb49c',authDoma
  function nextSavedNumber(invoices){return nextLegacyInvoiceSequence(invoices);}
  function shared(value){return Object.fromEntries(keys.map(key=>[key,clone(value[key]||[])]).concat([['version',2],['next',nextSavedNumber(value.invoices||[])],['nextPurchase',value.nextPurchase],['nextOutgoingPayment',value.nextOutgoingPayment]]));}
  function cloudDraft(){return clone(typeof validInvoice==='function'&&!validInvoice(db.draft)?normalizeDB(clone(seed)).draft:db.draft);}
- function reconcileReceiptTotals(value){const totals=new Map();for(const payment of value.payments||[])if(!payment.deletedAt&&Number.isFinite(payment.amount)&&payment.amount>0)totals.set(payment.invoiceNumber,Math.round(((totals.get(payment.invoiceNumber)||0)+payment.amount+Number.EPSILON)*100)/100);for(const invoice of value.invoices){const received=totals.get(invoice.number)||0;if(received>invoice.paid){invoice.paid=received;invoice.invoiceType='sales';}}return value;}
+ function reconcileReceiptTotals(value){const totals=new Map();for(const payment of incomingAllocationRows(value.payments||[]))if(!payment.deletedAt&&Number.isFinite(payment.amount)&&payment.amount>0)totals.set(payment.invoiceNumber,Math.round(((totals.get(payment.invoiceNumber)||0)+payment.amount+Number.EPSILON)*100)/100);for(const invoice of value.invoices){const received=totals.get(invoice.number)||0;if(received>invoice.paid){invoice.paid=received;invoice.invoiceType='sales';}}return value;}
  function validationError(value,stage){const checks=[['invoice draft',()=>typeof validInvoice!=='function'||validInvoice(value.draft)],['invoices',()=>typeof validInvoice!=='function'||value.invoices.every(validInvoice)],['receipts and invoice links',()=>typeof validPayments!=='function'||validPayments(value)],['purchase payments',()=>typeof validPurchaseLedger!=='function'||validPurchaseLedger(value)],['expenses',()=>typeof validExpenses!=='function'||validExpenses(value)],['item catalog',()=>typeof validCatalogItems!=='function'||validCatalogItems(value.catalog)]];const failed=checks.find(([,check])=>!check());return Error(stage+' validation failed: '+(failed?failed[0]:'customer, bank, tax or workspace fields'));}
  // Load the acknowledged state before the first network request, so saves
  // made while Firebase is connecting remain pending changes.
