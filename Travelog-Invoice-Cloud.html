@@ -1632,13 +1632,30 @@ function customerStatementView(){
 }
 let statementSupplier='';
 function supplierStatementData(supplier){
- const groups=new Map();for(const bill of db.purchases.filter(p=>p.supplier===supplier)){if(!groups.has(bill.currency))groups.set(bill.currency,[]);const rows=groups.get(bill.currency);rows.push({date:bill.date,reference:bill.number,description:[bill.billNumber?'Supplier bill '+bill.billNumber:'Purchase bill',bill.orderCode?'Order Code: '+bill.orderCode:''].filter(Boolean).join(' · '),billed:bill.amount,paid:0,rank:0});for(const payment of outgoingAllocationRows().filter(p=>p.purchaseId===bill.id&&!p.deletedAt))rows.push({date:payment.date,reference:payment.number,description:'Payment against '+bill.number+(payment.reference?' · '+payment.reference:''),billed:0,paid:payment.amount,rank:1});}
+ const groups=new Map(),bills=new Map();
+ for(const bill of db.purchases){
+  if(bill.supplier!==supplier)continue;
+  bills.set(bill.id,bill);
+  if(!groups.has(bill.currency))groups.set(bill.currency,[]);
+  const description=[bill.billNumber?'Supplier bill '+bill.billNumber:'Purchase bill',bill.orderCode?'Order Code: '+bill.orderCode:''].filter(Boolean).join(' · ');
+  groups.get(bill.currency).push({date:bill.date,reference:bill.number,description,billed:bill.amount,paid:0,rank:0});
+ }
+ for(const payment of db.outgoingPayments){
+  if(payment.deletedAt)continue;
+  // All allocations on a payment share one supplier and currency.
+  const bill=bills.get(payment.allocations?.[0]?.purchaseId??payment.purchaseId);
+  if(!bill)continue;
+  const detail=payment.allocations?.length>1?'Supplier payment':'Payment against '+bill.number;
+  const description=[detail,payment.reference].filter(Boolean).join(' · ');
+  groups.get(bill.currency).push({date:payment.date,reference:payment.number,description,billed:0,paid:payment.amount,rank:1});
+ }
  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([currency,rows])=>{rows.sort((a,b)=>a.date.localeCompare(b.date)||a.rank-b.rank||a.reference.localeCompare(b.reference));let balance=0,billed=0,paid=0;for(const row of rows){billed=round(billed+row.billed);paid=round(paid+row.paid);balance=round(balance+row.billed-row.paid);row.balance=balance;}return{currency,rows,billed,paid,balance};});
 }
 function supplierStatementView(){
  const names=[...new Set([...(db.suppliers||[]).map(s=>s.name),...db.purchases.map(p=>p.supplier)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(!names.includes(statementSupplier))statementSupplier=names[0]||'';const groups=supplierStatementData(statementSupplier);
  const cards=groups.map(g=>`<section class="report-currency"><div class="report-currency-heading"><h2>${esc(g.currency)} statement</h2><span>All saved purchase bills and payments</span></div><div class="report-amounts"><div class="report-amount"><span>Total billed</span><strong>${paymentMoney(g.billed,g.currency)}</strong></div><div class="report-amount"><span>Total paid</span><strong>${paymentMoney(g.paid,g.currency)}</strong></div><div class="report-amount"><span>${g.balance<0?'Supplier credit':'Balance payable'}</span><strong>${paymentMoney(Math.abs(g.balance),g.currency)}</strong></div></div><div class="statement-scroll"><table class="customer-statement-table"><thead><tr><th>Date</th><th>Reference / details</th><th>Bill amount</th><th>Paid</th><th>Running balance</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td>${date(r.date)}</td><td><strong>${esc(r.reference)}</strong><small>${esc(r.description)}</small></td><td>${r.billed?paymentMoney(r.billed,g.currency):'—'}</td><td>${r.paid?paymentMoney(r.paid,g.currency):'—'}</td><td>${paymentMoney(r.balance,g.currency)}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Closing balance</th><th>${paymentMoney(g.billed,g.currency)}</th><th>${paymentMoney(g.paid,g.currency)}</th><th>${paymentMoney(g.balance,g.currency)}</th></tr></tfoot></table></div></section>`).join('');
- $('records-view').innerHTML=`<div class="records-heading"><div><span class="eyebrow">REPORTS</span><h1>Supplier Statement</h1><p>Purchase bill and payment history with a running balance for each currency.</p></div><button type="button" class="quiet" id="supplier-statement-back">Back to reports</button></div><div class="record-form statement-filter"><label>Supplier<select id="statement-supplier">${names.length?names.map(name=>`<option value="${esc(name)}" ${name===statementSupplier?'selected':''}>${esc(name)}</option>`).join(''):'<option>No suppliers saved</option>'}</select></label></div>${cards||'<div class="empty">No saved purchase bills for this supplier.</div>'}<p class="report-note">Amounts are grouped by bill currency without conversion. Payments are matched to their purchase bill.</p>`;
+ $('records-view').innerHTML=`<div class="records-heading"><div><span class="eyebrow">REPORTS</span><h1>Supplier Statement</h1><p>Purchase bill and payment history with a running balance for each currency.</p></div><div class="payment-heading-actions"><button type="button" class="primary" id="supplier-statement-pdf" ${groups.length?"":"disabled"}>Export PDF</button><button type="button" class="quiet" id="supplier-statement-back">Back to reports</button></div></div><div class="record-form statement-filter"><label>Supplier<select id="statement-supplier">${names.length?names.map(name=>`<option value="${esc(name)}" ${name===statementSupplier?'selected':''}>${esc(name)}</option>`).join(''):'<option>No suppliers saved</option>'}</select></label></div>${cards||'<div class="empty">No saved purchase bills for this supplier.</div>'}<p class="report-note">Amounts are grouped by bill currency without conversion. Each payment appears once, even when it covers several bills.</p>`;
+ $('supplier-statement-pdf').onclick=e=>downloadSupplierStatement(statementSupplier,groups,e.currentTarget);
  $('statement-supplier').onchange=e=>{statementSupplier=e.target.value;supplierStatementView()};$('supplier-statement-back').onclick=()=>{reportMode='overview';reportsView()};
 }
 let tcsReportRange=profitLossRange('month',profitLossToday.slice(0,7));
@@ -1927,12 +1944,133 @@ async function receiptPdfFile(pages,title){
  const xref=length;append(`xref\n0 ${objects.length}\n0000000000 65535 f \n`);for(let id=1;id<objects.length;id++)append(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
  append(`trailer\n<< /Size ${objects.length} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(chunks,{type:'application/pdf'});
 }
+function wrapPdfText(value,width,size=3.2,bold=false){const result=[];for(const paragraph of String(value??'').split(/\r?\n/)){let row='';for(const word of paragraph.split(/\s+/)){if(!word)continue;const trial=row?row+' '+word:word;if(receiptTextWidth(trial,size,bold)<=width){row=trial;continue}if(row){result.push(row);row=''}for(const char of word){if(row&&receiptTextWidth(row+char,size,bold)>width){result.push(row);row=''}row+=char}}result.push(row)}return result.length?result:['']}
+function supplierStatementPages(supplier,groups,generated){
+ const pages=[],ink='#142d48',blue='#1460c5',muted='#506781',rule='#d9e4ef',tint='#edf4fc';
+ const formatDate=value=>new Date(value+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+ let page,y;
+ function text(value,x,baseline,size=3.2,bold=false,color=ink,width,align='left'){
+  page.commands.push({type:'text',text:String(value),x,y:baseline,size,bold,color,width,align});
+ }
+ function rect(x,y,width,height,color){
+  page.commands.push({type:'rect',x,y,width,height,color});
+ }
+ for(const group of groups){
+  const {currency,rows,billed,paid,balance}=group;
+  const number=new Intl.NumberFormat(currency==='VND'?'vi-VN':'en-IN',{
+   style:'currency',currency,minimumFractionDigits:currency==='VND'?0:2
+  });
+  // Show the currency once per page so each amount has room for large values.
+  const amount=value=>number.formatToParts(value).filter(part=>part.type!=='currency'&&part.type!=='literal').map(part=>part.value).join('');
+  const period=formatDate(rows[0].date)+' – '+formatDate(rows.at(-1).date);
+  function startPage(opening){
+   page={commands:[]};
+   pages.push(page);
+   page.commands.push({type:'logo',x:12,y:11,width:45,height:45*COMPANY_LOGO.pixelHeight/COMPANY_LOGO.pixelWidth});
+   text('Supplier Statement',198,18,6.1,true,ink,130,'right');
+   text('Generated '+generated,198,25,3,false,muted,125,'right');
+   rect(12,31,186,.5,blue);
+   text('SUPPLIER',12,39,2.8,true,blue);
+   text(supplier,12,47,4.6,true,ink,108);
+   text('All transactions in '+currency,198,39,3.2,true,blue,72,'right');
+   text(period,198,47,3.2,false,ink,72,'right');
+   if(opening===undefined){
+    const totals=[['Total billed',billed],['Total paid',paid],[balance<0?'Supplier credit':'Balance payable',Math.abs(balance)]];
+    totals.forEach(([label,value],i)=>{
+     const x=12+i*63;
+     rect(x,54,60,23,i===2?blue:tint);
+     text(label,x+4,62,3,true,i===2?'#ffffff':muted);
+     text(amount(value),x+4,71,4.5,true,i===2?'#ffffff':ink,52);
+    });
+    y=84;
+   }else{
+    text('Balance brought forward',15,58,3.2,true);
+    text(amount(opening),195,58,3.4,true,blue,65,'right');
+    y=63;
+   }
+   rect(12,y,186,10,ink);
+   text('Date',15,y+6.5,3,true,'#ffffff');
+   text('Reference / details',41,y+6.5,3,true,'#ffffff');
+   text('Bill amount',123,y+6.5,3,true,'#ffffff',31,'right');
+   text('Paid',156,y+6.5,3,true,'#ffffff',30,'right');
+   text('Running balance',195,y+6.5,3,true,'#ffffff',36,'right');
+   y+=10;
+  }
+  startPage();
+  let previous=0;
+  for(const [index,row] of rows.entries()){
+   const lines=[
+    ...wrapPdfText(row.reference,49,3.1,true).map(value=>({value,bold:true})),
+    ...wrapPdfText(row.description,49,2.85).map(value=>({value,bold:false}))
+   ];
+   // Keep normal entries together and reserve room for the closing totals.
+   const limit=index===rows.length-1?265:278;
+   if(y+5+lines.length*4.3>limit)startPage(previous);
+   let offset=0;
+   while(offset<lines.length){
+    const count=Math.min(lines.length-offset,Math.floor((limit-y-5)/4.3));
+    const height=5+count*4.3;
+    if(index%2)rect(12,y,186,height,'#f6f9fd');
+    text(formatDate(row.date),15,y+6,3,false,ink,24);
+    for(let i=0;i<count;i++){
+     const line=lines[offset+i];
+     text(line.value,41,y+6+i*4.3,line.bold?3.1:2.85,line.bold,line.bold?ink:muted,49);
+    }
+    offset+=count;
+    if(offset===lines.length){
+     text(row.billed?amount(row.billed):'—',123,y+6,3.15,false,ink,30,'right');
+     text(row.paid?amount(row.paid):'—',156,y+6,3.15,false,ink,30,'right');
+     text(amount(row.balance),195,y+6,3.15,true,ink,36,'right');
+    }else{
+     text('Continued on next page',195,y+6,2.8,false,muted,65,'right');
+    }
+    y+=height;
+    rect(12,y,186,.2,rule);
+    if(offset<lines.length)startPage(previous);
+   }
+   previous=row.balance;
+  }
+  rect(12,y,186,12,tint);
+  text('Closing balance ('+currency+')',15,y+7.6,3.25,true,blue,73);
+  text(amount(billed),123,y+7.6,3.2,true,ink,30,'right');
+  text(amount(paid),156,y+7.6,3.2,true,ink,30,'right');
+  text(amount(balance),195,y+7.6,3.2,true,blue,36,'right');
+ }
+ pages.forEach((current,i)=>{
+  page=current;
+  rect(12,282,186,.3,rule);
+  text('Positive balances are payable. Negative balances indicate supplier credit.',12,289,2.75,false,muted,150);
+  text('Page '+(i+1)+' of '+pages.length,198,289,2.75,true,muted,32,'right');
+ });
+ return pages;
+}
+async function downloadSupplierStatement(supplier,groups,button){
+ if(!groups.length||button.disabled)return;
+ button.disabled=true;
+ button.textContent='Preparing PDF…';
+ try{
+  const generated=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const pages=supplierStatementPages(supplier,groups,generated);
+  const blob=await receiptPdfFile(pages,'Supplier Statement - '+supplier);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  const name=supplier.replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').trim().slice(0,90);
+  link.download='Supplier Statement - '+name+' - '+generated+'.pdf';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ }catch(error){
+  alert('Could not export the supplier statement. '+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent='Export PDF';
+ }
+}
 function paymentReceiptPages(payment,invoice){
  const pages=[],blue='#1460c5',ink='#21364f',muted='#64758a',line='#dfe6ee',receiptNumber=paymentReceiptNumber(payment),invoiceSummary=invoiceTotals(invoice);let current,y;
  const text=(value,x,baseline,{size=3.2,bold=false,color=ink,align='left',width}={})=>current.commands.push({type:'text',text:String(value??''),x,y:baseline,size,bold,color,align,width});
  const rect=(x,y,width,height,color)=>current.commands.push({type:'rect',x,y,width,height,color});
  const stroke=(x1,y1,x2,y2,color=line,width=.25)=>current.commands.push({type:'line',x1,y1,x2,y2,color,width});
- function wrap(value,width,size=3.2,bold=false){const result=[];for(const paragraph of String(value??'').split(/\r?\n/)){let row='';for(const word of paragraph.split(/\s+/)){if(!word)continue;const trial=row?row+' '+word:word;if(receiptTextWidth(trial,size,bold)<=width){row=trial;continue}if(row){result.push(row);row=''}for(const char of word){if(row&&receiptTextWidth(row+char,size,bold)>width){result.push(row);row=''}row+=char}}result.push(row)}return result.length?result:['']}
+ const wrap=wrapPdfText;
  const rule=at=>stroke(15,at,195,at);
  function page(){current={commands:[]};pages.push(current);current.commands.push({type:'logo',x:15,y:12,width:65,height:65*COMPANY_LOGO.pixelHeight/COMPANY_LOGO.pixelWidth});text('PAYMENT RECEIPT',195,22,{size:5,color:blue,align:'right',width:90});text(receiptNumber,195,30,{size:3.9,bold:true,color:ink,align:'right',width:90});text('Payment date: '+date(payment.date),195,36,{size:2.9,color:muted,align:'right'});y=39}
  const ensure=height=>{if(y+height>276)page()};
